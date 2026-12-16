@@ -1,0 +1,7 @@
+@import "./styles/dashboard-core.css";
+@import "./styles/dashboard-settings.css";
+@import "./styles/dashboard-profile.css";
+@import "./styles/modal-media-studio.css";
+@import "./styles/modal-profile-edit.css";
+@import "./styles/modal-friends-visitor.css";
+@import "./styles/modal-lightbox-pwa.css";

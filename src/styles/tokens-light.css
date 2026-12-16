@@ -1,0 +1,155 @@
+/*
+ * OTAKA Light Theme Tokens (Warm Japanese Washi Light)
+ * WCAG AA+ contrast-verified light theme overrides.
+ */
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Canvas & Surfaces (Warm Japanese Washi Light) */
+  --otk-bg: #faf6ee;
+  --otk-bg-2: #f4efe4;
+  --otk-bg-3: #efe7d8;
+  --otk-bg-grad:
+    radial-gradient(circle at 82% -10%, rgba(13, 148, 136, 0.08), transparent 48%),
+    radial-gradient(circle at 12% 18%, rgba(225, 29, 72, 0.055), transparent 45%),
+    linear-gradient(180deg, #faf6ee 0%, #f6f0e4 55%, #f1e9d9 100%);
+  --otk-bg-elevated: #fffdf9;
+  --otk-surface: rgba(255, 253, 249, 0.94);
+  --otk-surface-card: #fffdf9;
+  --otk-surface-soft: rgba(15, 23, 42, 0.045);
+  --otk-surface-md: rgba(15, 23, 42, 0.075);
+  --otk-surface-hi: #f2eae0;
+  --otk-surface-sheet: linear-gradient(175deg, #fffdf9 0%, #faf6ee 100%);
+  --otk-surface-bar: #faf6ee;
+  --otk-surface-capsule: rgba(255, 253, 249, 0.94);
+  --otk-surface-pop: rgba(255, 253, 249, 0.98);
+  --otk-input-bg: #ffffff;
+  --otk-recess-bg: rgba(15, 23, 42, 0.055);
+
+  /* Borders & Elevation */
+  --otk-border: rgba(15, 23, 42, 0.11);
+  --otk-border-subtle: rgba(15, 23, 42, 0.07);
+  --otk-border-strong: rgba(15, 23, 42, 0.18);
+  --otk-border-hi: rgba(13, 148, 136, 0.44);
+  --otk-shadow-sm: 0 4px 14px rgba(24, 34, 58, 0.07);
+  --otk-shadow-card: 0 10px 28px rgba(24, 34, 58, 0.08);
+  --otk-shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.16);
+  --otk-backdrop: rgba(15, 23, 42, 0.36);
+
+  /* Typography & Ink (WCAG AA+ on #FAF6EE / #FFFDF9) */
+  --otk-text: #0f172a;
+  --otk-text-secondary: #334155;
+  --otk-text-muted: #475569;
+  --otk-text-faint: #526075;
+  --otk-placeholder: rgba(71, 85, 105, 0.72);
+
+  /* Semantic Accents & Contrast-Safe Inks */
+  --otk-accent: #0b786e;
+  --otk-accent-deep: #095f57;
+  --otk-accent-ink: #0b756b;
+  --otk-accent-on: #ffffff;
+  --otk-accent-soft: rgba(13, 148, 136, 0.11);
+  --otk-accent-border: rgba(13, 148, 136, 0.34);
+
+  --otk-coral: #e11d48;
+  --otk-coral-fill: #be123c;
+  --otk-coral-on: #ffffff;
+  --otk-coral-ink: #be123c;
+  --otk-coral-soft: rgba(225, 29, 72, 0.1);
+  --otk-coral-border: rgba(225, 29, 72, 0.32);
+
+  --otk-gold: #d97706;
+  --otk-gold-ink: #92400e;
+  --otk-gold-soft: rgba(217, 119, 6, 0.12);
+  --otk-gold-border: rgba(217, 119, 6, 0.34);
+
+  --otk-online: #16a34a;
+  --otk-green-ink: #166534;
+  --otk-green-soft: rgba(22, 163, 74, 0.11);
+  --otk-green-border: rgba(22, 163, 74, 0.3);
+
+  --otk-danger: #dc2626;
+  --otk-danger-ink: #b91c1c;
+  --otk-danger-soft: rgba(220, 38, 38, 0.1);
+  --otk-danger-border: rgba(220, 38, 38, 0.28);
+
+  --otk-indigo-ink: #4338ca;
+  --otk-indigo-soft: rgba(79, 70, 229, 0.11);
+  --otk-indigo-border: rgba(79, 70, 229, 0.3);
+
+  --otk-purple-ink: #7e22ce;
+  --otk-purple-soft: rgba(147, 51, 234, 0.11);
+  --otk-purple-border: rgba(147, 51, 234, 0.3);
+
+  --otk-sky-ink: #0369a1;
+  --otk-sky-soft: rgba(2, 132, 199, 0.11);
+  --otk-sky-border: rgba(2, 132, 199, 0.3);
+
+  /* Brand & Special Tokens (Option A: Sumi Ink & Dragon-Eye Bi-Tone) */
+  --otk-brand-word: #0f172a;
+  --otk-brand-stop-1: #0f172a;
+  --otk-brand-stop-2: #334155;
+  --otk-brand-stop-3: #0b786e;
+  --otk-brand-sub: #475569;
+  --otk-brand-plate: rgba(15, 23, 42, 0.055);
+  --otk-brand-stroke: #be123c;
+
+  --otk-chat-in-bg: #ffffff;
+  --otk-chat-in-border: rgba(15, 23, 42, 0.1);
+  --otk-chat-out-bg: linear-gradient(145deg, #dcf5f2 0%, #ccf0eb 100%);
+  --otk-chat-out-border: rgba(13, 148, 136, 0.28);
+  --otk-chat-quote-bg: rgba(15, 23, 42, 0.055);
+
+  /* Media Scrims, Floating Image Chips, Cinema & Silhouette Overlays */
+  --otk-media-scrim: rgba(15, 23, 42, 0.72);
+  --otk-media-scrim-soft: rgba(15, 23, 42, 0.14);
+  --otk-media-scrim-end: rgba(15, 23, 42, 0.34);
+  --otk-overlay-chip-bg: rgba(255, 253, 249, 0.94);
+  --otk-overlay-chip-fg: #0f172a;
+  --otk-overlay-chip-border: rgba(15, 23, 42, 0.14);
+  --otk-cinema-bg: rgba(244, 239, 228, 0.94);
+  --otk-cinema-control-bg: rgba(255, 253, 249, 0.94);
+  --otk-cinema-control-fg: #0f172a;
+  --otk-cinema-control-border: rgba(15, 23, 42, 0.16);
+  --otk-silhouette-bg: linear-gradient(135deg, #334155, #1e293b);
+  --otk-silhouette-overlay: radial-gradient(
+    circle at center,
+    rgba(15, 23, 42, 0.62) 0%,
+    rgba(15, 23, 42, 0.92) 100%
+  );
+
+  /* Tailwind/Shadcn Warm Light Aligned */
+  --background: oklch(0.972 0.012 85);
+  --foreground: oklch(0.208 0.042 265.755);
+  --card: oklch(0.992 0.006 85);
+  --card-foreground: oklch(0.208 0.042 265.755);
+  --popover: oklch(0.992 0.006 85);
+  --popover-foreground: oklch(0.208 0.042 265.755);
+  --primary: oklch(0.58 0.12 180);
+  --primary-foreground: oklch(0.99 0.003 247.858);
+  --secondary: oklch(0.942 0.015 80);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.942 0.015 80);
+  --muted-foreground: oklch(0.45 0.036 257.417);
+  --accent: oklch(0.942 0.015 80);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.208 0.042 265.755 / 11%);
+  --input: oklch(0.208 0.042 265.755 / 14%);
+  --ring: oklch(0.58 0.12 180);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.972 0.012 85);
+  --sidebar-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-primary: oklch(0.58 0.12 180);
+  --sidebar-primary-foreground: oklch(0.99 0.003 247.858);
+  --sidebar-accent: oklch(0.942 0.015 80);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.208 0.042 265.755 / 11%);
+  --sidebar-ring: oklch(0.58 0.12 180);
+}

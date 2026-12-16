@@ -1,0 +1,94 @@
+/*
+ * OTAKA Protected Typography Layer
+ * - Strictly isolates font families, fluid type scales, and line-height rhythms
+ *   from theme colors, layout rules, and component styles.
+ * - Separates Arabic (Cairo / IBM Plex Sans Arabic) and English (Inter) optical scales
+ *   to keep perceived size balanced across RTL/LTR without zoom bloat.
+ * - Separates compact UI line-height (--otk-leading-ui) from reading prose
+ *   (--otk-leading-prose) so Arabic diacritics stay clear without inflating buttons.
+ */
+
+:root,
+html[lang="ar"] {
+  --otk-font:
+    "Cairo", "IBM Plex Sans Arabic", "Space Grotesk", "Noto Sans JP", system-ui, -apple-system,
+    sans-serif;
+
+  /* Arabic Fluid Scale (12px floor, crisp ~14.5px body, balanced heading hierarchy) */
+  --otk-text-xs: 0.75rem;
+  --otk-text-sm: clamp(0.8rem, 0.785rem + 0.06vw, 0.835rem);
+  --otk-text-md: clamp(0.84375rem, 0.825rem + 0.07vw, 0.875rem);
+  --otk-text-base: clamp(0.875rem, 0.86rem + 0.08vw, 0.9375rem);
+  --otk-text-lg: clamp(0.975rem, 0.94rem + 0.16vw, 1.0625rem);
+  --otk-text-title: clamp(1.1rem, 1.04rem + 0.24vw, 1.25rem);
+  --otk-text-hero: clamp(1.28rem, 1.18rem + 0.45vw, 1.56rem);
+
+  /* Display & Glyph Tokens (icons, avatars, scores — independent of text scale) */
+  --otk-display-sm: 1.25rem;
+  --otk-display-md: 1.5rem;
+  --otk-display-lg: 2.05rem;
+  --otk-display-xl: clamp(2.45rem, 4vw, 3.1rem);
+
+  /* Dual-Purpose Leading Rhythm */
+  --otk-leading-ui: 1.26;
+  --otk-leading-heading: 1.3;
+  --otk-leading-prose: 1.62;
+  --otk-leading-relaxed: var(--otk-leading-prose);
+
+  /* Semantic Weight Hierarchy */
+  --otk-weight-body: 400;
+  --otk-weight-medium: 500;
+  --otk-weight-semibold: 600;
+  --otk-weight-heading: 700;
+  --otk-weight-display: 800;
+}
+
+html[lang="en"] {
+  --otk-font: "Inter", "Space Grotesk", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+
+  /* English Optical Scale (matches Arabic optical density cleanly) */
+  --otk-text-xs: 0.75rem;
+  --otk-text-sm: clamp(0.775rem, 0.76rem + 0.06vw, 0.8125rem);
+  --otk-text-md: clamp(0.825rem, 0.81rem + 0.06vw, 0.865rem);
+  --otk-text-base: clamp(0.875rem, 0.86rem + 0.07vw, 0.915rem);
+  --otk-text-lg: clamp(0.95rem, 0.92rem + 0.14vw, 1.03125rem);
+  --otk-text-title: clamp(1.0625rem, 1.02rem + 0.22vw, 1.2rem);
+  --otk-text-hero: clamp(1.24rem, 1.14rem + 0.42vw, 1.5rem);
+
+  --otk-leading-ui: 1.22;
+  --otk-leading-heading: 1.24;
+  --otk-leading-prose: 1.5;
+  --otk-leading-relaxed: var(--otk-leading-prose);
+}
+
+@layer base {
+  html {
+    font-synthesis: none;
+  }
+
+  body {
+    font-family: var(--otk-font);
+    font-size: var(--otk-text-base);
+    font-weight: var(--otk-weight-body);
+    line-height: var(--otk-leading-ui);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: var(--otk-leading-heading);
+  }
+
+  p,
+  blockquote {
+    line-height: var(--otk-leading-prose);
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    line-height: var(--otk-leading-ui);
+  }
+}

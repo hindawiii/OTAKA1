@@ -1,0 +1,172 @@
+export interface AnimeI18n {
+  sectionAria: string;
+  title: string;
+  subtitle: string;
+  tabsAria: string;
+  tabs: {
+    news: string;
+    watch: string;
+    manga: string;
+    quotes: string;
+    gallery: string;
+    tracking: string;
+  };
+  shared: {
+    legalBadgeTitle: string;
+    legalBadgeLabel: string;
+    loadingAria: string;
+    errorText: string;
+    retry: string;
+  };
+  news: {
+    filterAria: string;
+    filters: {
+      all: string;
+      airing: string;
+      trending: string;
+      studios: string;
+    };
+    airingTitle: string;
+    airingSubtitle: string;
+    episodeCountdown: string;
+    anilistBtn: string;
+    trendingTitle: string;
+    trendingSubtitle: string;
+    detailsBtn: string;
+    studiosTitle: string;
+    studiosSubtitle: string;
+    viewOnX: string;
+  };
+  watch: {
+    museTitle: string;
+    museSubtitle: string;
+    musePlayAria: string;
+    museFacadeTitle: string;
+    museFacadeSub: string;
+    openYoutubeBtn: string;
+    whereTitle: string;
+    whereSubtitle: string;
+    searchPlaceholder: string;
+    searchAria: string;
+    searchCta: string;
+    platforms: {
+      crunchyroll: string;
+      netflix: string;
+      tubi: string;
+      youtube: string;
+    };
+    seasonalTitle: string;
+    seasonalSubtitle: string;
+    episodesUnit: string;
+  };
+  manga: {
+    officialTitle: string;
+    officialSubtitle: string;
+    openCta: string;
+    platforms: {
+      mangaplus: string;
+      viz: string;
+      webtoons: string;
+      comixology: string;
+    };
+    searchTitle: string;
+    searchPlaceholder: string;
+    searchAria: string;
+    searchBtn: string;
+    genresTitle: string;
+    genresAria: string;
+    genres: {
+      all: string;
+      action: string;
+      romance: string;
+      comedy: string;
+      fantasy: string;
+      horror: string;
+      scifi: string;
+      sliceOfLife: string;
+      sports: string;
+    };
+    trendingTitle: string;
+    trendingSubtitle: string;
+  };
+  quotes: {
+    title: string;
+    subtitle: string;
+    searchPlaceholder: string;
+    searchAria: string;
+    clearSearchAria: string;
+    categoriesAria: string;
+    categories: {
+      all: string;
+      philosophy: string;
+      resolve: string;
+      loyalty: string;
+      sacrifice: string;
+    };
+    documentedCount: string;
+    savedFilter: string;
+    emptyTitle: string;
+    emptyDesc: string;
+    showAllBtn: string;
+    speakerLabel: string;
+    recipientLabel: string;
+    episodeLabel: string;
+    arcLabel: string;
+    pinnedInProfile: string;
+    pinToProfile: string;
+    saved: string;
+    save: string;
+    copied: string;
+    copy: string;
+    pinNotifTitle: string;
+    pinNotifBody: string;
+  };
+  gallery: {
+    title: string;
+    subtitle: string;
+    closeAria: string;
+    openOriginal: string;
+    anilistPage: string;
+  };
+  tracking: {
+    title: string;
+    subtitle: string;
+    statuses: {
+      all: string;
+      watching: string;
+      planned: string;
+      completed: string;
+      dropped: string;
+    };
+    recBoxAria: string;
+    recTitle: string;
+    recHint: string;
+    recPlaceholder: string;
+    recInputAria: string;
+    recLoadingBtn: string;
+    recSubmitBtn: string;
+    recErrorFallback: string;
+    mediaManga: string;
+    mediaAnime: string;
+    inYourList: string;
+    addToList: string;
+    filterAria: string;
+    cancelAdd: string;
+    addNewWork: string;
+    emptyTitle: string;
+    emptyDesc: string;
+    progressLabel: string;
+    decEpisodeAria: string;
+    incEpisodeAria: string;
+    statusSelectAria: string;
+    deleteWorkAria: string;
+    formTitlePlaceholder: string;
+    formTitleAria: string;
+    formCoverPlaceholder: string;
+    formCoverAria: string;
+    formTotalPlaceholder: string;
+    formTotalAria: string;
+    formStatusAria: string;
+    saveToListBtn: string;
+  };
+}

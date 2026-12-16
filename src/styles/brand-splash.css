@@ -1,0 +1,463 @@
+/*
+ * OTAKA BrandLogo & Dragon Enso Splash Screen
+ * Isolated visual branding, SVG kinetic strokes, and splash animations.
+ */
+
+/* ===== Global BrandLogo Component ===== */
+.otk-brand {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  margin: 0;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.otk-brand--sm {
+  gap: 10px;
+}
+
+.otk-brand--lg {
+  gap: 16px;
+}
+
+.otk-brand-svg {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.otk-brand-stop-1 {
+  stop-color: var(--otk-brand-stop-1, #e2e8f0);
+}
+
+.otk-brand-stop-2 {
+  stop-color: var(--otk-brand-stop-2, #94a3b8);
+}
+
+.otk-brand-stop-3 {
+  stop-color: var(--otk-brand-stop-3, #4ecdc4);
+}
+
+.otk-brand-frame {
+  fill: var(--otk-brand-plate, rgba(15, 23, 42, 0.36));
+}
+
+.otk-brand-slash {
+  stroke: var(--otk-brand-stroke, #ff4d6d);
+}
+
+.otk-brand-text {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.otk-brand--sm .otk-brand-text {
+  align-items: flex-start;
+  gap: 3px;
+  padding-block-start: 1px;
+}
+
+.otk-brand--lg .otk-brand-text {
+  align-items: center;
+  gap: 6px;
+}
+
+.otk-brand--stacked {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.otk-brand--stacked .otk-brand-text {
+  align-items: center;
+  gap: 4px;
+}
+
+.otk-brand--stacked.otk-brand--lg .otk-brand-word {
+  font-size: clamp(1.72rem, 5.2vw, 2.08rem);
+  letter-spacing: -0.025em;
+}
+
+.otk-brand--stacked.otk-brand--lg .otk-brand-jp {
+  font-size: var(--otk-text-xs);
+  letter-spacing: 0.24em;
+}
+
+.otk-brand-word {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 800;
+  line-height: 0.94;
+  color: var(--otk-brand-word, #f8fafc);
+  display: inline-block;
+}
+
+.otk-brand--sm .otk-brand-word {
+  font-size: 1.38rem;
+  letter-spacing: -0.025em;
+}
+
+.otk-brand--lg .otk-brand-word {
+  font-size: clamp(2.25rem, 6.5vw, 3rem);
+  letter-spacing: -0.035em;
+}
+
+.otk-brand-jp {
+  font-family: "Noto Sans JP", sans-serif;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--otk-brand-sub, #cbd5e1);
+  text-transform: uppercase;
+}
+
+.otk-brand--sm .otk-brand-jp {
+  font-size: var(--otk-text-xs);
+  letter-spacing: 0.16em;
+  padding-inline-start: 1px;
+}
+
+.otk-brand--lg .otk-brand-jp {
+  font-size: var(--otk-text-sm);
+  letter-spacing: 0.24em;
+}
+
+/* Kinetic Splash Choreography for BrandLogo */
+.otk-brand.is-animated .otk-brand-svg {
+  animation: otkMarkSettle 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.otk-brand.is-animated .otk-brand-frame {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: otkStrokeDraw 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+}
+
+.otk-brand.is-animated .otk-brand-arch {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: otkStrokeDraw 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+}
+
+.otk-brand.is-animated .otk-brand-slash {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: otkStrokeDraw 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.56s forwards;
+}
+
+.otk-brand.is-animated .otk-brand-word {
+  opacity: 0.78;
+  transform: translateY(4px);
+  animation: otkWordRise 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.otk-brand.is-animated .otk-brand-jp {
+  opacity: 0.72;
+  transform: translateY(3px);
+  letter-spacing: 0.34em;
+  animation: otkJpReveal 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
+}
+
+@keyframes otkMarkSettle {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.86) rotate(-4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes otkStrokeDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes otkWordRise {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes otkJpReveal {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 0.28em;
+  }
+}
+
+/* ===== Upgraded Global PWA Splash Screen with Dragon Enso (Dual-Theme) ===== */
+.otk-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding-inline: 20px;
+  padding-block: 24px;
+  background: var(--otk-bg-grad);
+  background-color: var(--otk-bg);
+  color: var(--otk-text);
+  opacity: 1;
+  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: auto;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+.otk-splash.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.otk-splash-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.otk-splash-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(54px);
+  opacity: 0.92;
+  will-change: transform;
+}
+
+.otk-splash-orb--primary {
+  width: min(390px, 86vw);
+  height: min(390px, 86vw);
+  inset-block-start: 47%;
+  inset-inline: 0;
+  margin-inline: auto;
+  transform: translateY(-50%);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--otk-accent) 22%, transparent) 0%,
+    transparent 68%
+  );
+  animation: otkOrbFloatA 4.2s ease-in-out infinite alternate;
+}
+
+@keyframes otkOrbFloatA {
+  from {
+    transform: translateY(-50%) scale(0.96);
+    opacity: 0.58;
+  }
+  to {
+    transform: translateY(-50%) scale(1.06);
+    opacity: 0.84;
+  }
+}
+
+.otk-splash-stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: min(380px, 100%);
+  text-align: center;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.otk-splash.is-fading .otk-splash-stage {
+  opacity: 0;
+  transform: scale(1.04) translateY(-6px);
+}
+
+/* Dragon Enso + Integrated BrandMark Centerpiece */
+.otk-splash-emblem {
+  position: relative;
+  width: min(336px, 80vw);
+  aspect-ratio: 1 / 1;
+  transition: filter 0.45s ease;
+}
+
+.otk-splash-dragon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.otk-dragon-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.otk-dragon-art-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  transform-origin: 49.4% 54.4%;
+  will-change: transform, opacity;
+  animation:
+    otkDragonEntrance 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+    otkDragonOrbit 28s linear 1.05s infinite;
+}
+
+.otk-dragon-head-ember {
+  position: absolute;
+  inset-block-start: 22.3%;
+  inset-inline-start: 72.7%;
+  z-index: 2;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 77, 109, 0.54) 0%, transparent 72%);
+  filter: blur(10px);
+  transform: translate(-50%, -50%);
+  animation: otkDragonEmberPulse 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.otk-dragon-art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+.otk-dragon-art--dark {
+  display: block;
+  opacity: 0.96;
+  filter: drop-shadow(0 0 18px rgba(78, 205, 196, 0.28))
+    drop-shadow(0 0 6px rgba(255, 77, 109, 0.16));
+}
+
+.otk-dragon-art--light {
+  display: none;
+  opacity: 0.96;
+  filter: drop-shadow(0 6px 16px rgba(15, 23, 42, 0.16))
+    drop-shadow(0 0 8px rgba(15, 118, 110, 0.12));
+}
+
+:root[data-theme="light"] .otk-dragon-art--dark {
+  display: none;
+}
+
+:root[data-theme="light"] .otk-dragon-art--light {
+  display: block;
+}
+
+.otk-splash-emblem.is-ready .otk-dragon-art--dark {
+  filter: drop-shadow(0 0 24px rgba(78, 205, 196, 0.38))
+    drop-shadow(0 0 8px rgba(255, 77, 109, 0.24));
+}
+
+.otk-splash-core {
+  position: absolute;
+  inset-block-start: 54.4%;
+  inset-inline-start: 49.4%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40%;
+  transform: translate(-50%, -50%);
+}
+
+.otk-splash-brand {
+  gap: 7px;
+  --otk-brand-plate: rgba(9, 12, 24, 0.56);
+}
+
+:root[data-theme="light"] .otk-splash-brand {
+  --otk-brand-plate: rgba(250, 246, 238, 0.78);
+}
+
+.otk-splash-brand .otk-brand-svg {
+  width: clamp(46px, 11.8vw, 54px);
+  height: clamp(46px, 11.8vw, 54px);
+}
+
+.otk-splash-brand .otk-brand-word {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.28rem, 3.8vw, 1.54rem);
+  letter-spacing: -0.025em;
+  padding-inline-start: 0;
+  line-height: 0.96;
+}
+
+.otk-splash-brand .otk-brand-jp {
+  font-size: var(--otk-text-xs);
+  letter-spacing: 0.18em;
+  padding-inline-start: 0.18em;
+}
+
+@keyframes otkDragonEntrance {
+  0% {
+    opacity: 0.25;
+    transform: scale(0.88) rotate(-32deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes otkDragonOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes otkDragonEmberPulse {
+  0%,
+  100% {
+    opacity: 0.48;
+    transform: translate(-50%, -50%) scale(0.88);
+  }
+  50% {
+    opacity: 0.96;
+    transform: translate(-50%, -50%) scale(1.24);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otk-brand.is-animated .otk-brand-svg,
+  .otk-brand.is-animated .otk-brand-frame,
+  .otk-brand.is-animated .otk-brand-arch,
+  .otk-brand.is-animated .otk-brand-slash,
+  .otk-brand.is-animated .otk-brand-word,
+  .otk-brand.is-animated .otk-brand-jp,
+  .otk-dragon-art-stage,
+  .otk-dragon-head-ember,
+  .otk-splash-orb {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .otk-dragon-head-ember {
+    transform: translate(-50%, -50%) !important;
+  }
+
+  .otk-splash-orb--primary {
+    transform: translateY(-50%) !important;
+  }
+
+  .otk-splash {
+    transition: opacity 0.2s ease !important;
+  }
+}

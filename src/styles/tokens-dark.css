@@ -1,0 +1,164 @@
+/*
+ * OTAKA Dark Theme Tokens (Cyber-Ink Dark)
+ * Isolated theme variables for dark mode, spacing grid, and Tailwind/Shadcn bindings.
+ */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Canvas & Surfaces (Cyber-Ink Dark) */
+  --otk-bg: #090c18;
+  --otk-bg-2: #0d1226;
+  --otk-bg-3: #070a14;
+  --otk-bg-grad:
+    radial-gradient(circle at 82% -10%, rgba(78, 205, 196, 0.1), transparent 46%),
+    radial-gradient(circle at 12% 18%, rgba(255, 107, 107, 0.08), transparent 44%),
+    linear-gradient(180deg, #090c18 0%, #0d1226 55%, #070a14 100%);
+  --otk-bg-elevated: #0f152a;
+  --otk-surface: rgba(15, 21, 42, 0.92);
+  --otk-surface-card: rgba(22, 33, 62, 0.78);
+  --otk-surface-soft: rgba(255, 255, 255, 0.045);
+  --otk-surface-md: rgba(255, 255, 255, 0.07);
+  --otk-surface-hi: rgba(27, 37, 70, 0.94);
+  --otk-surface-sheet: linear-gradient(175deg, #0f152a 0%, #090c18 100%);
+  --otk-surface-bar: #090c18;
+  --otk-surface-capsule: rgba(20, 27, 52, 0.88);
+  --otk-surface-pop: rgba(13, 18, 38, 0.97);
+  --otk-input-bg: rgba(9, 12, 24, 0.82);
+  --otk-recess-bg: rgba(0, 0, 0, 0.28);
+
+  /* Borders & Elevation */
+  --otk-border: rgba(255, 255, 255, 0.1);
+  --otk-border-subtle: rgba(255, 255, 255, 0.06);
+  --otk-border-strong: rgba(255, 255, 255, 0.18);
+  --otk-border-hi: rgba(78, 205, 196, 0.45);
+  --otk-shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.3);
+  --otk-shadow-card: 0 12px 36px rgba(0, 0, 0, 0.42);
+  --otk-shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.65);
+  --otk-backdrop: rgba(4, 6, 18, 0.68);
+
+  /* Typography & Ink */
+  --otk-text: #f8fafc;
+  --otk-text-secondary: #cbd5e1;
+  --otk-text-muted: #94a3b8;
+  --otk-text-faint: #8496b0;
+  --otk-placeholder: rgba(203, 213, 225, 0.58);
+
+  /* Semantic Accents & Contrast-Safe Inks */
+  --otk-accent: #4ecdc4;
+  --otk-accent-deep: #259e94;
+  --otk-accent-ink: #99f6e4;
+  --otk-accent-on: #061318;
+  --otk-accent-soft: rgba(78, 205, 196, 0.14);
+  --otk-accent-border: rgba(78, 205, 196, 0.35);
+
+  --otk-coral: #ff6b6b;
+  --otk-coral-fill: #c81e3a;
+  --otk-coral-on: #ffffff;
+  --otk-coral-ink: #ff8e8e;
+  --otk-coral-soft: rgba(255, 107, 107, 0.14);
+  --otk-coral-border: rgba(255, 107, 107, 0.34);
+
+  --otk-gold: #fbbf24;
+  --otk-gold-ink: #ffe66d;
+  --otk-gold-soft: rgba(251, 191, 36, 0.14);
+  --otk-gold-border: rgba(251, 191, 36, 0.32);
+
+  --otk-online: #22c55e;
+  --otk-green-ink: #6ee7b7;
+  --otk-green-soft: rgba(34, 197, 94, 0.14);
+  --otk-green-border: rgba(34, 197, 94, 0.32);
+
+  --otk-danger: #ef4444;
+  --otk-danger-ink: #fca5a5;
+  --otk-danger-soft: rgba(239, 68, 68, 0.15);
+  --otk-danger-border: rgba(239, 68, 68, 0.3);
+
+  --otk-indigo-ink: #a5b4fc;
+  --otk-indigo-soft: rgba(129, 140, 248, 0.14);
+  --otk-indigo-border: rgba(129, 140, 248, 0.32);
+
+  --otk-purple-ink: #d8b4fe;
+  --otk-purple-soft: rgba(192, 132, 252, 0.14);
+  --otk-purple-border: rgba(192, 132, 252, 0.32);
+
+  --otk-sky-ink: #38bdf8;
+  --otk-sky-soft: rgba(56, 189, 248, 0.14);
+  --otk-sky-border: rgba(56, 189, 248, 0.32);
+
+  /* Brand & Special Tokens (Option A: Sumi Ink & Dragon-Eye Bi-Tone) */
+  --otk-brand-word: #f8fafc;
+  --otk-brand-stop-1: #e2e8f0;
+  --otk-brand-stop-2: #94a3b8;
+  --otk-brand-stop-3: #4ecdc4;
+  --otk-brand-sub: #cbd5e1;
+  --otk-brand-plate: rgba(15, 23, 42, 0.36);
+  --otk-brand-stroke: #ff4d6d;
+
+  --otk-chat-in-bg: rgba(24, 33, 66, 0.92);
+  --otk-chat-in-border: rgba(255, 255, 255, 0.09);
+  --otk-chat-out-bg: linear-gradient(145deg, rgba(44, 158, 149, 0.34), rgba(30, 108, 104, 0.3));
+  --otk-chat-out-border: rgba(78, 205, 196, 0.28);
+  --otk-chat-quote-bg: rgba(0, 0, 0, 0.24);
+
+  /* Media Scrims, Floating Image Chips, Cinema & Silhouette Overlays */
+  --otk-media-scrim: rgba(9, 12, 24, 0.78);
+  --otk-media-scrim-soft: rgba(9, 12, 24, 0.22);
+  --otk-media-scrim-end: rgba(9, 12, 24, 0.52);
+  --otk-overlay-chip-bg: rgba(9, 12, 24, 0.82);
+  --otk-overlay-chip-fg: #f8fafc;
+  --otk-overlay-chip-border: rgba(255, 255, 255, 0.18);
+  --otk-cinema-bg: rgba(5, 8, 18, 0.92);
+  --otk-cinema-control-bg: rgba(15, 21, 42, 0.82);
+  --otk-cinema-control-fg: #f8fafc;
+  --otk-cinema-control-border: rgba(255, 255, 255, 0.16);
+  --otk-silhouette-bg: linear-gradient(135deg, #1a1a2e, #0f0f1e);
+  --otk-silhouette-overlay: radial-gradient(
+    circle at center,
+    rgba(0, 0, 0, 0.58) 0%,
+    rgba(0, 0, 0, 0.94) 100%
+  );
+
+  /* Safe 4pt / 8pt Spacing & Radius Rhythm */
+  --otk-space-title-body: 5px;
+  --otk-space-text-card: 10px;
+  --otk-space-card-pad: clamp(12px, 2.4vw, 15px);
+  --otk-space-section-gap: 12px;
+  --otk-space-row-gap: 8px;
+  --radius: 0.625rem;
+
+  /* Tailwind/Shadcn Dark Aligned Defaults */
+  --background: oklch(0.145 0.028 265);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.76 0.115 182);
+  --primary-foreground: oklch(0.145 0.028 265);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.76 0.115 182);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+}

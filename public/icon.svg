@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f152a" />
+      <stop offset="100%" stop-color="#090c18" />
+    </linearGradient>
+    <linearGradient id="otkGrad" x1="96" y1="96" x2="416" y2="416" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF6B6B" />
+      <stop offset="52%" stop-color="#FFE66D" />
+      <stop offset="100%" stop-color="#4ECDC4" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <rect
+    x="92"
+    y="92"
+    width="328"
+    height="328"
+    rx="96"
+    fill="rgba(255,255,255,0.05)"
+    stroke="url(#otkGrad)"
+    stroke-width="20"
+  />
+  <path
+    d="M196 322L258 180L320 322"
+    stroke="url(#otkGrad)"
+    stroke-width="26"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M178 286L334 226"
+    stroke="#FFE66D"
+    stroke-width="22"
+    stroke-linecap="round"
+  />
+</svg>

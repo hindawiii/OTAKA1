@@ -1,0 +1,404 @@
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  BookOpen,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Edit3,
+  Film,
+  Quote,
+  Sparkles,
+  Tv,
+  UserCheck,
+  X,
+} from "lucide-react";
+import {
+  getAdaptiveChipTier,
+  getPopularCharPresets,
+  POPULAR_ANIME_PRESETS,
+  type TopFavoritesState,
+} from "../../lib/profile-customization";
+import { localizeAnimeQuote, type DetailedAnimeQuote } from "../../lib/anime-quotes";
+import { interpolate, useI18n } from "../../lib/i18n";
+import SmartTagInput from "./SmartTagInput";
+
+type TopFavoritesShowcaseProps = {
+  favorites: TopFavoritesState;
+  pinnedQuotes: DetailedAnimeQuote[];
+  learningStats: { practicedTotal: number; learningXp: number };
+  onSaveFavorites?: (next: TopFavoritesState) => void;
+  onOpenQuotesTab?: () => void;
+  readOnly?: boolean;
+};
+
+export function PinnedQuotesCarousel({
+  pinnedQuotes,
+  onOpenQuotesTab,
+  readOnly = false,
+}: {
+  pinnedQuotes: DetailedAnimeQuote[];
+  onOpenQuotesTab?: () => void;
+  readOnly?: boolean;
+}) {
+  const { locale, dict } = useI18n();
+  const tf = dict.dashboard.topFavorites;
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    setActiveSlide(0);
+    if (trackRef.current) {
+      trackRef.current.scrollLeft = 0;
+    }
+  }, [pinnedQuotes.length]);
+
+  const scrollToSlide = (idx: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const bounded = Math.max(0, Math.min(pinnedQuotes.length - 1, idx));
+    const slide = track.children.item(bounded) as HTMLElement | null;
+    if (slide) {
+      slide.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+    setActiveSlide(bounded);
+  };
+
+  const handleTrackScroll = () => {
+    const track = trackRef.current;
+    if (!track || pinnedQuotes.length <= 1) return;
+    const children = Array.from(track.children) as HTMLElement[];
+    const trackRect = track.getBoundingClientRect();
+    const center = trackRect.left + trackRect.width / 2;
+    let bestIdx = 0;
+    let bestDist = Number.POSITIVE_INFINITY;
+    children.forEach((child, i) => {
+      const r = child.getBoundingClientRect();
+      const childCenter = r.left + r.width / 2;
+      const dist = Math.abs(childCenter - center);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
+    });
+    setActiveSlide(bestIdx);
+  };
+
+  return (
+    <div className="ogd-pinned-quote-card">
+      <div className="ogd-pinned-quote-head">
+        <div className="ogd-pinned-quote-label">
+          <Quote size={15} />
+          <span>{tf.pinnedLabel}</span>
+          {pinnedQuotes.length > 0 && (
+            <span className="ogd-quote-count-pill tabular-nums">{pinnedQuotes.length}</span>
+          )}
+        </div>
+
+        <div className="ogd-quote-head-tools">
+          {pinnedQuotes.length > 1 && (
+            <div className="ogd-quote-nav-btns" aria-label={tf.navAria}>
+              <button
+                type="button"
+                className="ogd-quote-nav-btn"
+                disabled={activeSlide === 0}
+                onClick={() => scrollToSlide(activeSlide - 1)}
+                aria-label={tf.prevQuoteAria}
+              >
+                <ChevronRight size={15} className="ogd-rtl-flip" />
+              </button>
+              <button
+                type="button"
+                className="ogd-quote-nav-btn"
+                disabled={activeSlide >= pinnedQuotes.length - 1}
+                onClick={() => scrollToSlide(activeSlide + 1)}
+                aria-label={tf.nextQuoteAria}
+              >
+                <ChevronLeft size={15} className="ogd-rtl-flip" />
+              </button>
+            </div>
+          )}
+
+          {!readOnly && onOpenQuotesTab && (
+            <button type="button" className="ogd-pinned-quote-change" onClick={onOpenQuotesTab}>
+              <Film size={13} />
+              <span>{tf.exploreQuotes}</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {pinnedQuotes.length > 0 ? (
+        <>
+          <div
+            ref={trackRef}
+            className="ogd-quotes-carousel"
+            onScroll={handleTrackScroll}
+            role="region"
+            aria-label={tf.quotesRegionAria}
+          >
+            {pinnedQuotes.map((rawQuote) => {
+              const quote = localizeAnimeQuote(rawQuote, locale);
+              return (
+                <article key={quote.id} className="ogd-quote-slide">
+                  <div className="ogd-pinned-quote-body">
+                    <blockquote className="ogd-pinned-quote-text">«{quote.quote}»</blockquote>
+                    {quote.quoteJp && (
+                      <p className="ogd-pinned-quote-jp" dir="ltr">
+                        {quote.quoteJp}
+                      </p>
+                    )}
+                    <div className="ogd-pinned-quote-meta">
+                      <span>
+                        <strong>{tf.speakerPrefix}</strong> {quote.speaker}
+                      </span>
+                      <span>
+                        <strong>{tf.recipientPrefix}</strong> {quote.recipient}
+                      </span>
+                      <span>
+                        <strong>{tf.workPrefix}</strong> {quote.anime} · {quote.episode}
+                      </span>
+                      <span>
+                        <strong>{tf.arcPrefix}</strong> {quote.arc}
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {pinnedQuotes.length > 1 && (
+            <div className="ogd-quote-dots" role="tablist" aria-label={tf.dotsAria}>
+              {pinnedQuotes.map((q, idx) => (
+                <button
+                  key={q.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSlide === idx}
+                  aria-label={interpolate(tf.quoteIndexAria, { index: idx + 1 })}
+                  className={`ogd-quote-dot ${activeSlide === idx ? "active" : ""}`}
+                  onClick={() => scrollToSlide(idx)}
+                />
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="ogd-pinned-quote-empty">
+          <p>{readOnly ? tf.emptyReadOnly : tf.emptyOwner}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function TopFavoritesShowcase({
+  favorites,
+  pinnedQuotes,
+  learningStats,
+  onSaveFavorites,
+  onOpenQuotesTab,
+  readOnly = false,
+}: TopFavoritesShowcaseProps) {
+  const { locale, dict } = useI18n();
+  const tf = dict.dashboard.topFavorites;
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<TopFavoritesState>(favorites);
+
+  useEffect(() => {
+    if (!editing) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setEditing(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [editing]);
+
+  const openEditor = () => {
+    if (readOnly) return;
+    setDraft({
+      anime: [...favorites.anime],
+      characters: [...favorites.characters],
+    });
+    setEditing(true);
+  };
+
+  const handleSave = () => {
+    if (!onSaveFavorites) return;
+    onSaveFavorites({
+      anime: draft.anime.map((s) => s.trim()).filter(Boolean),
+      characters: draft.characters.map((s) => s.trim()).filter(Boolean),
+    });
+    setEditing(false);
+  };
+
+  const editorModal =
+    editing && !readOnly ? (
+      <div
+        className="ogd-fullscreen-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label={tf.editorModalAria}
+      >
+        <div className="ogd-fs-head">
+          <div className="ogd-fs-title">
+            <Sparkles size={19} />
+            <h3>{tf.editorTitle}</h3>
+          </div>
+          <button
+            type="button"
+            className="ogd-fs-close"
+            onClick={() => setEditing(false)}
+            aria-label={dict.common.close}
+          >
+            <X size={19} />
+          </button>
+        </div>
+
+        <div className="ogd-fs-body">
+          {/* Anime Unlimited Section */}
+          <div className="ogd-top3-edit-group">
+            <div className="ogd-fav-edit-head">
+              <label className="ogd-studio-label">{tf.bestAnime}</label>
+              <span className="ogd-fav-count-badge tabular-nums">
+                {interpolate(tf.addedCount, { count: draft.anime.length })}
+              </span>
+            </div>
+
+            <SmartTagInput
+              ordered
+              tags={draft.anime}
+              onTagsChange={(next) => setDraft((prev) => ({ ...prev, anime: next }))}
+              presets={POPULAR_ANIME_PRESETS}
+              placeholder={tf.addAnimePlaceholder}
+              maxLength={56}
+            />
+          </div>
+
+          {/* Characters Unlimited Section */}
+          <div className="ogd-top3-edit-group">
+            <div className="ogd-fav-edit-head">
+              <label className="ogd-studio-label">{tf.bestCharacters}</label>
+              <span className="ogd-fav-count-badge tabular-nums">
+                {interpolate(tf.addedCount, { count: draft.characters.length })}
+              </span>
+            </div>
+
+            <SmartTagInput
+              ordered
+              tags={draft.characters}
+              onTagsChange={(next) => setDraft((prev) => ({ ...prev, characters: next }))}
+              presets={getPopularCharPresets(locale)}
+              placeholder={tf.addCharPlaceholder}
+              maxLength={48}
+            />
+          </div>
+        </div>
+
+        <div className="ogd-fs-footer">
+          <button type="button" className="ogd-studio-btn-cancel" onClick={() => setEditing(false)}>
+            {tf.cancel}
+          </button>
+          <button type="button" className="ogd-studio-btn-save" onClick={handleSave}>
+            <Check size={16} />
+            <span>{tf.saveFavorites}</span>
+          </button>
+        </div>
+      </div>
+    ) : null;
+
+  return (
+    <div className="ogd-showcase-section ogd-animate-in ogd-delay-2">
+      <div className="ogd-showcase-head">
+        <h3>
+          <Sparkles size={18} color="var(--otk-accent, #4ecdc4)" /> {tf.showcaseHeading}
+        </h3>
+        {!readOnly && (
+          <button
+            type="button"
+            className="ogd-showcase-edit-btn"
+            onClick={openEditor}
+            aria-label={tf.editBtnAria}
+            title={tf.editBtnTitle}
+          >
+            <Edit3 size={15} />
+          </button>
+        )}
+      </div>
+
+      {/* Adaptive Open-Length Favorite Anime & Characters */}
+      <div className="ogd-top3-grid">
+        <div className="ogd-top3-card">
+          <div className="ogd-top3-title">
+            <Tv size={15} />
+            <span>{tf.bestAnime}</span>
+            <span className="ogd-fav-mini-count tabular-nums">{favorites.anime.length}</span>
+          </div>
+          {favorites.anime.length === 0 ? (
+            <p className="ogd-fav-empty-hint">{tf.emptyAnimeHint}</p>
+          ) : (
+            <ul className="ogd-fav-flow">
+              {favorites.anime.map((title, idx) => (
+                <li
+                  key={`${title}-${idx}`}
+                  className={`ogd-fav-chip ${getAdaptiveChipTier(title)}`}
+                >
+                  <span className="ogd-top3-rank tabular-nums">#{idx + 1}</span>
+                  <span className="ogd-fav-chip-name">{title}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="ogd-top3-card">
+          <div className="ogd-top3-title">
+            <UserCheck size={15} />
+            <span>{tf.bestCharacters}</span>
+            <span className="ogd-fav-mini-count tabular-nums">{favorites.characters.length}</span>
+          </div>
+          {favorites.characters.length === 0 ? (
+            <p className="ogd-fav-empty-hint">{tf.emptyCharsHint}</p>
+          ) : (
+            <ul className="ogd-fav-flow">
+              {favorites.characters.map((name, idx) => (
+                <li key={`${name}-${idx}`} className={`ogd-fav-chip ${getAdaptiveChipTier(name)}`}>
+                  <span className="ogd-top3-rank tabular-nums">#{idx + 1}</span>
+                  <span className="ogd-fav-chip-name">{name}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      {/* Horizontal Swipe Multi-Quotes Corner */}
+      <PinnedQuotesCarousel
+        pinnedQuotes={pinnedQuotes}
+        onOpenQuotesTab={onOpenQuotesTab}
+        readOnly={readOnly}
+      />
+
+      {/* Learning Summary Strip */}
+      <div className="ogd-learning-strip">
+        <div className="ogd-learning-strip-info">
+          <BookOpen size={16} color="var(--otk-accent, #4ecdc4)" />
+          <div>
+            <strong>{tf.learningStripTitle}</strong>
+            <small>
+              {interpolate(tf.learningStripStats, {
+                total: learningStats.practicedTotal,
+                xp: learningStats.learningXp,
+              })}
+            </small>
+          </div>
+        </div>
+      </div>
+
+      {editorModal && typeof document !== "undefined"
+        ? createPortal(editorModal, document.body)
+        : null}
+    </div>
+  );
+}
