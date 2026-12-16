@@ -77,7 +77,7 @@ describe("profile progression and public handle resolution", () => {
     expect(isDefaultMediaFocal({ x: 50, y: 50, zoom: 1 })).toBe(true);
 
     const clamped = normalizeMediaFocal({ x: 142, y: -12, zoom: 4.5 });
-    expect(clamped).toEqual({ x: 100, y: 0, zoom: 2.2 });
+    expect(clamped).toEqual({ x: 100, y: 0, zoom: 2.6 });
     expect(isDefaultMediaFocal(clamped)).toBe(false);
 
     const defaultStyle = getMediaCropStyle(DEFAULT_MEDIA_FOCAL);

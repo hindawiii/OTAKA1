@@ -100,33 +100,58 @@ html.otk-scroll-locked body {
   touch-action: pan-y;
 }
 
-/* Smart Scroll-Peek Rail: shows next tab ~35-45% inside narrow containers without clipping text */
+/* Smart Fit-Tabs (3-4 items): fills 100% width cleanly with zero scroll or fade mask */
+.otk-fit-tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: stretch;
+  overflow: visible;
+  padding-inline-end: 4px;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+.otk-fit-tabs > * {
+  min-width: 0;
+}
+.otk-fit-tabs.otk-fit-tabs-fluid {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+.otk-fit-tabs.otk-fit-tabs-fluid > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Smart Scroll-Peek Rail (5+ items): shows 35-45% of next tab clearly without obscuring its label */
 .otk-scroll-rail {
   display: flex;
   align-items: center;
   overflow-x: auto;
   scroll-snap-type: x proximity;
   scroll-padding-inline: 8px;
-  padding-inline-end: 24px;
+  padding-inline-end: 12px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  mask-image: linear-gradient(to left, #000 0%, #000 calc(100% - 28px), rgba(0, 0, 0, 0.2) 100%);
+  mask-image: linear-gradient(to left, #000 0%, #000 calc(100% - 20px), rgba(0, 0, 0, 0.65) 100%);
   -webkit-mask-image: linear-gradient(
     to left,
     #000 0%,
-    #000 calc(100% - 28px),
-    rgba(0, 0, 0, 0.2) 100%
+    #000 calc(100% - 20px),
+    rgba(0, 0, 0, 0.65) 100%
   );
 }
 :root[dir="ltr"] .otk-scroll-rail {
-  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 28px), rgba(0, 0, 0, 0.2) 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 20px), rgba(0, 0, 0, 0.65) 100%);
   -webkit-mask-image: linear-gradient(
     to right,
     #000 0%,
-    #000 calc(100% - 28px),
-    rgba(0, 0, 0, 0.2) 100%
+    #000 calc(100% - 20px),
+    rgba(0, 0, 0, 0.65) 100%
   );
 }
 .otk-scroll-rail::-webkit-scrollbar {
   display: none;
 }
+

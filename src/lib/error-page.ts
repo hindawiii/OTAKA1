@@ -156,9 +156,9 @@ export function renderErrorPage(options?: RenderErrorPageOptions): string {
       }
       * { box-sizing: border-box; }
       body {
-        font-family: "Cairo", "Inter", system-ui, -apple-system, sans-serif;
-        font-size: 1rem;
-        line-height: 1.625;
+        font-family: "IBM Plex Sans Arabic", "Inter", system-ui, -apple-system, sans-serif;
+        font-size: 0.9375rem;
+        line-height: 1.6;
         background: var(--err-bg);
         color: var(--err-text);
         display: grid;
@@ -181,14 +181,18 @@ export function renderErrorPage(options?: RenderErrorPageOptions): string {
         margin-block-end: 0.75rem;
         padding: 0.25rem 0.65rem;
         border-radius: 999px;
+        font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
         font-size: 0.8125rem;
         font-weight: 700;
+        font-variant-numeric: tabular-nums;
         border: 1px solid var(--err-border);
         color: var(--err-muted);
       }
       h1 {
-        font-size: 1.25rem;
-        line-height: 1.4;
+        font-family: "Readex Pro", "Plus Jakarta Sans", "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif;
+        font-size: 1.375rem;
+        font-weight: 700;
+        line-height: 1.3;
         margin: 0 0 0.5rem;
       }
       p {

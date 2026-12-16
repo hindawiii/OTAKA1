@@ -34,6 +34,8 @@ export const DEFAULT_MEDIA_FOCAL: MediaFocalCrop = {
   zoom: 1,
 };
 
+export const MAX_MEDIA_ZOOM = 2.6;
+
 export function normalizeMediaFocal(raw?: Partial<MediaFocalCrop> | null): MediaFocalCrop {
   const x =
     typeof raw?.x === "number" && Number.isFinite(raw.x)
@@ -45,7 +47,7 @@ export function normalizeMediaFocal(raw?: Partial<MediaFocalCrop> | null): Media
       : DEFAULT_MEDIA_FOCAL.y;
   const zoom =
     typeof raw?.zoom === "number" && Number.isFinite(raw.zoom)
-      ? Math.min(2.2, Math.max(1, Math.round(raw.zoom * 100) / 100))
+      ? Math.min(MAX_MEDIA_ZOOM, Math.max(1, Math.round(raw.zoom * 100) / 100))
       : DEFAULT_MEDIA_FOCAL.zoom;
   return { x, y, zoom };
 }

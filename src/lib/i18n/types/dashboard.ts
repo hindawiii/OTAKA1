@@ -256,8 +256,11 @@ export interface DashboardI18n {
     invalidUrl: string;
     avatarHint: string;
     adjustPositionHint: string;
+    pinchHint: string;
     zoomLabel: string;
     resetPosition: string;
+    recenterLabel: string;
+    recenterAria: string;
     uploading: string;
     uploadAvatarLabel: string;
     uploadSubtitle: string;

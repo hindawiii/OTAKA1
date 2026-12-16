@@ -14,8 +14,8 @@ import {
   Link2,
   List,
   MapPin,
+  MoreHorizontal,
   ScanEye,
-  Settings,
   Sparkles,
   Tv,
   Users,
@@ -182,6 +182,21 @@ export function DashboardProfileSection({
       <div className="ogd-profile-aside">
         <div className="ogd-profile-title-row ogd-animate-in">
           <h2 className="ogd-profile-page-title">{dash.profile.pageTitle}</h2>
+          <button
+            type="button"
+            className="ogd-privacy-capsule"
+            data-visibility={presenceVisibility}
+            onClick={onOpenPrivacy}
+            aria-label={dash.profile.presenceAria}
+          >
+            <PresenceIcon size={12} aria-hidden="true" />
+            <span className="ogd-privacy-capsule-label">
+              {interpolate(dash.profile.presencePrefix, {
+                label: presenceText,
+              })}
+            </span>
+            <ChevronDown size={11} className="ogd-privacy-chev" aria-hidden="true" />
+          </button>
         </div>
 
         <div className="ogd-profile-header ogd-animate-in">
@@ -289,7 +304,7 @@ export function DashboardProfileSection({
               aria-label={dash.profile.changeCoverAria}
               title={dash.profile.changeCoverAria}
             >
-              <Camera size={13} />
+              <Camera size={12} />
             </button>
           </div>
 
@@ -357,7 +372,7 @@ export function DashboardProfileSection({
                 onClick={() => onOpenStudioModal("avatar")}
                 aria-label={dash.profile.changeAvatarAria}
               >
-                <Camera size={13} />
+                <Camera size={11} />
               </button>
             </div>
 
@@ -383,24 +398,6 @@ export function DashboardProfileSection({
               >
                 {copiedToken === "handle" ? <Check size={12} /> : <Copy size={12} />}
               </button>
-              <span className="ogd-cap-dot" aria-hidden="true">
-                ·
-              </span>
-              <button
-                type="button"
-                className="ogd-privacy-capsule"
-                data-visibility={presenceVisibility}
-                onClick={onOpenPrivacy}
-                aria-label={dash.profile.presenceAria}
-              >
-                <PresenceIcon size={12} />
-                <span>
-                  {interpolate(dash.profile.presencePrefix, {
-                    label: presenceText,
-                  })}
-                </span>
-                <ChevronDown size={11} className="ogd-privacy-chev" aria-hidden="true" />
-              </button>
             </div>
 
             <ProfileIdentityBlock
@@ -413,7 +410,7 @@ export function DashboardProfileSection({
               showLessLabel={dash.profile.showLessBio}
             />
 
-            <div className="ogd-social-capsule-bar otk-scroll-rail tabular-nums">
+            <div className="ogd-social-capsule-bar tabular-nums">
               <button
                 type="button"
                 className="ogd-social-cap-item"
@@ -481,7 +478,7 @@ export function DashboardProfileSection({
                 aria-label={dash.profile.moreOptionsAria}
                 title={dash.profile.moreOptionsTitle}
               >
-                <Settings size={17} strokeWidth={2.1} />
+                <MoreHorizontal size={18} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -607,11 +604,7 @@ export function DashboardProfileSection({
       </div>
 
       <div className="ogd-profile-body">
-        <div
-          className="ogd-fb-tabs otk-scroll-rail"
-          role="tablist"
-          aria-label={dash.profile.tabsAria}
-        >
+        <div className="ogd-fb-tabs otk-fit-tabs" role="tablist" aria-label={dash.profile.tabsAria}>
           <button
             type="button"
             role="tab"

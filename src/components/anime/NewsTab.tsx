@@ -66,7 +66,11 @@ export default function NewsTab() {
 
   return (
     <div className="ams-tab-content">
-      <div className="ams-cat-bar otk-scroll-rail" role="tablist" aria-label={an.filterAria}>
+      <div
+        className="ams-cat-bar otk-fit-tabs otk-fit-tabs-fluid"
+        role="tablist"
+        aria-label={an.filterAria}
+      >
         {NEWS_SECTION_IDS.map((id) => (
           <button
             key={id}

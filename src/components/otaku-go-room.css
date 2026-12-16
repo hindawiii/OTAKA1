@@ -287,36 +287,37 @@
   margin-top: 2px;
 }
 
-/* Unified Seamless Segmented Capsule Tabs */
+/* Unified Seamless 4-Column Fit-Tabs Navigation */
 .ogr-tabs {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 4px;
   padding: 4px;
   border-radius: 14px;
   background: var(--otk-surface-soft, rgba(255, 255, 255, 0.05));
   border: 1px solid var(--otk-border, rgba(255, 255, 255, 0.1));
   margin-bottom: 12px;
+  overflow: visible;
 }
 .ogr-tab {
-  flex: 0 0 auto;
-  min-width: max-content;
-  scroll-snap-align: start;
+  min-width: 0;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 0 14px;
-  min-height: 44px;
+  gap: 3px;
+  padding: 6px 4px;
+  min-height: 48px;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 11px;
   color: var(--otk-text-secondary, #cbd5e1);
-  font-size: var(--otk-text-xs);
+  font-size: var(--otk-text-xs, 0.75rem);
   font-weight: var(--otk-weight-medium, 500);
+  text-align: center;
   cursor: pointer;
   white-space: nowrap;
-  flex-shrink: 0;
   transition:
     background 0.18s ease,
     color 0.18s ease,
@@ -324,20 +325,23 @@
   font-family: inherit;
 }
 .ogr-tab svg {
+  width: 15px;
+  height: 15px;
   flex-shrink: 0;
 }
-@container ogr-main (min-width: 520px) {
+@container ogr-main (min-width: 480px) {
   .ogr-tabs {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    overflow: visible;
-    padding-inline-end: 4px;
-    mask-image: none;
-    -webkit-mask-image: none;
+    gap: 6px;
   }
   .ogr-tab {
-    min-width: 0;
+    flex-direction: row;
+    gap: 6px;
     padding: 0 10px;
+    min-height: 44px;
+  }
+  .ogr-tab svg {
+    width: 17px;
+    height: 17px;
   }
 }
 .ogr-tab.active {

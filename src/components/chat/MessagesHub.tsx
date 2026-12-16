@@ -540,7 +540,11 @@ export default function MessagesHub({
       {/* Unified Compact Filter Row + Collapsible Smart Search Toggle */}
       {!archiveView && !selectionMode && (
         <div className="mhub-toolbar-row">
-          <div className="mhub-filters otk-scroll-rail" role="tablist" aria-label={h.filtersAria}>
+          <div
+            className="mhub-filters otk-fit-tabs otk-fit-tabs-fluid"
+            role="tablist"
+            aria-label={h.filtersAria}
+          >
             {(
               [
                 { id: "all", label: h.tabs.all },

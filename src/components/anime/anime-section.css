@@ -19,9 +19,8 @@
 
   font-family: var(
     --otk-font,
-    "Cairo",
+    "IBM Plex Sans Arabic",
     "Inter",
-    "Space Grotesk",
     "Noto Sans JP",
     system-ui,
     sans-serif
@@ -81,8 +80,10 @@
   flex-wrap: wrap;
 }
 .ams-title {
-  font-size: var(--otk-text-title);
-  font-weight: var(--otk-weight-heading, 700);
+  font-family: var(--otk-font-display, var(--otk-font));
+  font-size: var(--otk-text-hero);
+  font-weight: var(--otk-weight-display, 700);
+  letter-spacing: -0.01em;
   margin: 0;
   display: flex;
   align-items: center;
@@ -162,16 +163,16 @@
   display: none;
 }
 .ams-tab {
-  /* Fits 3 full tabs and ~40% of the 4th tab on mobile as a natural swipe cue */
+  /* Fits 3 full tabs and 35-45% of the 4th tab on mobile as a natural swipe cue */
   flex: 0 0 auto;
-  min-width: max-content;
+  min-width: 92px;
   scroll-snap-align: start;
   min-height: 44px;
   background: transparent;
   color: var(--ams-text-secondary);
   border: 1px solid transparent;
   border-radius: 10px;
-  padding: 0 10px;
+  padding: 0 11px;
   font-family: inherit;
   font-size: var(--otk-text-xs);
   font-weight: var(--otk-weight-medium, 500);
@@ -272,7 +273,8 @@
 }
 .ams-section-title h3 {
   margin: 0;
-  font-size: var(--otk-text-lg);
+  font-family: var(--otk-font-display, var(--otk-font));
+  font-size: var(--otk-text-title);
   font-weight: var(--otk-weight-heading, 700);
   color: var(--ams-text);
 }
@@ -291,13 +293,17 @@
 .ams-cat-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   padding: 4px;
   border-radius: 13px;
   background: var(--otk-surface-soft, rgba(255, 255, 255, 0.04));
   border: 1px solid var(--ams-border-subtle);
   overflow-x: auto;
   scrollbar-width: none;
+}
+.ams-cat-bar.otk-fit-tabs {
+  gap: 4px;
+  overflow: visible;
 }
 .ams-cat-bar::-webkit-scrollbar {
   display: none;
@@ -310,14 +316,14 @@
 }
 .ams-cat-pill {
   flex: 0 0 auto;
-  min-width: max-content;
+  min-width: 78px;
   scroll-snap-align: start;
-  min-height: 32px;
+  min-height: 40px;
   background: transparent;
   color: var(--ams-text-secondary);
   border: 1px solid transparent;
   border-radius: 9px;
-  padding: 0 12px;
+  padding: 0 13px;
   font-family: inherit;
   font-size: var(--otk-text-xs);
   font-weight: var(--otk-weight-medium, 500);
@@ -333,8 +339,14 @@
     color 0.16s ease,
     border-color 0.16s ease;
 }
+.ams-cat-bar.otk-fit-tabs .ams-cat-pill {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 7px;
+}
 @container ams-panel (min-width: 540px) {
   .ams-cat-bar:not(.wrap) {
+    gap: 8px;
     padding-inline-end: 4px;
     mask-image: none;
     -webkit-mask-image: none;
@@ -477,6 +489,7 @@
 .ams-countdown-ep {
   font-size: var(--otk-text-xs);
   color: var(--ams-muted);
+  font-variant-numeric: tabular-nums;
 }
 .ams-countdown {
   display: inline-block;
@@ -921,6 +934,7 @@
 }
 .ams-coming h3 {
   margin: 0 0 0.3rem;
+  font-family: var(--otk-font-display, var(--otk-font));
   font-size: var(--otk-text-lg);
   font-weight: var(--otk-weight-heading, 700);
   color: var(--ams-text);
@@ -1041,6 +1055,7 @@
 }
 .ams-modal-body h3 {
   margin: 0 0 0.3rem;
+  font-family: var(--otk-font-display, var(--otk-font));
   font-size: var(--otk-text-title);
   font-weight: var(--otk-weight-heading, 700);
 }
@@ -1130,6 +1145,7 @@
   align-items: center;
   gap: 6px;
   font-size: var(--otk-text-xs);
+  font-variant-numeric: tabular-nums;
   color: var(--ams-muted);
 }
 .ams-tracking-actions {
@@ -1212,6 +1228,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  font-family: var(--otk-font-display, var(--otk-font));
   font-weight: var(--otk-weight-heading, 700);
   font-size: var(--otk-text-lg);
   color: var(--ams-text);
@@ -1326,6 +1343,7 @@
   justify-content: space-between;
   gap: 8px;
   font-size: var(--otk-text-xs);
+  font-variant-numeric: tabular-nums;
   color: var(--ams-muted);
 }
 .ams-quotes-saved-toggle {
@@ -1361,6 +1379,8 @@
   }
 }
 .ams-quote-card {
+  position: relative;
+  overflow: hidden;
   background: var(--ams-surface);
   border: 1px solid var(--ams-border-subtle);
   border-radius: 16px;
@@ -1373,7 +1393,19 @@
 }
 .ams-quote-card.pinned {
   border-color: var(--otk-gold-border, rgba(251, 191, 36, 0.45));
+  background: linear-gradient(
+    145deg,
+    var(--otk-gold-soft, rgba(251, 191, 36, 0.06)) 0%,
+    var(--ams-surface) 58%
+  );
   box-shadow: var(--otk-shadow-card);
+}
+.ams-quote-head,
+.ams-quote-meta-grid,
+.ams-quote-note,
+.ams-quote-actions {
+  position: relative;
+  z-index: 1;
 }
 .ams-quote-head {
   display: flex;
@@ -1390,19 +1422,76 @@
 .ams-quote-cat {
   color: var(--ams-muted);
 }
+.ams-quote-pull {
+  position: relative;
+  z-index: 1;
+  padding-block: 6px;
+  padding-inline: 14px 4px;
+}
+.ams-quote-pull::before {
+  content: "";
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: 0;
+  width: 3.5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    var(--otk-accent, #4ecdc4) 0%,
+    var(--otk-gold, #fbbf24) 100%
+  );
+  pointer-events: none;
+}
+.ams-quote-card.pinned .ams-quote-pull::before {
+  background: linear-gradient(
+    180deg,
+    var(--otk-gold, #fbbf24) 0%,
+    var(--otk-accent, #4ecdc4) 100%
+  );
+}
+.ams-quote-watermark {
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: 4px;
+  width: 52px;
+  height: 39px;
+  color: var(--ams-accent-ink);
+  opacity: 0.085;
+  pointer-events: none;
+  z-index: 0;
+}
+.ams-quote-card.pinned .ams-quote-watermark {
+  color: var(--ams-gold-ink, #fbbf24);
+  opacity: 0.11;
+}
+:root[dir="ltr"] .ams-quote-watermark {
+  transform: scaleX(-1);
+}
+:root[data-theme="light"] .ams-quote-watermark {
+  opacity: 0.12;
+}
 .ams-quote-text {
+  position: relative;
+  z-index: 1;
   margin: 0;
-  font-size: var(--otk-text-base);
+  font-size: var(--otk-text-base, 0.98rem);
   font-weight: var(--otk-weight-semibold, 600);
-  line-height: var(--otk-leading-relaxed, 1.64);
+  line-height: 1.72;
   color: var(--ams-text);
+  letter-spacing: -0.005em;
 }
 .ams-quote-jp {
-  margin: -0.3rem 0 0;
-  font-size: var(--otk-text-xs);
-  color: var(--ams-muted);
-  direction: ltr;
-  text-align: end;
+  position: relative;
+  z-index: 1;
+  margin: 6px 0 0;
+  font-size: var(--otk-text-xs, 0.78rem);
+  line-height: 1.55;
+  color: var(--ams-text-secondary);
+  opacity: 0.85;
+  font-family: "Noto Sans JP", sans-serif;
+  padding-inline-start: 9px;
+  border-inline-start: 2px solid var(--ams-border-subtle);
+  text-align: start;
 }
 .ams-quote-meta-grid {
   display: grid;

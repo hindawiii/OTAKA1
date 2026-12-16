@@ -98,38 +98,34 @@
 }
 
 .gr-filters {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 4px;
   padding: 4px;
   margin-bottom: var(--otk-space-text-card, 12px);
   border-radius: 13px;
   background: var(--otk-surface-soft);
   border: 1px solid var(--otk-border);
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-}
-.gr-filters::-webkit-scrollbar {
-  display: none;
+  overflow: visible;
 }
 .gr-filter-btn {
-  flex: 0 0 auto;
-  min-width: max-content;
-  scroll-snap-align: start;
-  min-height: 34px;
-  padding: 0 12px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
   border: none;
   border-radius: 9px;
   background: transparent;
   color: var(--otk-text-secondary);
   font-family: inherit;
-  font-size: var(--otk-text-sm);
+  font-size: var(--otk-text-xs, 0.75rem);
   font-weight: var(--otk-weight-medium, 500);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   cursor: pointer;
   white-space: nowrap;
-  overflow: visible;
-  text-overflow: clip;
   transition:
     background 0.16s ease,
     color 0.16s ease,
@@ -147,18 +143,11 @@
 }
 @media (min-width: 640px) {
   .gr-filters {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
-    padding-inline-end: 4px;
-    overflow-x: visible;
-    mask-image: none;
-    -webkit-mask-image: none;
   }
   .gr-filter-btn {
-    flex: initial;
-    min-width: 0;
     padding: 0 12px;
+    font-size: var(--otk-text-sm);
   }
 }
 

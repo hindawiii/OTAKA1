@@ -11,6 +11,19 @@ type ProfileIdentityBlockProps = {
   showLessLabel: string;
 };
 
+function hasOuterEditorialQuotes(text: string): boolean {
+  const trimmed = text.trim();
+  if (trimmed.length < 2) return false;
+  const pairs: readonly [string, string][] = [
+    ["«", "»"],
+    ['"', '"'],
+    ["“", "”"],
+    ["‘", "’"],
+    ["「", "」"],
+  ];
+  return pairs.some(([open, close]) => trimmed.startsWith(open) && trimmed.endsWith(close));
+}
+
 export default function ProfileIdentityBlock({
   title,
   bio,
@@ -52,6 +65,8 @@ export default function ProfileIdentityBlock({
 
   if (!title && !bio) return null;
 
+  const shouldFrameBio = bio ? !hasOuterEditorialQuotes(bio) : false;
+
   return (
     <div className="ogd-identity-card">
       {title && (
@@ -71,7 +86,12 @@ export default function ProfileIdentityBlock({
       )}
       {bio && (
         <>
-          <p ref={bioRef} className={`ogd-identity-bio ${!expanded ? "is-clamped" : ""}`.trim()}>
+          <p
+            ref={bioRef}
+            dir="auto"
+            data-editorial-frame={shouldFrameBio ? "true" : "false"}
+            className={`ogd-identity-bio ${!expanded ? "is-clamped" : ""}`.trim()}
+          >
             {bio}
           </p>
           {(canExpand || expanded) && (

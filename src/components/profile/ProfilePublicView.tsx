@@ -277,7 +277,7 @@ export default function ProfilePublicView({
             showLessLabel={pr.showLessBio}
           />
 
-          <div className="ogd-social-capsule-bar otk-scroll-rail tabular-nums">
+          <div className="ogd-social-capsule-bar tabular-nums">
             <button
               type="button"
               className="ogd-social-cap-item"

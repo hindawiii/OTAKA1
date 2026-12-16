@@ -141,10 +141,20 @@ export function PinnedQuotesCarousel({
               const quote = localizeAnimeQuote(rawQuote, locale);
               return (
                 <article key={quote.id} className="ogd-quote-slide">
+                  <svg
+                    className="ogd-quote-watermark"
+                    viewBox="0 0 64 48"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M26.5 6C14.8 9.2 8 17.6 8 29.4 8 38.2 13.6 43 20.6 43c6.2 0 10.9-4.5 10.9-10.4 0-5.7-4.3-10-10-10-1.6 0-3.1.3-4.3.9 1.2-5.7 5-10 11.1-12.5L26.5 6zm29 0C43.8 9.2 37 17.6 37 29.4 37 38.2 42.6 43 49.6 43c6.2 0 10.9-4.5 10.9-10.4 0-5.7-4.3-10-10-10-1.6 0-3.1.3-4.3.9 1.2-5.7 5-10 11.1-12.5L55.5 6z" />
+                  </svg>
                   <div className="ogd-pinned-quote-body">
-                    <blockquote className="ogd-pinned-quote-text">«{quote.quote}»</blockquote>
+                    <blockquote className="ogd-pinned-quote-text" dir="auto">
+                      {quote.quote}
+                    </blockquote>
                     {quote.quoteJp && (
-                      <p className="ogd-pinned-quote-jp" dir="ltr">
+                      <p className="ogd-pinned-quote-jp" lang="ja" dir="ltr">
                         {quote.quoteJp}
                       </p>
                     )}

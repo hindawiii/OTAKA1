@@ -117,7 +117,7 @@ export default function GamesRoomContent({ tab: _tab }: { tab: number; color: st
         </div>
       </div>
 
-      <div className="gr-filters otk-scroll-rail" role="tablist" aria-label={hub.filtersAria}>
+      <div className="gr-filters otk-fit-tabs" role="tablist" aria-label={hub.filtersAria}>
         {(
           [
             ["all", interpolate(hub.filterAll, { count: GAMES.length })],

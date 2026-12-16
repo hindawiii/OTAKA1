@@ -68,7 +68,7 @@ export function PublicProfileTabsSection({
     <>
       <div
         ref={tabsSectionRef}
-        className="ogd-fb-tabs otk-scroll-rail"
+        className="ogd-fb-tabs otk-fit-tabs"
         role="tablist"
         aria-label={pp.memberTabsAria}
       >
@@ -326,7 +326,7 @@ export function PublicProfileTabsSection({
             </span>
           </div>
 
-          <div className="ogd-dir-filter-row ogd-network-filter-row otk-scroll-rail">
+          <div className="ogd-dir-filter-row ogd-network-filter-row otk-fit-tabs">
             <button
               type="button"
               className={`ogd-dir-filter-btn ${networkFocus === "friends" ? "active" : ""}`}

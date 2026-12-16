@@ -85,7 +85,7 @@
 }
 
 .otk-brand-word {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Plus Jakarta Sans", var(--otk-font-display, "Readex Pro"), sans-serif;
   font-weight: 800;
   line-height: 0.94;
   color: var(--otk-brand-word, #f8fafc);
@@ -386,7 +386,7 @@
 }
 
 .otk-splash-brand .otk-brand-word {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Plus Jakarta Sans", var(--otk-font-display, "Readex Pro"), sans-serif;
   font-weight: 800;
   font-size: clamp(1.28rem, 3.8vw, 1.54rem);
   letter-spacing: -0.025em;

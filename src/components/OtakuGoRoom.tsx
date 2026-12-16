@@ -109,7 +109,7 @@ export default function OtakuGoRoom({ roomId }: { roomId: RoomId }) {
             </div>
 
             <div
-              className="ogr-tabs otk-scroll-rail ogd-animate-in ogd-delay-1"
+              className="ogr-tabs otk-fit-tabs ogd-animate-in ogd-delay-1"
               role="tablist"
               aria-label={locRoom.title}
             >
