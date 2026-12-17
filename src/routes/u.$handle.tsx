@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ClientOnly, createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Check, Copy, Moon, Sun, UserSearch } from "lucide-react";
-import BrandLogo from "@/components/BrandLogo";
+import BrandLogo from "@/components/shared/BrandLogo";
 import ProfilePublicView from "@/components/profile/ProfilePublicView";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/lib/i18n";
@@ -21,7 +21,7 @@ import {
   type SocialGraphState,
   type SocialUserProfile,
 } from "@/lib/social-graph";
-import "@/components/otaku-go-dashboard.css";
+import "@/components/styles/otaku-go-dashboard.css";
 
 export const Route = createFileRoute("/u/$handle")({
   head: ({ params }) => ({

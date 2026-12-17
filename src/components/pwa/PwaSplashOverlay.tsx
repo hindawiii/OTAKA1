@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
-import BrandLogo from "../BrandLogo";
+import BrandLogo from "../shared/BrandLogo";
 import DragonEnsoEmblem from "./DragonEnsoEmblem";
 
 const FIRST_OPEN_HOLD_MS = 2320;

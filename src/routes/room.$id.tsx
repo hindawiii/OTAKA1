@@ -3,8 +3,8 @@ import { Compass } from "lucide-react";
 import OtakuGoRoom from "@/components/OtakuGoRoom";
 import { ROOMS, type RoomId } from "@/components/rooms/room-catalog";
 import { useI18n } from "@/lib/i18n";
-import "@/components/otaku-go-dashboard.css";
-import "@/components/otaku-go-room.css";
+import "@/components/styles/otaku-go-dashboard.css";
+import "@/components/styles/otaku-go-room.css";
 
 export const Route = createFileRoute("/room/$id")({
   head: () => ({

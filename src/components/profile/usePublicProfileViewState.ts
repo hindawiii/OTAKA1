@@ -8,7 +8,7 @@ import type {
   SocialUserProfile,
 } from "../../lib/social-graph";
 import { interpolate, type I18nDictionary, type Locale } from "../../lib/i18n";
-import type { LightboxMediaItem } from "../MediaLightbox";
+import type { LightboxMediaItem } from "../shared/MediaLightbox";
 import type { PreviewPerspective } from "./ProfilePublicView";
 
 type UsePublicProfileViewStateOptions = {

@@ -7,7 +7,7 @@ import type { ChatMeta, ForwardTarget } from "./chat/ChatConversation";
 import MessagesHub from "./chat/MessagesHub";
 import { INITIAL_CHATS, localizeChatThread, type ChatFlagsMap } from "./chat/chat-seeds";
 import { getDeferredInstallPrompt, triggerNativeInstall } from "@/lib/pwa";
-import type { LightboxMediaItem } from "./MediaLightbox";
+import type { LightboxMediaItem } from "./shared/MediaLightbox";
 import type { DirFilter } from "./profile/FriendsDirectorySheet";
 import { DashboardOverlays } from "./dashboard/DashboardOverlays";
 import { DashboardProfileSection } from "./dashboard/DashboardProfileSection";
@@ -34,7 +34,7 @@ import { normalizeHandleSlug } from "@/lib/public-profile";
 import type { SocialUserProfile } from "@/lib/social-graph";
 import { useI18n } from "@/lib/i18n";
 import { useQueryClient } from "@tanstack/react-query";
-import "./otaku-go-dashboard.css";
+import "./styles/otaku-go-dashboard.css";
 
 const AnimeMangaSection = lazy(() => import("./anime/AnimeMangaSection"));
 const GamesRoomContent = lazy(() => import("./rooms/GamesRoomContent"));

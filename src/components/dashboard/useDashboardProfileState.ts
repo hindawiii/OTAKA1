@@ -44,7 +44,7 @@ import {
   type SocialUserProfile,
 } from "@/lib/social-graph";
 import { isSupabaseConfigured } from "@/lib/supabase-status";
-import type { LightboxMediaItem } from "../MediaLightbox";
+import type { LightboxMediaItem } from "../shared/MediaLightbox";
 import {
   BEST_SCORE_KEY,
   BIO_KEY,

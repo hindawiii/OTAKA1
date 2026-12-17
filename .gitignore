@@ -15,6 +15,10 @@ dist-ssr
 .tanstack/**
 .nitro
 *.local
+.vercel/
+.aistudio/
+.lovable/
+public/assets/aistudio/
 
 # Wrangler / Cloudflare
 .wrangler/

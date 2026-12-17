@@ -18,8 +18,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/lib/i18n";
 import { isSupabaseConfigured } from "@/lib/supabase-status";
 import { useTheme } from "@/lib/theme";
-import BrandLogo from "./BrandLogo";
-import "./otaku-go.css";
+import BrandLogo from "./shared/BrandLogo";
+import "./styles/otaku-go.css";
 
 type Tab = "login" | "register";
 type FeedbackState = { text: string; tone: "error" | "success" | "info" } | null;

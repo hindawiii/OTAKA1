@@ -1,7 +1,7 @@
 import { ChevronLeft, Palette } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { interpolate, useI18n } from "@/lib/i18n";
-import { ArenaSectionIcon } from "../SectionIcons";
+import { ArenaSectionIcon } from "../shared/SectionIcons";
 
 export function DashboardSquareSection({
   roomPracticed,

@@ -1,7 +1,7 @@
 import { Suspense, lazy, type RefObject } from "react";
 import type { ChatMeta, ForwardTarget } from "../chat/ChatConversation";
 import type { ChatFlagsMap } from "../chat/chat-seeds";
-import type { LightboxMediaItem } from "../MediaLightbox";
+import type { LightboxMediaItem } from "../shared/MediaLightbox";
 import AboutOtakaSheet from "../profile/AboutOtakaSheet";
 import FriendsDirectorySheet, { type DirFilter } from "../profile/FriendsDirectorySheet";
 import NotificationsHubSheet from "../profile/NotificationsHubSheet";
@@ -22,7 +22,7 @@ import { useI18n } from "@/lib/i18n";
 import type { ThemeMode } from "@/lib/theme";
 import { DashboardSmartToast } from "./DashboardSmartToast";
 
-const MediaLightbox = lazy(() => import("../MediaLightbox"));
+const MediaLightbox = lazy(() => import("../shared/MediaLightbox"));
 const ChatConversation = lazy(() => import("../chat/ChatConversation"));
 const StartChatModal = lazy(() => import("../chat/StartChatModal"));
 const EditProfileModal = lazy(() => import("../profile/EditProfileModal"));

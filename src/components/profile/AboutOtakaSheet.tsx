@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight, Gamepad2, MessagesSquare, Tv, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import BrandLogo from "../BrandLogo";
+import BrandLogo from "../shared/BrandLogo";
 
 type AboutOtakaSheetProps = {
   open: boolean;

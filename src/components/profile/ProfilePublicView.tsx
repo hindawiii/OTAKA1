@@ -13,7 +13,7 @@ import {
 import { interpolate, useI18n } from "../../lib/i18n";
 import { getMediaCropStyle } from "../../lib/profile-customization";
 import type { RelationshipRecord, SocialUserProfile } from "../../lib/social-graph";
-import MediaLightbox from "../MediaLightbox";
+import MediaLightbox from "../shared/MediaLightbox";
 import ProfileIdentityBlock from "./ProfileIdentityBlock";
 import { PublicProfileSandboxBanner } from "./PublicProfileSandboxBanner";
 import { PublicProfileTabsSection } from "./PublicProfileTabsSection";

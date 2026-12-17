@@ -21,7 +21,7 @@ import {
 import { updateParticipantFlags, useLiveTypingMap, type LiveChat } from "@/hooks/useChatData";
 import { buildTypingIndicatorText } from "@/lib/chat-utils";
 import { interpolate, useI18n } from "@/lib/i18n";
-import { MessagesSectionIcon } from "../SectionIcons";
+import { MessagesSectionIcon } from "../shared/SectionIcons";
 import type { ChatMeta } from "./ChatConversation";
 import {
   INITIAL_CHATS,

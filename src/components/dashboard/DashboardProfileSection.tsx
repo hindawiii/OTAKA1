@@ -36,7 +36,7 @@ import {
 import type { ProfileProgressSummary, RankAxisTarget } from "@/lib/profile-progress";
 import { normalizeHandleSlug } from "@/lib/public-profile";
 import { getRelationship, type SocialGraphState, type SocialUserProfile } from "@/lib/social-graph";
-import type { LightboxMediaItem } from "../MediaLightbox";
+import type { LightboxMediaItem } from "../shared/MediaLightbox";
 import type { DirFilter } from "../profile/FriendsDirectorySheet";
 import ProfileIdentityBlock from "../profile/ProfileIdentityBlock";
 import RankMilestoneTrack from "../profile/RankMilestoneTrack";
@@ -47,7 +47,7 @@ import type {
   ProfileListRowItem,
 } from "./dashboard-utils";
 
-const ReferralMatrix = lazy(() => import("../ReferralMatrix"));
+const ReferralMatrix = lazy(() => import("../profile/ReferralMatrix"));
 
 export function DashboardProfileSection({
   displayName,

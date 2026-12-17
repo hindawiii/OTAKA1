@@ -3,14 +3,14 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight, Moon, Palette, Sun } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
-import { ArenaSectionIcon } from "./SectionIcons";
+import { ArenaSectionIcon } from "./shared/SectionIcons";
 import { AppShellBottomNav, AppShellHeader } from "./shared/AppShellNav";
 import LanguageRoomContent from "./rooms/LanguageRoomContent";
 import WelcomeRoomContent from "./rooms/WelcomeRoomContent";
 import DrawingRoomContent from "./rooms/DrawingRoomContent";
 import { ROOMS, localizeRoomMeta, type RoomId } from "./rooms/room-catalog";
-import "./otaku-go-dashboard.css";
-import "./otaku-go-room.css";
+import "./styles/otaku-go-dashboard.css";
+import "./styles/otaku-go-room.css";
 import "./rooms/language-room.css";
 import "./rooms/special-rooms.css";
 

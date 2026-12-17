@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Gamepad2, Tv, User } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import BrandLogo from "../BrandLogo";
-import { ArenaSectionIcon, MessagesSectionIcon } from "../SectionIcons";
+import BrandLogo from "./BrandLogo";
+import { ArenaSectionIcon, MessagesSectionIcon } from "./SectionIcons";
 
 export type AppSectionId = "messages" | "square" | "games" | "anime" | "profile";
 

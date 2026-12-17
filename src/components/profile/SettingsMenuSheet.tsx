@@ -20,7 +20,7 @@ import { CONTENT_REVIEW_MODE } from "@/lib/access-mode";
 import { useI18n } from "@/lib/i18n";
 import { isStandaloneApp } from "@/lib/pwa";
 import type { ThemeMode } from "@/lib/theme";
-import BrandLogo from "../BrandLogo";
+import BrandLogo from "../shared/BrandLogo";
 
 type SettingsMenuSheetProps = {
   open: boolean;
