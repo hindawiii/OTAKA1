@@ -6,6 +6,7 @@ import {
   Check,
   ChevronDown,
   ChevronLeft,
+  Compass,
   Copy,
   Edit3,
   ExternalLink,
@@ -16,7 +17,6 @@ import {
   MapPin,
   MoreHorizontal,
   ScanEye,
-  Sparkles,
   Tv,
   Users,
   Zap,
@@ -648,9 +648,9 @@ export function DashboardProfileSection({
                   </span>
                   <div className="ogd-details-row-copy">
                     <span className="ogd-details-row-label">{dash.profile.rankLabel}</span>
-                    <strong className="ogd-details-row-value">
+                    <span className="ogd-details-row-value">
                       {otakuRankTitle} · <span className="tabular-nums">{profileXp} XP</span>
-                    </strong>
+                    </span>
                   </div>
                 </div>
                 {identity.title &&
@@ -674,7 +674,7 @@ export function DashboardProfileSection({
                               ))}
                             </div>
                           ) : (
-                            <strong className="ogd-details-row-value">{identity.title}</strong>
+                            <span className="ogd-details-row-value">{identity.title}</span>
                           )}
                         </div>
                       </div>
@@ -686,7 +686,7 @@ export function DashboardProfileSection({
                   </span>
                   <div className="ogd-details-row-copy">
                     <span className="ogd-details-row-label">{dash.profile.socialStatusLabel}</span>
-                    <strong className="ogd-details-row-value">{activeStatusLabel}</strong>
+                    <span className="ogd-details-row-value">{activeStatusLabel}</span>
                   </div>
                 </div>
                 <div className="ogd-details-row">
@@ -706,16 +706,16 @@ export function DashboardProfileSection({
                           ))}
                         </div>
                       ) : (
-                        <strong className="ogd-details-row-value">
+                        <span className="ogd-details-row-value">
                           {dash.profile.defaultArabicTag}
-                        </strong>
+                        </span>
                       );
                     })()}
                   </div>
                 </div>
                 <div className="ogd-details-row">
                   <span className="ogd-details-ico">
-                    <Sparkles size={16} />
+                    <Compass size={16} />
                   </span>
                   <div className="ogd-details-row-copy">
                     <span className="ogd-details-row-label">{dash.profile.interestsLabel}</span>
@@ -730,7 +730,7 @@ export function DashboardProfileSection({
                           ))}
                         </div>
                       ) : (
-                        <strong className="ogd-details-row-value">{identity.interests}</strong>
+                        <span className="ogd-details-row-value">{identity.interests}</span>
                       );
                     })()}
                   </div>
@@ -756,7 +756,7 @@ export function DashboardProfileSection({
                               ))}
                             </div>
                           ) : (
-                            <strong className="ogd-details-row-value">{identity.city}</strong>
+                            <span className="ogd-details-row-value">{identity.city}</span>
                           )}
                         </div>
                       </div>

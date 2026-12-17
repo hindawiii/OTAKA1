@@ -3,13 +3,13 @@ import { createPortal } from "react-dom";
 import {
   Award,
   Check,
+  Compass,
   Eye,
   FileText,
   Globe,
   Heart,
   Languages,
   MapPin,
-  Sparkles,
   UserRound,
   Users,
   X,
@@ -206,7 +206,7 @@ export default function EditProfileModal({
 
           <div className="ogd-fb-field">
             <span className="ogd-fb-field-label">
-              <Sparkles size={15} /> {ep.interestsLabel}
+              <Compass size={15} /> {ep.interestsLabel}
             </span>
             <SmartTagInput
               value={idDraft.interests}

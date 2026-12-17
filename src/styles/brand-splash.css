@@ -121,6 +121,54 @@
   letter-spacing: 0.24em;
 }
 
+/* Compact Header Brand Lockup (.ogd-top-bar & .ogd-public-topbar) */
+.ogd-top-bar .otk-brand--sm,
+.ogd-public-topbar .otk-brand--sm {
+  gap: 8px;
+}
+
+.ogd-top-bar .otk-brand--sm .otk-brand-svg,
+.ogd-public-topbar .otk-brand--sm .otk-brand-svg {
+  width: 28px;
+  height: 28px;
+}
+
+.ogd-top-bar .otk-brand--sm .otk-brand-text,
+.ogd-public-topbar .otk-brand--sm .otk-brand-text {
+  gap: 2px;
+  padding-block-start: 0;
+}
+
+.ogd-top-bar .otk-brand--sm .otk-brand-word,
+.ogd-public-topbar .otk-brand--sm .otk-brand-word {
+  font-size: 1.03rem;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.ogd-top-bar .otk-brand--sm .otk-brand-jp,
+.ogd-public-topbar .otk-brand--sm .otk-brand-jp {
+  font-size: var(--otk-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  opacity: 0.9;
+  padding-inline-start: 0;
+}
+
+@media (min-width: 1024px) {
+  .ogd-top-bar .otk-brand--sm .otk-brand-svg,
+  .ogd-public-topbar .otk-brand--sm .otk-brand-svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .ogd-top-bar .otk-brand--sm .otk-brand-word,
+  .ogd-public-topbar .otk-brand--sm .otk-brand-word {
+    font-size: 1.125rem;
+  }
+}
+
 /* Kinetic Splash Choreography for BrandLogo */
 .otk-brand.is-animated .otk-brand-svg {
   animation: otkMarkSettle 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;

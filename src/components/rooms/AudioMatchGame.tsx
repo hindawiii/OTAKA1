@@ -1,15 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import {
-  Award,
-  CheckCircle2,
-  Grid2x2,
-  RotateCcw,
-  Sparkles,
-  Volume2,
-  VolumeX,
-  X,
-} from "lucide-react";
+import { Award, CheckCircle2, Grid2x2, Play, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { interpolate, useI18n } from "@/lib/i18n";
 import { speak, type SpeakLang } from "@/lib/speak";
@@ -395,7 +386,7 @@ export default function AudioMatchGame({ onClose }: { onClose: () => void }) {
             </div>
 
             <button type="button" className="gr-start-primary" onClick={() => startSession(track)}>
-              <Sparkles size={17} aria-hidden="true" />
+              <Play size={17} aria-hidden="true" />
               <span>{am.startBtn}</span>
             </button>
           </div>

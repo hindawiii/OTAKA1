@@ -4,13 +4,13 @@ import {
   Award,
   Briefcase,
   Check,
+  Compass,
   Copy,
   Heart,
   Languages,
   Link2,
   Lock,
   MapPin,
-  Sparkles,
   Tv,
   UserCheck,
 } from "lucide-react";
@@ -115,10 +115,10 @@ export function PublicProfileTabsSection({
                 </span>
                 <div className="ogd-details-row-copy">
                   <span className="ogd-details-row-label">{pr.rankLabel}</span>
-                  <strong className="ogd-details-row-value">
+                  <span className="ogd-details-row-value">
                     {profile.rankTitle || pp.defaultRank} ·{" "}
                     <span className="tabular-nums">{profile.xp} XP</span>
-                  </strong>
+                  </span>
                 </div>
               </div>
 
@@ -141,7 +141,7 @@ export function PublicProfileTabsSection({
                             ))}
                           </div>
                         ) : (
-                          <strong className="ogd-details-row-value">{profile.title}</strong>
+                          <span className="ogd-details-row-value">{profile.title}</span>
                         )}
                       </div>
                     </div>
@@ -155,7 +155,7 @@ export function PublicProfileTabsSection({
                   </span>
                   <div className="ogd-details-row-copy">
                     <span className="ogd-details-row-label">{pr.socialStatusLabel}</span>
-                    <strong className="ogd-details-row-value">{profile.socialStatusLabel}</strong>
+                    <span className="ogd-details-row-value">{profile.socialStatusLabel}</span>
                   </div>
                 </div>
               )}
@@ -175,7 +175,7 @@ export function PublicProfileTabsSection({
                       ))}
                     </div>
                   ) : (
-                    <strong className="ogd-details-row-value">{pr.defaultArabicTag}</strong>
+                    <span className="ogd-details-row-value">{pr.defaultArabicTag}</span>
                   )}
                 </div>
               </div>
@@ -186,7 +186,7 @@ export function PublicProfileTabsSection({
                   return (
                     <div className="ogd-details-row">
                       <span className="ogd-details-ico">
-                        <Sparkles size={16} />
+                        <Compass size={16} />
                       </span>
                       <div className="ogd-details-row-copy">
                         <span className="ogd-details-row-label">{pr.interestsLabel}</span>
@@ -199,7 +199,7 @@ export function PublicProfileTabsSection({
                             ))}
                           </div>
                         ) : (
-                          <strong className="ogd-details-row-value">{profile.interests}</strong>
+                          <span className="ogd-details-row-value">{profile.interests}</span>
                         )}
                       </div>
                     </div>
@@ -226,7 +226,7 @@ export function PublicProfileTabsSection({
                             ))}
                           </div>
                         ) : (
-                          <strong className="ogd-details-row-value">{profile.city}</strong>
+                          <span className="ogd-details-row-value">{profile.city}</span>
                         )}
                       </div>
                     </div>

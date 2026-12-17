@@ -40,8 +40,8 @@
 }
 .gr-section-title {
   font-size: var(--otk-text-title);
-  font-weight: var(--otk-weight-heading, 700);
-  margin-bottom: var(--otk-space-section-gap, 12px);
+  font-weight: var(--otk-weight-heading, 600);
+  margin-bottom: 10px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -55,7 +55,7 @@
   flex-wrap: wrap;
   gap: 8px;
   padding: 10px 14px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   background: var(--otk-surface-card);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -90,7 +90,7 @@
 .gr-summary-score strong {
   color: var(--otk-gold-ink);
   font-size: var(--otk-text-base);
-  font-weight: var(--otk-weight-display, 800);
+  font-weight: var(--otk-weight-semibold, 600);
   font-variant-numeric: tabular-nums;
 }
 .gr-summary-score.gr-summary-xp strong {
@@ -102,17 +102,18 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
   gap: 4px;
-  padding: 4px;
-  margin-bottom: var(--otk-space-text-card, 12px);
-  border-radius: 13px;
+  padding: 3px;
+  margin-bottom: 12px;
+  border-radius: 12px;
   background: var(--otk-surface-soft);
   border: 1px solid var(--otk-border);
   overflow: visible;
 }
 .gr-filter-btn {
+  position: relative;
   min-width: 0;
-  min-height: 44px;
-  padding: 0 6px;
+  min-height: 36px;
+  padding: 0 8px;
   border: none;
   border-radius: 9px;
   background: transparent;
@@ -131,6 +132,11 @@
     color 0.16s ease,
     box-shadow 0.16s ease;
 }
+.gr-filter-btn::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
 .gr-filter-btn:hover:not(.active) {
   color: var(--otk-text);
   background: var(--otk-surface-md);
@@ -138,12 +144,12 @@
 .gr-filter-btn.active {
   background: linear-gradient(135deg, var(--otk-accent), var(--otk-accent-deep));
   color: var(--otk-accent-on);
-  font-weight: var(--otk-weight-heading, 700);
+  font-weight: var(--otk-weight-heading, 600);
   box-shadow: var(--otk-shadow-sm);
 }
 @media (min-width: 640px) {
   .gr-filters {
-    gap: 8px;
+    gap: 6px;
   }
   .gr-filter-btn {
     padding: 0 12px;

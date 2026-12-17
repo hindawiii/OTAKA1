@@ -22,8 +22,8 @@ html[lang="ar"] {
   --otk-text-md: clamp(0.84375rem, 0.825rem + 0.06vw, 0.875rem);
   --otk-text-base: clamp(0.875rem, 0.86rem + 0.07vw, 0.9375rem);
   --otk-text-lg: clamp(1.03125rem, 0.98rem + 0.22vw, 1.15rem);
-  --otk-text-title: clamp(1.22rem, 1.12rem + 0.42vw, 1.48rem);
-  --otk-text-hero: clamp(1.48rem, 1.32rem + 0.72vw, 1.92rem);
+  --otk-text-title: clamp(1.0625rem, 1.01rem + 0.24vw, 1.25rem);
+  --otk-text-hero: clamp(1.36rem, 1.24rem + 0.52vw, 1.72rem);
 
   /* Display & Glyph Tokens (icons, avatars, scores — independent of text scale) */
   --otk-display-sm: 1.25rem;
@@ -37,12 +37,12 @@ html[lang="ar"] {
   --otk-leading-prose: 1.62;
   --otk-leading-relaxed: var(--otk-leading-prose);
 
-  /* Semantic Weight Hierarchy (Readex Pro authentic max weight is 700) */
+  /* Semantic Weight Hierarchy: 600 SemiBold ceiling keeps dark-surface type crisp; 500 for cards & rows */
   --otk-weight-body: 400;
   --otk-weight-medium: 500;
   --otk-weight-semibold: 600;
-  --otk-weight-heading: 700;
-  --otk-weight-display: 700;
+  --otk-weight-heading: 600;
+  --otk-weight-display: 600;
 }
 
 html[lang="en"] {
@@ -50,21 +50,22 @@ html[lang="en"] {
   --otk-font-display:
     "Plus Jakarta Sans", "Inter", "Noto Sans JP", system-ui, -apple-system, sans-serif;
 
-  /* English Optical Scale (matches Arabic density cleanly with stronger display contrast) */
+  /* English Optical Scale (matches Arabic density cleanly with balanced header hierarchy) */
   --otk-text-xs: 0.75rem;
   --otk-text-sm: clamp(0.78125rem, 0.765rem + 0.05vw, 0.8125rem);
   --otk-text-md: clamp(0.825rem, 0.81rem + 0.05vw, 0.865rem);
   --otk-text-base: clamp(0.875rem, 0.86rem + 0.06vw, 0.915rem);
   --otk-text-lg: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
-  --otk-text-title: clamp(1.1875rem, 1.1rem + 0.36vw, 1.4rem);
-  --otk-text-hero: clamp(1.42rem, 1.28rem + 0.65vw, 1.82rem);
+  --otk-text-title: clamp(1.0625rem, 1rem + 0.22vw, 1.22rem);
+  --otk-text-hero: clamp(1.32rem, 1.2rem + 0.48vw, 1.68rem);
 
   --otk-leading-ui: 1.22;
   --otk-leading-heading: 1.24;
   --otk-leading-prose: 1.5;
   --otk-leading-relaxed: var(--otk-leading-prose);
 
-  --otk-weight-display: 800;
+  --otk-weight-heading: 600;
+  --otk-weight-display: 600;
 }
 
 @layer base {

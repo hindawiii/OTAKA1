@@ -5,8 +5,8 @@ import {
   CheckCircle2,
   Ear,
   Heart,
+  Play,
   RotateCcw,
-  Sparkles,
   Volume2,
   VolumeX,
   X,
@@ -552,7 +552,7 @@ export default function ListenPickGame({ onClose }: { onClose: () => void }) {
             </div>
 
             <button type="button" className="gr-start-primary" onClick={() => startSession(track)}>
-              <Sparkles size={17} aria-hidden="true" />
+              <Play size={17} aria-hidden="true" />
               <span>{lp.startBtn}</span>
             </button>
           </div>

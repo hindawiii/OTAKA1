@@ -333,13 +333,19 @@
   gap: 8px;
 }
 .ogd-notif-count-pill {
-  padding: 2px 8px;
-  border-radius: 10px;
-  background: var(--otk-coral-soft, rgba(255, 107, 107, 0.2));
-  border: 1px solid var(--otk-coral-border, rgba(255, 107, 107, 0.4));
+  min-width: 18px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--otk-coral-soft, rgba(255, 107, 107, 0.16));
+  border: none;
   color: var(--otk-coral-ink, #fca5a5);
-  font-size: var(--otk-text-xs, 0.75rem);
+  font-size: 0.6875rem;
   font-weight: var(--otk-weight-semibold, 600);
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .ogd-notif-head-actions {
   display: inline-flex;
@@ -403,11 +409,12 @@
   background: var(--otk-accent-soft);
   border-color: var(--otk-accent-border);
   color: var(--otk-accent-ink);
-  font-weight: var(--otk-weight-heading, 700);
+  font-weight: var(--otk-weight-heading, 600);
 }
 .ogd-notif-filter-count {
-  font-size: var(--otk-text-xs, 0.75rem);
+  font-size: 0.6875rem;
   font-weight: var(--otk-weight-medium, 500);
+  font-variant-numeric: tabular-nums;
   opacity: 0.85;
 }
 .ogd-notif-groups {

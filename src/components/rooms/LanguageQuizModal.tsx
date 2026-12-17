@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BookOpen, ChevronRight, Layers, Sparkles, Volume2, VolumeX, X, Zap } from "lucide-react";
+import { BookOpen, ChevronRight, Layers, Volume2, VolumeX, X, Zap } from "lucide-react";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { interpolate, useI18n } from "@/lib/i18n";
 import { speak, type SpeakLang } from "@/lib/speak";
@@ -405,7 +405,7 @@ export default function LanguageQuizModal({
               </button>
             )}
             <div className="lr-quiz-title">
-              <Sparkles size={18} aria-hidden="true" />
+              <Zap size={18} aria-hidden="true" />
               <span>
                 {activeMode
                   ? modeMeta[activeMode].title

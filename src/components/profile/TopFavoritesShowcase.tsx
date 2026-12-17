@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
+  Bookmark,
   BookOpen,
   Check,
   ChevronLeft,
@@ -8,7 +9,6 @@ import {
   Edit3,
   Film,
   Quote,
-  Sparkles,
   Tv,
   UserCheck,
   X,
@@ -94,10 +94,69 @@ export function PinnedQuotesCarousel({
             <span className="ogd-quote-count-pill tabular-nums">{pinnedQuotes.length}</span>
           )}
         </div>
+      </div>
 
-        <div className="ogd-quote-head-tools">
-          {pinnedQuotes.length > 1 && (
-            <div className="ogd-quote-nav-btns" aria-label={tf.navAria}>
+      {pinnedQuotes.length > 0 ? (
+        <div
+          ref={trackRef}
+          className="ogd-quotes-carousel"
+          onScroll={handleTrackScroll}
+          role="region"
+          aria-label={tf.quotesRegionAria}
+        >
+          {pinnedQuotes.map((rawQuote) => {
+            const quote = localizeAnimeQuote(rawQuote, locale);
+            return (
+              <article key={quote.id} className="ogd-quote-slide">
+                <svg
+                  className="ogd-quote-watermark"
+                  viewBox="0 0 64 48"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M26.5 6C14.8 9.2 8 17.6 8 29.4 8 38.2 13.6 43 20.6 43c6.2 0 10.9-4.5 10.9-10.4 0-5.7-4.3-10-10-10-1.6 0-3.1.3-4.3.9 1.2-5.7 5-10 11.1-12.5L26.5 6zm29 0C43.8 9.2 37 17.6 37 29.4 37 38.2 42.6 43 49.6 43c6.2 0 10.9-4.5 10.9-10.4 0-5.7-4.3-10-10-10-1.6 0-3.1.3-4.3.9 1.2-5.7 5-10 11.1-12.5L55.5 6z" />
+                </svg>
+                <div className="ogd-pinned-quote-body">
+                  <blockquote className="ogd-pinned-quote-text" dir="auto">
+                    {quote.quote}
+                  </blockquote>
+                  {quote.quoteJp && (
+                    <p className="ogd-pinned-quote-jp" lang="ja" dir="ltr">
+                      {quote.quoteJp}
+                    </p>
+                  )}
+                  <div className="ogd-pinned-quote-meta">
+                    <span>
+                      <span className="ogd-quote-meta-label">{tf.speakerPrefix}</span>{" "}
+                      {quote.speaker}
+                    </span>
+                    <span>
+                      <span className="ogd-quote-meta-label">{tf.recipientPrefix}</span>{" "}
+                      {quote.recipient}
+                    </span>
+                    <span>
+                      <span className="ogd-quote-meta-label">{tf.workPrefix}</span> {quote.anime} ·{" "}
+                      {quote.episode}
+                    </span>
+                    <span>
+                      <span className="ogd-quote-meta-label">{tf.arcPrefix}</span> {quote.arc}
+                    </span>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="ogd-pinned-quote-empty">
+          <p>{readOnly ? tf.emptyReadOnly : tf.emptyOwner}</p>
+        </div>
+      )}
+
+      {(pinnedQuotes.length > 1 || (!readOnly && onOpenQuotesTab)) && (
+        <div className="ogd-quote-footer">
+          {pinnedQuotes.length > 1 ? (
+            <div className="ogd-quote-nav-group" role="group" aria-label={tf.navAria}>
               <button
                 type="button"
                 className="ogd-quote-nav-btn"
@@ -105,8 +164,21 @@ export function PinnedQuotesCarousel({
                 onClick={() => scrollToSlide(activeSlide - 1)}
                 aria-label={tf.prevQuoteAria}
               >
-                <ChevronRight size={15} className="ogd-rtl-flip" />
+                <ChevronRight size={15} className="ogd-rtl-flip" aria-hidden="true" />
               </button>
+              <div className="ogd-quote-dots" role="tablist" aria-label={tf.dotsAria}>
+                {pinnedQuotes.map((q, idx) => (
+                  <button
+                    key={q.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeSlide === idx}
+                    aria-label={interpolate(tf.quoteIndexAria, { index: idx + 1 })}
+                    className={`ogd-quote-dot ${activeSlide === idx ? "active" : ""}`}
+                    onClick={() => scrollToSlide(idx)}
+                  />
+                ))}
+              </div>
               <button
                 type="button"
                 className="ogd-quote-nav-btn"
@@ -114,89 +186,19 @@ export function PinnedQuotesCarousel({
                 onClick={() => scrollToSlide(activeSlide + 1)}
                 aria-label={tf.nextQuoteAria}
               >
-                <ChevronLeft size={15} className="ogd-rtl-flip" />
+                <ChevronLeft size={15} className="ogd-rtl-flip" aria-hidden="true" />
               </button>
             </div>
+          ) : (
+            <span aria-hidden="true" />
           )}
 
           {!readOnly && onOpenQuotesTab && (
             <button type="button" className="ogd-pinned-quote-change" onClick={onOpenQuotesTab}>
-              <Film size={13} />
+              <Film size={14} aria-hidden="true" />
               <span>{tf.exploreQuotes}</span>
             </button>
           )}
-        </div>
-      </div>
-
-      {pinnedQuotes.length > 0 ? (
-        <>
-          <div
-            ref={trackRef}
-            className="ogd-quotes-carousel"
-            onScroll={handleTrackScroll}
-            role="region"
-            aria-label={tf.quotesRegionAria}
-          >
-            {pinnedQuotes.map((rawQuote) => {
-              const quote = localizeAnimeQuote(rawQuote, locale);
-              return (
-                <article key={quote.id} className="ogd-quote-slide">
-                  <svg
-                    className="ogd-quote-watermark"
-                    viewBox="0 0 64 48"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path d="M26.5 6C14.8 9.2 8 17.6 8 29.4 8 38.2 13.6 43 20.6 43c6.2 0 10.9-4.5 10.9-10.4 0-5.7-4.3-10-10-10-1.6 0-3.1.3-4.3.9 1.2-5.7 5-10 11.1-12.5L26.5 6zm29 0C43.8 9.2 37 17.6 37 29.4 37 38.2 42.6 43 49.6 43c6.2 0 10.9-4.5 10.9-10.4 0-5.7-4.3-10-10-10-1.6 0-3.1.3-4.3.9 1.2-5.7 5-10 11.1-12.5L55.5 6z" />
-                  </svg>
-                  <div className="ogd-pinned-quote-body">
-                    <blockquote className="ogd-pinned-quote-text" dir="auto">
-                      {quote.quote}
-                    </blockquote>
-                    {quote.quoteJp && (
-                      <p className="ogd-pinned-quote-jp" lang="ja" dir="ltr">
-                        {quote.quoteJp}
-                      </p>
-                    )}
-                    <div className="ogd-pinned-quote-meta">
-                      <span>
-                        <strong>{tf.speakerPrefix}</strong> {quote.speaker}
-                      </span>
-                      <span>
-                        <strong>{tf.recipientPrefix}</strong> {quote.recipient}
-                      </span>
-                      <span>
-                        <strong>{tf.workPrefix}</strong> {quote.anime} · {quote.episode}
-                      </span>
-                      <span>
-                        <strong>{tf.arcPrefix}</strong> {quote.arc}
-                      </span>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-
-          {pinnedQuotes.length > 1 && (
-            <div className="ogd-quote-dots" role="tablist" aria-label={tf.dotsAria}>
-              {pinnedQuotes.map((q, idx) => (
-                <button
-                  key={q.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeSlide === idx}
-                  aria-label={interpolate(tf.quoteIndexAria, { index: idx + 1 })}
-                  className={`ogd-quote-dot ${activeSlide === idx ? "active" : ""}`}
-                  onClick={() => scrollToSlide(idx)}
-                />
-              ))}
-            </div>
-          )}
-        </>
-      ) : (
-        <div className="ogd-pinned-quote-empty">
-          <p>{readOnly ? tf.emptyReadOnly : tf.emptyOwner}</p>
         </div>
       )}
     </div>
@@ -253,7 +255,7 @@ export default function TopFavoritesShowcase({
       >
         <div className="ogd-fs-head">
           <div className="ogd-fs-title">
-            <Sparkles size={19} />
+            <Bookmark size={19} />
             <h3>{tf.editorTitle}</h3>
           </div>
           <button
@@ -322,7 +324,7 @@ export default function TopFavoritesShowcase({
     <div className="ogd-showcase-section ogd-animate-in ogd-delay-2">
       <div className="ogd-showcase-head">
         <h3>
-          <Sparkles size={18} color="var(--otk-accent, #4ecdc4)" /> {tf.showcaseHeading}
+          <Bookmark size={18} color="var(--otk-accent, #4ecdc4)" /> {tf.showcaseHeading}
         </h3>
         {!readOnly && (
           <button
@@ -332,7 +334,7 @@ export default function TopFavoritesShowcase({
             aria-label={tf.editBtnAria}
             title={tf.editBtnTitle}
           >
-            <Edit3 size={15} />
+            <Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />
           </button>
         )}
       </div>
@@ -395,7 +397,7 @@ export default function TopFavoritesShowcase({
         <div className="ogd-learning-strip-info">
           <BookOpen size={16} color="var(--otk-accent, #4ecdc4)" />
           <div>
-            <strong>{tf.learningStripTitle}</strong>
+            <span className="ogd-learning-strip-title">{tf.learningStripTitle}</span>
             <small>
               {interpolate(tf.learningStripStats, {
                 total: learningStats.practicedTotal,

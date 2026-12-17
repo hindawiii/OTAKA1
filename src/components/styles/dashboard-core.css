@@ -40,7 +40,7 @@
 .ogd-top-inner {
   max-width: 1180px;
   margin-inline: auto;
-  padding: 10px 14px;
+  padding: 6px 14px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -49,7 +49,8 @@
 .ogd-logo {
   background: none;
   border: none;
-  padding: 2px;
+  padding-block: 0;
+  padding-inline: 2px;
   min-height: 44px;
   text-decoration: none;
   display: inline-flex;
@@ -133,7 +134,7 @@
 }
 .ogd-capsule-btn.ogd-lang-toggle {
   font-size: var(--otk-text-xs, 0.75rem);
-  font-weight: 700;
+  font-weight: var(--otk-weight-semibold, 600);
   letter-spacing: 0.02em;
   min-width: 36px;
   padding-inline: 8px;
@@ -150,20 +151,66 @@
   opacity: 0.7;
   flex-shrink: 0;
 }
+.ogd-bell-icon {
+  transform-origin: 50% 18%;
+  will-change: transform;
+  transition: color 0.18s ease;
+}
+.ogd-notif-btn.has-unread:not(.active) .ogd-bell-icon {
+  color: var(--otk-coral-ink, #ff8e8e);
+}
+.ogd-notif-btn.is-ringing .ogd-bell-icon {
+  animation: ogdBellRing 0.88s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+@keyframes ogdBellRing {
+  0% {
+    transform: rotate(0deg);
+  }
+  14% {
+    transform: rotate(15deg);
+  }
+  28% {
+    transform: rotate(-13deg);
+  }
+  42% {
+    transform: rotate(10deg);
+  }
+  56% {
+    transform: rotate(-7deg);
+  }
+  72% {
+    transform: rotate(4deg);
+  }
+  86% {
+    transform: rotate(-2deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ogd-notif-btn.is-ringing .ogd-bell-icon {
+    animation: none;
+  }
+}
 .ogd-capsule-badge {
   position: absolute;
-  top: 0;
-  inset-inline-start: 0;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 4px;
+  top: 1px;
+  inset-inline-start: 1px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3.5px;
   border-radius: 999px;
+  border: 1.5px solid var(--otk-surface-capsule, rgba(20, 27, 52, 0.92));
   background: var(--otk-coral-fill, #c81e3a);
   color: var(--otk-coral-on, #ffffff);
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 17px;
-  text-align: center;
+  font-size: 0.625rem;
+  font-weight: var(--otk-weight-semibold, 600);
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
 }
 
 /* Compact Heads-Up Smart Floating Notification Pill (Top Safe-Area + Quick Reply) */
@@ -281,7 +328,7 @@
 }
 .ogd-toast-copy strong {
   font-size: var(--otk-text-sm, 0.84rem);
-  font-weight: 700;
+  font-weight: var(--otk-weight-semibold, 600);
   color: var(--otk-gold-ink, #ffe66d);
   white-space: nowrap;
   overflow: hidden;
@@ -443,7 +490,7 @@
 .ogd-section-header h2 {
   font-family: var(--otk-font-display, var(--otk-font));
   font-size: var(--otk-text-title);
-  font-weight: var(--otk-weight-display, 700);
+  font-weight: var(--otk-weight-heading, 600);
   line-height: var(--otk-leading-heading, 1.3);
   letter-spacing: -0.01em;
   display: flex;
@@ -575,7 +622,7 @@
   align-items: center;
   justify-content: center;
   font-size: var(--otk-text-lg);
-  font-weight: 800;
+  font-weight: var(--otk-weight-semibold, 600);
   color: var(--otk-text, #fff);
   background: var(--otk-surface-md, rgba(255, 255, 255, 0.08));
   border: 1px solid var(--otk-border-subtle, transparent);
@@ -598,7 +645,7 @@
 .ogd-card-title {
   font-family: var(--otk-font-display, var(--otk-font));
   font-size: var(--otk-text-lg);
-  font-weight: var(--otk-weight-heading, 700);
+  font-weight: var(--otk-weight-heading, 600);
   line-height: var(--otk-leading-heading, 1.32);
   margin: 0 0 var(--otk-space-title-body, 6px);
   color: var(--otk-text, #fff);
@@ -731,7 +778,7 @@
   align-items: center;
   justify-content: center;
   font-size: var(--otk-display-lg, 2.35rem);
-  font-weight: 800;
+  font-weight: var(--otk-weight-semibold, 600);
   color: #08121a;
   border: 3px solid var(--otk-bg-elevated, #090c18);
   box-shadow: var(--otk-shadow-card, 0 10px 26px rgba(0, 0, 0, 0.45));
@@ -830,7 +877,7 @@
 .ogd-profile-name {
   font-family: var(--otk-font-display, var(--otk-font));
   font-size: var(--otk-text-hero);
-  font-weight: var(--otk-weight-display, 700);
+  font-weight: var(--otk-weight-display, 600);
   line-height: var(--otk-leading-heading, 1.3);
   margin-bottom: 6px;
   letter-spacing: -0.01em;
@@ -845,7 +892,7 @@
   padding: 5px 14px;
   border-radius: 999px;
   font-size: var(--otk-text-sm, 0.84rem);
-  font-weight: 600;
+  font-weight: var(--otk-weight-medium, 500);
   color: var(--otk-gold-ink, #fbbf24);
   margin-top: 6px;
 }
@@ -853,7 +900,7 @@
   font-size: var(--otk-text-xs, 0.75rem);
   font-variant-numeric: tabular-nums;
   color: var(--otk-gold-ink, #fde68a);
-  font-weight: 700;
+  font-weight: var(--otk-weight-semibold, 600);
 }
 
 /* Streamlined Borderless Identity Title & Clamped Bio */
@@ -973,7 +1020,7 @@
   border: none;
   background: linear-gradient(135deg, var(--otk-accent, #4ecdc4), var(--otk-accent-deep, #2d8a84));
   color: var(--otk-accent-on, #08121a);
-  font-weight: 700;
+  font-weight: var(--otk-weight-semibold, 600);
 }
 
 /* Achievements grid */
@@ -984,7 +1031,7 @@
 .ogd-lists-section h3 {
   font-family: var(--otk-font-display, var(--otk-font));
   font-size: var(--otk-text-lg);
-  font-weight: var(--otk-weight-heading, 700);
+  font-weight: var(--otk-weight-medium, 500);
   margin: 0 0 var(--otk-space-text-card, 12px);
   display: flex;
   align-items: center;
@@ -994,13 +1041,13 @@
 .ogd-badges-summary {
   margin-inline-start: auto;
   font-size: var(--otk-text-xs, 0.75rem);
-  font-weight: 600;
+  font-weight: var(--otk-weight-medium, 500);
   font-variant-numeric: tabular-nums;
-  color: var(--otk-gold-ink, #ffe66d);
-  padding: 2px 10px;
+  color: var(--otk-text-muted, #94a3b8);
+  padding: 0 2px;
   border-radius: 999px;
-  background: var(--otk-gold-soft, rgba(255, 230, 109, 0.12));
-  border: 1px solid var(--otk-gold-border, rgba(255, 230, 109, 0.25));
+  background: transparent;
+  border: none;
 }
 .ogd-badges-grid {
   display: grid;
@@ -1045,7 +1092,7 @@
 }
 .ogd-badge-item strong {
   font-size: var(--otk-text-sm, 0.84rem);
-  font-weight: 700;
+  font-weight: var(--otk-weight-semibold, 600);
   color: var(--otk-text, #fff);
   line-height: 1.35;
 }
@@ -1138,7 +1185,7 @@
   min-width: 0;
 }
 .ogd-list-title {
-  font-weight: 700;
+  font-weight: var(--otk-weight-semibold, 600);
   font-size: var(--otk-text-base, 0.95rem);
   color: var(--otk-text, #fff);
 }
@@ -1209,7 +1256,7 @@
   background: var(--otk-accent-soft, rgba(78, 205, 196, 0.12));
 }
 .ogd-nav-item.active span {
-  font-weight: 700;
+  font-weight: var(--otk-weight-semibold, 600);
 }
 .ogd-nav-item.active::before {
   content: "";
@@ -1258,7 +1305,7 @@
 /* Responsive Breakpoints: Tablet & Desktop */
 @media (min-width: 640px) {
   .ogd-top-inner {
-    padding: 10px 18px;
+    padding: 7px 18px;
   }
   .ogd-main {
     padding-block: 14px 20px;
@@ -1316,7 +1363,7 @@
     padding-bottom: 0;
   }
   .ogd-top-inner {
-    padding: 10px 24px;
+    padding: 8px 24px;
   }
   .ogd-desktop-nav {
     display: flex;

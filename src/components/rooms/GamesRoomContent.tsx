@@ -2,11 +2,11 @@ import { type ComponentType, useEffect, useMemo, useState } from "react";
 import {
   Drama,
   Ear,
+  Gamepad2,
   Grid2x2,
   Languages,
   MessageSquareQuote,
   Play,
-  Sparkles,
   Trophy,
 } from "lucide-react";
 import GuessCharacterGame from "./GuessCharacterGame";
@@ -99,7 +99,7 @@ export default function GamesRoomContent({ tab: _tab }: { tab: number; color: st
     <div className="gr-root">
       <div className="gr-summary-bar">
         <div className="gr-summary-info">
-          <Sparkles size={16} className="gr-summary-spark" aria-hidden="true" />
+          <Gamepad2 size={16} className="gr-summary-spark" aria-hidden="true" />
           <span>{interpolate(hub.summaryGames, { count: GAMES.length })}</span>
         </div>
         <div className="gr-summary-metrics tabular-nums">

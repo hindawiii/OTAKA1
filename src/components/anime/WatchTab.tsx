@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Play, Search, Sparkles, Star, Tv } from "lucide-react";
+import { Flame, Play, Search, Star, Tv } from "lucide-react";
 import { fetchSeasonalAnime, type AniMedia } from "@/lib/anilist";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -135,7 +135,7 @@ export default function WatchTab() {
       </div>
 
       <SectionHeader
-        icon={<Sparkles size={18} className="ams-ico-gold" />}
+        icon={<Flame size={18} className="ams-ico-gold" />}
         title={aw.seasonalTitle}
         subtitle={aw.seasonalSubtitle}
       />

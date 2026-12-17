@@ -403,7 +403,7 @@
 .ogd-public-topbar-inner {
   max-width: 820px;
   margin-inline: auto;
-  padding: 10px 16px;
+  padding: 6px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -446,6 +446,8 @@
 }
 .ogd-public-brand-link {
   text-decoration: none;
+  min-height: 44px;
+  padding-inline: 2px;
   display: inline-flex;
   align-items: center;
 }

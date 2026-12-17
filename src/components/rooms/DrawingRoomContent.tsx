@@ -10,7 +10,6 @@ import {
   Heart,
   Layers,
   Palette,
-  Sparkles,
   Swords,
   User,
   Wind,
@@ -27,7 +26,7 @@ const LESSON_ICONS: LucideIcon[] = [User, Eye, Activity, Wind, Palette, Layers];
 const GALLERY_META: { artist: string; likes: number; Icon: LucideIcon }[] = [
   { artist: "@Kenji_Art", likes: 248, Icon: Flower2 },
   { artist: "@MangaKai", likes: 192, Icon: Swords },
-  { artist: "@ChibiQueen", likes: 156, Icon: Sparkles },
+  { artist: "@ChibiQueen", likes: 156, Icon: Heart },
   { artist: "@DigitalSora", likes: 134, Icon: Building2 },
   { artist: "@InkMaster", likes: 287, Icon: Flame },
   { artist: "@PastelDream", likes: 201, Icon: Palette },

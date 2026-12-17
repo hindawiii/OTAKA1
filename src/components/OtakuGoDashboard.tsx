@@ -192,6 +192,47 @@ export default function OtakuGoDashboard({
     onOpenChat: setOpenChat,
   });
 
+  const prevUnreadNotifsRef = useRef<number | null>(null);
+  const [bellRinging, setBellRinging] = useState(false);
+
+  useEffect(() => {
+    if (notifOpen || unreadNotifs <= 0) {
+      setBellRinging(false);
+      prevUnreadNotifsRef.current = unreadNotifs;
+      return;
+    }
+
+    let burstTimer: number | null = null;
+    const triggerRing = () => {
+      setBellRinging(false);
+      window.requestAnimationFrame(() => {
+        setBellRinging(true);
+        if (burstTimer) window.clearTimeout(burstTimer);
+        burstTimer = window.setTimeout(() => setBellRinging(false), 920);
+      });
+    };
+
+    const prev = prevUnreadNotifsRef.current;
+    prevUnreadNotifsRef.current = unreadNotifs;
+
+    let initTimer: number | null = null;
+    if (prev === null || unreadNotifs > prev) {
+      initTimer = window.setTimeout(triggerRing, prev === null ? 380 : 20);
+    }
+
+    const cadenceTimer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        triggerRing();
+      }
+    }, 6000);
+
+    return () => {
+      if (initTimer) window.clearTimeout(initTimer);
+      if (burstTimer) window.clearTimeout(burstTimer);
+      window.clearInterval(cadenceTimer);
+    };
+  }, [unreadNotifs, notifOpen]);
+
   const openCoverStudio = useCallback(() => {
     setStudioModal({ open: true, mode: "cover" });
   }, []);
@@ -476,7 +517,7 @@ export default function OtakuGoDashboard({
 
             <button
               type="button"
-              className={`ogd-capsule-btn ${notifOpen ? "active" : ""}`}
+              className={`ogd-capsule-btn ogd-notif-btn ${notifOpen ? "active" : ""} ${unreadNotifs > 0 && !notifOpen ? "has-unread" : ""} ${bellRinging ? "is-ringing" : ""}`}
               aria-label={dict.header.notifications}
               aria-expanded={notifOpen}
               onClick={() => {
@@ -485,7 +526,7 @@ export default function OtakuGoDashboard({
                 if (activeToast) dismissActiveToast();
               }}
             >
-              <Bell size={16} />
+              <Bell size={16} className="ogd-bell-icon" aria-hidden="true" />
               {unreadNotifs > 0 && (
                 <span className="ogd-capsule-badge tabular-nums">
                   {unreadNotifs > 99 ? "99+" : unreadNotifs}

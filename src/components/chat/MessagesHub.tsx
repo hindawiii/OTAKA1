@@ -530,7 +530,7 @@ export default function MessagesHub({
             aria-label={h.startNewChatAria}
           >
             <span className="mhub-new-plus" aria-hidden="true">
-              <Plus size={14} strokeWidth={2.5} />
+              <Plus size={13} strokeWidth={3} />
             </span>
             <span>{h.newChatLabel}</span>
           </button>
@@ -615,34 +615,32 @@ export default function MessagesHub({
         </div>
       )}
 
-      {/* Smart Archive Row — visible STRICTLY on Main 'All' Tab without Search or Multi-Select */}
-      {showArchiveRow && (
-        <button
-          type="button"
-          className="mhub-archive-row"
-          onClick={() => {
-            setMenuId(null);
-            setArchiveView(true);
-          }}
-        >
-          <span className="mhub-archive-icon" aria-hidden="true">
-            <Archive size={18} />
-          </span>
-          <span className="mhub-archive-info">
-            <span className="mhub-archive-title">{h.archivedRowTitle}</span>
-            <span className="mhub-archive-sub">
-              {archivedThreads
-                .map((c) => c.name)
-                .slice(0, 3)
-                .join(h.archivedListSeparator)}
-            </span>
-          </span>
-          <span className="mhub-archive-count">{archivedThreads.length}</span>
-        </button>
-      )}
-
-      {/* Chat List */}
+      {/* Chat List (with Integrated Smooth-Collapsing Archive Row) */}
       <div className="mhub-list">
+        {!archiveView && !selectionMode && archivedThreads.length > 0 && (
+          <div
+            className={`mhub-archive-collapse ${showArchiveRow ? "is-open" : ""}`}
+            aria-hidden={!showArchiveRow}
+          >
+            <div className="mhub-archive-collapse-inner">
+              <button
+                type="button"
+                className="mhub-archive-row"
+                tabIndex={showArchiveRow ? 0 : -1}
+                onClick={() => {
+                  setMenuId(null);
+                  setArchiveView(true);
+                }}
+              >
+                <span className="mhub-archive-icon" aria-hidden="true">
+                  <Archive size={15} />
+                </span>
+                <span className="mhub-archive-title">{h.archivedRowTitle}</span>
+                <span className="mhub-archive-count tabular-nums">{archivedThreads.length}</span>
+              </button>
+            </div>
+          </div>
+        )}
         {displayedList.map(({ chat: c, flags, snippet }) => {
           const isSelected = selectedIds.includes(c.id);
           const isMenuOpen = !selectionMode && menuId === c.id;
