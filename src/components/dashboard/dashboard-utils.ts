@@ -15,7 +15,11 @@ import {
 } from "lucide-react";
 import type { TrackingStatus } from "@/hooks/useUserLists";
 import { interpolate, type DashboardI18n } from "@/lib/i18n";
-import type { MediaFocalCrop, ProfileIdentityDetails } from "@/lib/profile-customization";
+import {
+  parseProfileTags,
+  type MediaFocalCrop,
+  type ProfileIdentityDetails,
+} from "@/lib/profile-customization";
 import type { PrivacyPreferences } from "@/lib/privacy-settings";
 import type { SocialUserProfile } from "@/lib/social-graph";
 import type { DetailedAnimeQuote } from "@/lib/anime-quotes";
@@ -204,6 +208,7 @@ export function buildSelfPreviewProfile({
   activeStatusColor,
   topAnime,
   topCharacters,
+  topGames,
   socialStats,
   profileXp,
   coverPrimary,
@@ -229,6 +234,7 @@ export function buildSelfPreviewProfile({
   activeStatusColor: string;
   topAnime: string[];
   topCharacters: string[];
+  topGames: string[];
   socialStats: { friends: number; followers: number; following: number };
   profileXp: number;
   coverPrimary: string | null;
@@ -257,12 +263,10 @@ export function buildSelfPreviewProfile({
     rankTitle: otakuRankTitle,
     socialStatusLabel: activeStatusLabel,
     socialStatusColor: activeStatusColor,
-    languages: identity.languages
-      .split("·")
-      .map((s) => s.trim())
-      .filter(Boolean),
+    languages: parseProfileTags(identity.languages),
     topAnime,
     topCharacters,
+    topGames,
     friendsCount: socialStats.friends,
     followersCount: socialStats.followers,
     followingCount: socialStats.following,

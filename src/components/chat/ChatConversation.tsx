@@ -11,10 +11,18 @@ import {
   X,
 } from "lucide-react";
 import { playUiSound } from "@/lib/ui-sounds";
-import { extractUrls } from "@/lib/chat-media";
+import {
+  estimateDataUrlBytes,
+  extractUrls,
+  formatFileSize,
+  formatMediaFormatBadge,
+  saveMediaBlob,
+} from "@/lib/chat-media";
 import { localizeMemberDisplay } from "@/lib/group-settings";
 import { interpolate, useI18n } from "@/lib/i18n";
 import { useScrollLock } from "@/hooks/useScrollLock";
+import MediaLightbox, { type LightboxMediaItem } from "@/components/shared/MediaLightbox";
+import OtakaDropModal from "@/components/drop/OtakaDropModal";
 import MediaGalleryDrawer, { type VaultTab } from "./MediaGalleryDrawer";
 import ChatInfoModal from "./ChatInfoModal";
 import { ChatConfirmClearModal, ChatForwardModal } from "./ChatDialogs";
@@ -33,11 +41,11 @@ import {
 import { ChatMessageRow } from "./ChatMessageRow";
 import { ChatComposerBar } from "./ChatComposerBar";
 import {
-  ChatImageLightboxModal,
   ChatLocationPickerModal,
   ChatMessageActionSheet,
   ChatPendingImageModal,
 } from "./ChatAttachmentModals";
+import { ChatStickerCreatorModal } from "./ChatStickerCreatorModal";
 import { useChatMessagesState } from "./useChatMessagesState";
 import { useChatAttachments } from "./useChatAttachments";
 import { useVoiceRecorder } from "./useVoiceRecorder";
@@ -96,6 +104,8 @@ export default function ChatConversation({
     setToastMsg(msg);
   }, []);
 
+  const [dropOpen, setDropOpen] = useState(false);
+
   const closeTray = useCallback(() => {
     setActiveTray({ kind: "none" });
   }, []);
@@ -141,6 +151,7 @@ export default function ChatConversation({
     handleDeleteMsg,
     forwardMessageToTarget,
     markViewed,
+    markMediaLoaded,
     clearChat,
   } = useChatMessagesState({
     chat,
@@ -165,17 +176,24 @@ export default function ChatConversation({
   const {
     pendingImage,
     setPendingImage,
-    lightboxImage,
-    setLightboxImage,
+    pendingStickerSrc,
+    setPendingStickerSrc,
+    lightboxState,
+    setLightboxState,
     locationPickerOpen,
     setLocationPickerOpen,
     locationLabel,
     setLocationLabel,
     locatingGps,
     imageInputRef,
+    stickerInputRef,
     fileInputRef,
+    triggerPickImages,
+    triggerPickSticker,
     handlePickImageFile,
+    handlePickStickerFile,
     sendPendingImage,
+    sendStickerMessage,
     handlePickDocumentFile,
     sendLocationMessage,
     handleShareLocation,
@@ -195,9 +213,14 @@ export default function ChatConversation({
   });
 
   const finalizeAudioMessage = useCallback(
-    (url: string, duration: number, waveform: number[]) => {
+    (url: string, duration: number, waveform: number[], mime?: string) => {
+      const msgId = `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const mediaKey = url.startsWith("data:") ? `aud-blob-${chat.id}-${msgId}` : undefined;
+      if (mediaKey) {
+        void saveMediaBlob(mediaKey, url);
+      }
       const m: ChatMsg = {
-        id: Math.random().toString(36).slice(2),
+        id: msgId,
         from: "me",
         text: "",
         ts: Date.now(),
@@ -208,6 +231,8 @@ export default function ChatConversation({
           waveform: waveform.length
             ? waveform
             : Array.from({ length: 24 }, () => 0.3 + Math.random() * 0.7),
+          mediaKey,
+          mime,
         },
         replyTo: replyTo
           ? {
@@ -223,7 +248,7 @@ export default function ChatConversation({
       setReplyTo(null);
       setUnreadAnchorId(null);
     },
-    [appendLocalMessage, conv, replyTo, setUnreadAnchorId],
+    [appendLocalMessage, chat.id, conv, replyTo, setUnreadAnchorId],
   );
 
   const {
@@ -267,11 +292,20 @@ export default function ChatConversation({
     return () => clearTimeout(t);
   }, [toastMsg]);
 
+  const closeLightbox = useCallback(() => {
+    setLightboxState((cur) => {
+      if (cur?.viewOnceMsgId) markViewed(cur.viewOnceMsgId);
+      return null;
+    });
+  }, [markViewed, setLightboxState]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (lightboxImage) {
-        setLightboxImage(null);
+      if (lightboxState) {
+        closeLightbox();
+      } else if (pendingStickerSrc) {
+        setPendingStickerSrc(null);
       } else if (pendingImage) {
         setPendingImage(null);
       } else if (locationPickerOpen) {
@@ -302,18 +336,20 @@ export default function ChatConversation({
   }, [
     activeMsgId,
     activeTray.kind,
+    closeLightbox,
     confirmClear,
     forwardMsg,
     invitePickerOpen,
-    lightboxImage,
+    lightboxState,
     locationPickerOpen,
     onClose,
     pendingImage,
+    pendingStickerSrc,
     profileOpen,
     searchOpen,
-    setLightboxImage,
     setLocationPickerOpen,
     setPendingImage,
+    setPendingStickerSrc,
     vaultTab,
   ]);
 
@@ -450,6 +486,63 @@ export default function ChatConversation({
     await forwardMessageToTarget(copiedMsg, target);
   };
 
+  const openChatGallery = useCallback(
+    (targetMsg: ChatMsg) => {
+      if (!targetMsg.image?.dataUrl) return;
+      const eligible = msgs.filter(
+        (m) =>
+          m.kind !== "system" &&
+          !m.deleted &&
+          !m.viewOnce &&
+          Boolean(m.image?.dataUrl) &&
+          (m.from === "me" || !!m.mediaLoaded || m.id === targetMsg.id),
+      );
+      const sourceList = eligible.length > 0 ? eligible : [targetMsg];
+      const items: LightboxMediaItem[] = sourceList.map((m) => {
+        const img = m.image!;
+        const bytes = img.sizeBytes ?? estimateDataUrlBytes(img.dataUrl);
+        const fmtBadge = formatMediaFormatBadge(img.mime, img.name, img.dataUrl);
+        const metaBadge = bytes > 0 ? `${formatFileSize(bytes)} · ${fmtBadge}` : fmtBadge;
+        return {
+          src: img.dataUrl,
+          alt: m.text || img.name || conv.photoAlt,
+          label: m.text || img.name || conv.sharedPhotoAlt,
+          metaBadge,
+        };
+      });
+      const initialIndex = Math.max(
+        0,
+        sourceList.findIndex((m) => m.id === targetMsg.id),
+      );
+      setLightboxState({
+        items,
+        initialIndex,
+        allowDownload: true,
+      });
+    },
+    [conv.photoAlt, conv.sharedPhotoAlt, msgs, setLightboxState],
+  );
+
+  const openViewOnceLightbox = useCallback(
+    (targetMsg: ChatMsg) => {
+      if (!targetMsg.image?.dataUrl || targetMsg.viewed) return;
+      setLightboxState({
+        items: [
+          {
+            src: targetMsg.image.dataUrl,
+            alt: targetMsg.text || targetMsg.image.name || conv.photoAlt,
+            label: targetMsg.text || undefined,
+          },
+        ],
+        initialIndex: 0,
+        allowDownload: false,
+        viewOnceMsgId: targetMsg.id,
+        viewOnceNotice: conv.viewOnceBadge,
+      });
+    },
+    [conv.photoAlt, conv.viewOnceBadge, setLightboxState],
+  );
+
   const fmt = (ts: number) =>
     new Date(ts).toLocaleTimeString(locale === "en" ? "en-US" : "ar-EG", {
       hour: "numeric",
@@ -492,8 +585,17 @@ export default function ChatConversation({
         ref={imageInputRef}
         type="file"
         accept="image/*"
+        multiple
         className="ogc-hidden-input"
         onChange={(e) => void handlePickImageFile(e)}
+        aria-hidden="true"
+      />
+      <input
+        ref={stickerInputRef}
+        type="file"
+        accept="image/*"
+        className="ogc-hidden-input"
+        onChange={(e) => void handlePickStickerFile(e)}
         aria-hidden="true"
       />
       <input
@@ -812,7 +914,9 @@ export default function ChatConversation({
                   fmt={fmt}
                   onOpenActions={() => setActiveMsgId(m.id)}
                   onOpenProfile={() => setProfileOpen(true)}
-                  onOpenImage={(src, caption) => setLightboxImage({ src, caption })}
+                  onOpenImage={() => openChatGallery(m)}
+                  onOpenViewOnce={() => openViewOnceLightbox(m)}
+                  onLoadMedia={() => markMediaLoaded(m.id)}
                   onReply={() => {
                     setEditingMsg(null);
                     setReplyTo(m);
@@ -892,7 +996,8 @@ export default function ChatConversation({
             setText("");
           }
         }}
-        onPickImageClick={() => imageInputRef.current?.click()}
+        onPickImageClick={() => triggerPickImages(false)}
+        onPickStickerClick={triggerPickSticker}
         onPickFileClick={() => fileInputRef.current?.click()}
         onShareLocation={handleShareLocation}
         onToggleViewOnce={() => {
@@ -900,6 +1005,10 @@ export default function ChatConversation({
           setViewOnceNext(next);
           setActiveTray({ kind: "none" });
           showNotice(next ? conv.viewOnceEnabledToast : conv.viewOnceDisabledToast);
+        }}
+        onOpenDropClick={() => {
+          setActiveTray({ kind: "none" });
+          setDropOpen(true);
         }}
         onSetActiveTray={setActiveTray}
         onInputChange={handleInputChange}
@@ -913,6 +1022,10 @@ export default function ChatConversation({
         onToggleRecPreviewPlayback={toggleRecPreviewPlayback}
         onSendPreviewedAudio={sendPreviewedAudio}
         onEmojiPicked={handleEmojiPicked}
+        onSelectSticker={(sticker) => {
+          setActiveTray({ kind: "none" });
+          void sendStickerMessage(sticker);
+        }}
       />
 
       {pendingImage && (
@@ -920,7 +1033,25 @@ export default function ChatConversation({
           pendingImage={pendingImage}
           onClose={() => setPendingImage(null)}
           onChange={setPendingImage}
+          onAddMore={() => triggerPickImages(true)}
           onSend={() => void sendPendingImage()}
+        />
+      )}
+
+      {pendingStickerSrc && (
+        <ChatStickerCreatorModal
+          sourceDataUrl={pendingStickerSrc}
+          onClose={() => setPendingStickerSrc(null)}
+          onChangePhoto={() => stickerInputRef.current?.click()}
+          onSavedOnly={() => {
+            setPendingStickerSrc(null);
+            showNotice(conv.notices.stickerSaved);
+          }}
+          onSaveAndSend={(sticker) => {
+            setPendingStickerSrc(null);
+            showNotice(conv.notices.stickerSaved);
+            void sendStickerMessage(sticker);
+          }}
         />
       )}
 
@@ -933,10 +1064,16 @@ export default function ChatConversation({
         />
       )}
 
-      {lightboxImage && (
-        <ChatImageLightboxModal
-          lightboxImage={lightboxImage}
-          onClose={() => setLightboxImage(null)}
+      <OtakaDropModal open={dropOpen} onClose={() => setDropOpen(false)} initialMode="send" />
+
+      {lightboxState && (
+        <MediaLightbox
+          src={null}
+          items={lightboxState.items}
+          initialIndex={lightboxState.initialIndex}
+          allowDownload={lightboxState.allowDownload}
+          viewOnceNotice={lightboxState.viewOnceNotice}
+          onClose={closeLightbox}
         />
       )}
 

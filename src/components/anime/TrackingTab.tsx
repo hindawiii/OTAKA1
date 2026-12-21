@@ -6,12 +6,12 @@ import {
   BookmarkCheck,
   Check,
   CheckCircle2,
+  Compass,
   Inbox,
   Loader2,
   PauseCircle,
   Play,
   Plus,
-  Sparkles,
   Star,
   Trash2,
   X,
@@ -119,7 +119,7 @@ export default function TrackingTab({ initialFilter }: { initialFilter?: Trackin
       <section className="ams-rec-box" aria-label={at.recBoxAria}>
         <div className="ams-rec-head">
           <div className="ams-rec-title">
-            <Sparkles size={16} className="ams-ico-accent" aria-hidden="true" />
+            <Compass size={16} className="ams-ico-accent" aria-hidden="true" />
             <span>{at.recTitle}</span>
           </div>
           <span className="ams-rec-hint">{at.recHint}</span>
@@ -148,7 +148,7 @@ export default function TrackingTab({ initialFilter }: { initialFilter?: Trackin
               </>
             ) : (
               <>
-                <Sparkles size={15} aria-hidden="true" />
+                <Compass size={15} aria-hidden="true" />
                 <span>{at.recSubmitBtn}</span>
               </>
             )}

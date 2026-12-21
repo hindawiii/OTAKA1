@@ -12,7 +12,12 @@ import {
 } from "@/hooks/useChatData";
 import { supabase } from "@/integrations/supabase/client";
 import { translateText } from "@/lib/ai.functions";
-import { extractUrls, loadMediaBlob } from "@/lib/chat-media";
+import {
+  estimateDataUrlBytes,
+  extractDataUrlMime,
+  extractUrls,
+  loadMediaBlob,
+} from "@/lib/chat-media";
 import { buildTypingIndicatorText } from "@/lib/chat-utils";
 import {
   buildGroupInviteUrl,
@@ -125,15 +130,29 @@ export function useChatMessagesState({
     if (isLive) return;
     let alive = true;
     const hydrate = async () => {
-      const updates: { id: string; imageDataUrl?: string; fileDataUrl?: string }[] = [];
+      const updates: {
+        id: string;
+        imageDataUrl?: string;
+        stickerDataUrl?: string;
+        fileDataUrl?: string;
+        audioUrl?: string;
+      }[] = [];
       for (const m of localMsgs) {
         if (m.image?.mediaKey && !m.image.dataUrl) {
           const blobUrl = await loadMediaBlob(m.image.mediaKey);
           if (blobUrl) updates.push({ id: m.id, imageDataUrl: blobUrl });
         }
+        if (m.sticker?.mediaKey && !m.sticker.dataUrl) {
+          const blobUrl = await loadMediaBlob(m.sticker.mediaKey);
+          if (blobUrl) updates.push({ id: m.id, stickerDataUrl: blobUrl });
+        }
         if (m.file?.mediaKey && !m.file.dataUrl) {
           const blobUrl = await loadMediaBlob(m.file.mediaKey);
           if (blobUrl) updates.push({ id: m.id, fileDataUrl: blobUrl });
+        }
+        if (m.audio?.mediaKey && !m.audio.url) {
+          const blobUrl = await loadMediaBlob(m.audio.mediaKey);
+          if (blobUrl) updates.push({ id: m.id, audioUrl: blobUrl });
         }
       }
       if (!alive || updates.length === 0) return;
@@ -145,7 +164,12 @@ export function useChatMessagesState({
           return {
             ...m,
             image: u.imageDataUrl && m.image ? { ...m.image, dataUrl: u.imageDataUrl } : m.image,
+            sticker:
+              u.stickerDataUrl && m.sticker
+                ? { ...m.sticker, dataUrl: u.stickerDataUrl }
+                : m.sticker,
             file: u.fileDataUrl && m.file ? { ...m.file, dataUrl: u.fileDataUrl } : m.file,
+            audio: u.audioUrl && m.audio ? { ...m.audio, url: u.audioUrl } : m.audio,
           };
         }),
       );
@@ -172,6 +196,7 @@ export function useChatMessagesState({
   const [pinCursor, setPinCursor] = useState(0);
   const [liveTranslations, setLiveTranslations] = useState<Record<string, string>>({});
   const [liveViewed, setLiveViewed] = useState<Record<string, boolean>>({});
+  const [liveMediaLoaded, setLiveMediaLoaded] = useState<Record<string, boolean>>({});
   const [liveStarred, setLiveStarred] = useState<Record<string, boolean>>({});
   const [translating, setTranslating] = useState<string | null>(null);
 
@@ -222,7 +247,9 @@ export function useChatMessagesState({
         const compact = trimmed.map((m) => ({
           ...m,
           image: m.image?.mediaKey ? { ...m.image, dataUrl: "" } : m.image,
+          sticker: m.sticker?.mediaKey ? { ...m.sticker, dataUrl: "" } : m.sticker,
           file: m.file?.mediaKey ? { ...m.file, dataUrl: undefined } : m.file,
+          audio: m.audio?.mediaKey ? { ...m.audio, url: "" } : m.audio,
         }));
         localStorage.setItem(msgsStorageKey(chat.id), JSON.stringify(compact));
       } catch {
@@ -250,17 +277,43 @@ export function useChatMessagesState({
     void markConversationRead(chat.conversationId, userId, incomingIds);
   }, [isLive, chat.conversationId, userId, liveRows]);
 
+  const seedMsgMap = useMemo(
+    () => new Map(initialSeed.messages.map((m) => [m.id, m])),
+    [initialSeed.messages],
+  );
+
   // Merge live Supabase messages or local fallback into unified ChatMsg[]
   const msgs = useMemo<ChatMsg[]>(() => {
     if (!isLive) {
       return localMsgs.map((m) => {
+        const seed = seedMsgMap.get(m.id);
         const locSender = m.senderName
           ? localizeMemberDisplay(m.senderName, m.senderAvatar, locale)
           : null;
+        const resolvedReply = m.replyTo
+          ? (() => {
+              const replySeed = seedMsgMap.get(m.replyTo.id);
+              const locReplySender = m.replyTo.senderName
+                ? localizeMemberDisplay(m.replyTo.senderName, undefined, locale).name
+                : m.replyTo.senderName;
+              return {
+                ...m.replyTo,
+                text:
+                  seed?.replyTo?.id === m.replyTo.id
+                    ? seed.replyTo.text
+                    : replySeed && !m.replyTo.text.endsWith("...")
+                      ? replySeed.text
+                      : (seed?.replyTo?.text ?? replySeed?.text ?? m.replyTo.text),
+                senderName: seed?.replyTo?.senderName ?? locReplySender,
+              };
+            })()
+          : undefined;
         return {
           ...m,
-          senderName: locSender ? locSender.name : m.senderName,
-          senderAvatar: locSender ? locSender.avatar : m.senderAvatar,
+          text: seed && !m.edited && !m.deleted ? seed.text : m.text,
+          senderName: seed?.senderName ?? (locSender ? locSender.name : m.senderName),
+          senderAvatar: seed?.senderAvatar ?? (locSender ? locSender.avatar : m.senderAvatar),
+          replyTo: resolvedReply,
           pinned: pinnedIds.includes(m.id) || m.pinned,
         };
       });
@@ -309,9 +362,15 @@ export function useChatMessagesState({
         reactions: reactMap,
         viewOnce: !!r.is_view_once,
         viewed: !!liveViewed[r.id],
+        mediaLoaded: fromMe || !!liveMediaLoaded[r.id],
         image:
           r.message_type === "image" && r.media_url
-            ? { dataUrl: r.media_url, name: rawContent || conv.photoAlt }
+            ? {
+                dataUrl: r.media_url,
+                name: rawContent || conv.photoAlt,
+                sizeBytes: estimateDataUrlBytes(r.media_url),
+                mime: extractDataUrlMime(r.media_url),
+              }
             : undefined,
         audio:
           r.message_type === "audio" && r.media_url
@@ -355,10 +414,12 @@ export function useChatMessagesState({
     liveStarred,
     liveTranslations,
     liveViewed,
+    liveMediaLoaded,
     localMsgs,
     locale,
     pinnedIds,
     readByOthers,
+    seedMsgMap,
     userId,
   ]);
 
@@ -774,6 +835,7 @@ export function useChatMessagesState({
                   deleted: true,
                   text: "",
                   image: undefined,
+                  sticker: undefined,
                   file: undefined,
                   location: undefined,
                   reaction: undefined,
@@ -809,6 +871,7 @@ export function useChatMessagesState({
           from: "me",
           text: copiedMsg.text,
           image: copiedMsg.image,
+          sticker: copiedMsg.sticker,
           file: copiedMsg.file,
           location: copiedMsg.location,
           ts: Date.now(),
@@ -834,6 +897,17 @@ export function useChatMessagesState({
         return;
       }
       setLocalMsgs((x) => x.map((m) => (m.id === id ? { ...m, viewed: true } : m)));
+    },
+    [isLive],
+  );
+
+  const markMediaLoaded = useCallback(
+    (id: string) => {
+      if (isLive) {
+        setLiveMediaLoaded((prev) => ({ ...prev, [id]: true }));
+        return;
+      }
+      setLocalMsgs((x) => x.map((m) => (m.id === id ? { ...m, mediaLoaded: true } : m)));
     },
     [isLive],
   );
@@ -929,6 +1003,7 @@ export function useChatMessagesState({
     handleDeleteMsg,
     forwardMessageToTarget,
     markViewed,
+    markMediaLoaded,
     clearChat,
   };
 }

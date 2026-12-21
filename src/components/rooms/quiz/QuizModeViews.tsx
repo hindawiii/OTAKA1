@@ -1,6 +1,15 @@
-import { CheckCircle2, Clock, Flame, HelpCircle, Lightbulb, Trophy, Volume2 } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  Flame,
+  Gauge,
+  HelpCircle,
+  Lightbulb,
+  Trophy,
+  Volume2,
+} from "lucide-react";
 import { interpolate, useI18n } from "@/lib/i18n";
-import { speak, type SpeakLang } from "@/lib/speak";
+import { speak, speakSlow, type SpeakLang } from "@/lib/speak";
 import {
   DASH_DURATION_SEC,
   type DashQuestion,
@@ -62,15 +71,26 @@ export function DashModeView({
           {locale === "en" ? currentDash.badgeEn : currentDash.badge}
         </span>
         <p>{locale === "en" ? currentDash.promptEn : currentDash.prompt}</p>
-        <button
-          type="button"
-          className="lr-quiz-target lr-quiz-target-xl"
-          onClick={() => speak(currentDash.speakText, lang)}
-          title={qm.listenTitle}
-        >
-          <span>{currentDash.target}</span>
-          <Volume2 size={16} aria-hidden="true" />
-        </button>
+        <div className="lr-target-row">
+          <button
+            type="button"
+            className="lr-quiz-target lr-quiz-target-xl"
+            onClick={() => speak(currentDash.speakText, lang)}
+            title={qm.listenTitle}
+          >
+            <span>{currentDash.target}</span>
+            <Volume2 size={16} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="lr-mini-btn lr-slow-btn"
+            onClick={() => speakSlow(currentDash.speakText, lang)}
+            aria-label={qm.slowListen}
+          >
+            <Gauge size={14} aria-hidden="true" />
+            <span>{qm.slowListen}</span>
+          </button>
+        </div>
       </div>
 
       <div className="lr-dash-options">
@@ -178,6 +198,14 @@ export function QuoteBuilderModeView({
           >
             <Volume2 size={14} />
             <span>{qm.listenSentence}</span>
+          </button>
+          <button
+            type="button"
+            className="lr-mini-btn lr-slow-btn"
+            onClick={() => speakSlow(currentQuote.speakText, lang)}
+          >
+            <Gauge size={14} aria-hidden="true" />
+            <span>{qm.slowListen}</span>
           </button>
         </div>
         {showQuoteHint && (
@@ -319,15 +347,26 @@ export function VocabDuelModeView({
           {locale === "en" ? currentDuel.categoryEn : currentDuel.category}
         </span>
         <p>{locale === "en" ? currentDuel.promptEn : currentDuel.prompt}</p>
-        <button
-          type="button"
-          className="lr-quiz-target"
-          onClick={() => speak(currentDuel.speakText, lang)}
-          title={qm.listenTitle}
-        >
-          <span>{currentDuel.target}</span>
-          <Volume2 size={15} aria-hidden="true" />
-        </button>
+        <div className="lr-target-row">
+          <button
+            type="button"
+            className="lr-quiz-target"
+            onClick={() => speak(currentDuel.speakText, lang)}
+            title={qm.listenTitle}
+          >
+            <span>{currentDuel.target}</span>
+            <Volume2 size={15} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="lr-mini-btn lr-slow-btn"
+            onClick={() => speakSlow(currentDuel.speakText, lang)}
+            aria-label={qm.slowListen}
+          >
+            <Gauge size={14} aria-hidden="true" />
+            <span>{qm.slowListen}</span>
+          </button>
+        </div>
       </div>
 
       <div className="lr-quiz-options">

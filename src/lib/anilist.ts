@@ -100,70 +100,73 @@ const MEDIA_FIELDS = `
   siteUrl
 `;
 
-const LOCAL_ANIME_FALLBACK: AniMedia[] = [
-  {
-    id: 154587,
-    title: {
-      romaji: "Sousou no Frieren",
-      english: "Frieren: Beyond Journey's End",
-      native: "葬送のフリーレン",
+function getLocalAnimeFallback(): AniMedia[] {
+  const nowSec = Math.floor(Date.now() / 1000);
+  return [
+    {
+      id: 154587,
+      title: {
+        romaji: "Sousou no Frieren",
+        english: "Frieren: Beyond Journey's End",
+        native: "葬送のフリーレン",
+      },
+      coverImage: { large: "", color: "#4ecdc4" },
+      averageScore: 91,
+      episodes: 28,
+      status: "RELEASING",
+      format: "TV",
+      genres: ["Adventure", "Drama", "Fantasy"],
+      nextAiringEpisode: {
+        airingAt: nowSec + 172800,
+        episode: 29,
+        timeUntilAiring: 172800,
+      },
+      siteUrl: "https://anilist.co/anime/154587",
     },
-    coverImage: { large: "", color: "#4ecdc4" },
-    averageScore: 91,
-    episodes: 28,
-    status: "RELEASING",
-    format: "TV",
-    genres: ["Adventure", "Drama", "Fantasy"],
-    nextAiringEpisode: {
-      airingAt: Math.floor(Date.now() / 1000) + 172800,
-      episode: 29,
-      timeUntilAiring: 172800,
+    {
+      id: 21,
+      title: { romaji: "ONE PIECE", english: "One Piece", native: "ONE PIECE" },
+      coverImage: { large: "", color: "#ff6b6b" },
+      averageScore: 88,
+      episodes: 1122,
+      status: "RELEASING",
+      format: "TV",
+      genres: ["Action", "Adventure", "Fantasy"],
+      nextAiringEpisode: {
+        airingAt: nowSec + 259200,
+        episode: 1123,
+        timeUntilAiring: 259200,
+      },
+      siteUrl: "https://anilist.co/anime/21",
     },
-    siteUrl: "https://anilist.co/anime/154587",
-  },
-  {
-    id: 21,
-    title: { romaji: "ONE PIECE", english: "One Piece", native: "ONE PIECE" },
-    coverImage: { large: "", color: "#ff6b6b" },
-    averageScore: 88,
-    episodes: 1122,
-    status: "RELEASING",
-    format: "TV",
-    genres: ["Action", "Adventure", "Fantasy"],
-    nextAiringEpisode: {
-      airingAt: Math.floor(Date.now() / 1000) + 259200,
-      episode: 1123,
-      timeUntilAiring: 259200,
+    {
+      id: 16498,
+      title: { romaji: "Shingeki no Kyojin", english: "Attack on Titan", native: "進撃の巨人" },
+      coverImage: { large: "", color: "#fbbf24" },
+      averageScore: 85,
+      episodes: 25,
+      status: "FINISHED",
+      format: "TV",
+      genres: ["Action", "Drama", "Mystery"],
+      siteUrl: "https://anilist.co/anime/16498",
     },
-    siteUrl: "https://anilist.co/anime/21",
-  },
-  {
-    id: 16498,
-    title: { romaji: "Shingeki no Kyojin", english: "Attack on Titan", native: "進撃の巨人" },
-    coverImage: { large: "", color: "#fbbf24" },
-    averageScore: 85,
-    episodes: 25,
-    status: "FINISHED",
-    format: "TV",
-    genres: ["Action", "Drama", "Mystery"],
-    siteUrl: "https://anilist.co/anime/16498",
-  },
-  {
-    id: 5114,
-    title: {
-      romaji: "Hagane no Renkinjutsushi: FULLMETAL ALCHEMIST",
-      english: "Fullmetal Alchemist: Brotherhood",
-      native: "鋼の錬金術師 FULLMETAL ALCHEMIST",
+    {
+      id: 5114,
+      title: {
+        romaji: "Hagane no Renkinjutsushi: FULLMETAL ALCHEMIST",
+        english: "Fullmetal Alchemist: Brotherhood",
+        native: "鋼の錬金術師 FULLMETAL ALCHEMIST",
+      },
+      coverImage: { large: "", color: "#a78bfa" },
+      averageScore: 90,
+      episodes: 64,
+      status: "FINISHED",
+      format: "TV",
+      genres: ["Action", "Adventure", "Drama"],
+      siteUrl: "https://anilist.co/anime/5114",
     },
-    coverImage: { large: "", color: "#a78bfa" },
-    averageScore: 90,
-    episodes: 64,
-    status: "FINISHED",
-    format: "TV",
-    genres: ["Action", "Adventure", "Drama"],
-    siteUrl: "https://anilist.co/anime/5114",
-  },
-];
+  ];
+}
 
 const LOCAL_MANGA_FALLBACK: AniMedia[] = [
   {
@@ -220,7 +223,7 @@ export async function fetchTrendingAnime(perPage = 12): Promise<AniMedia[]> {
     );
     return data.Page.media;
   } catch {
-    return LOCAL_ANIME_FALLBACK.slice(0, perPage);
+    return getLocalAnimeFallback().slice(0, perPage);
   }
 }
 
@@ -236,7 +239,9 @@ export async function fetchAiringSchedule(perPage = 10): Promise<AniMedia[]> {
     );
     return data.Page.media.filter((m) => m.nextAiringEpisode);
   } catch {
-    return LOCAL_ANIME_FALLBACK.filter((m) => m.nextAiringEpisode).slice(0, perPage);
+    return getLocalAnimeFallback()
+      .filter((m) => m.nextAiringEpisode)
+      .slice(0, perPage);
   }
 }
 
@@ -255,7 +260,7 @@ export async function fetchSeasonalAnime(perPage = 12): Promise<AniMedia[]> {
     );
     return data.Page.media;
   } catch {
-    return LOCAL_ANIME_FALLBACK.slice(0, perPage);
+    return getLocalAnimeFallback().slice(0, perPage);
   }
 }
 

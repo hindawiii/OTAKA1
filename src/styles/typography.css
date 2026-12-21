@@ -11,7 +11,9 @@
 
 :root,
 html[lang="ar"] {
-  --otk-font: "IBM Plex Sans Arabic", "Inter", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+  --otk-font:
+    "IBM Plex Sans Arabic", "Noto Sans Arabic", "Inter", "Noto Sans JP", system-ui, -apple-system,
+    sans-serif;
   --otk-font-display:
     "Readex Pro", "Plus Jakarta Sans", "IBM Plex Sans Arabic", "Noto Sans JP", system-ui,
     -apple-system, sans-serif;

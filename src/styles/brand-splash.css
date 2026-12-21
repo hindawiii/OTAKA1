@@ -171,38 +171,38 @@
 
 /* Kinetic Splash Choreography for BrandLogo */
 .otk-brand.is-animated .otk-brand-svg {
-  animation: otkMarkSettle 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: otkMarkSettle 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .otk-brand.is-animated .otk-brand-frame {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
-  animation: otkStrokeDraw 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+  animation: otkStrokeDraw 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
 }
 
 .otk-brand.is-animated .otk-brand-arch {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
-  animation: otkStrokeDraw 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+  animation: otkStrokeDraw 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
 }
 
 .otk-brand.is-animated .otk-brand-slash {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
-  animation: otkStrokeDraw 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.56s forwards;
+  animation: otkStrokeDraw 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.34s forwards;
 }
 
 .otk-brand.is-animated .otk-brand-word {
   opacity: 0.78;
   transform: translateY(4px);
-  animation: otkWordRise 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: otkWordRise 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .otk-brand.is-animated .otk-brand-jp {
   opacity: 0.72;
   transform: translateY(3px);
   letter-spacing: 0.34em;
-  animation: otkJpReveal 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
+  animation: otkJpReveal 0.46s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
 }
 
 @keyframes otkMarkSettle {
@@ -250,8 +250,9 @@
   background-color: var(--otk-bg);
   color: var(--otk-text);
   opacity: 1;
-  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: auto;
+  cursor: pointer;
   overflow: hidden;
   isolation: isolate;
   touch-action: none;
@@ -273,22 +274,23 @@
 .otk-splash-orb {
   position: absolute;
   border-radius: 999px;
-  filter: blur(54px);
-  opacity: 0.92;
+  opacity: 0.88;
+  pointer-events: none;
   will-change: transform;
 }
 
 .otk-splash-orb--primary {
-  width: min(390px, 86vw);
-  height: min(390px, 86vw);
-  inset-block-start: 47%;
+  width: min(440px, 92vw);
+  height: min(440px, 92vw);
+  inset-block-start: 48%;
   inset-inline: 0;
   margin-inline: auto;
   transform: translateY(-50%);
   background: radial-gradient(
     circle,
     color-mix(in srgb, var(--otk-accent) 22%, transparent) 0%,
-    transparent 68%
+    color-mix(in srgb, var(--otk-accent) 9%, transparent) 38%,
+    transparent 72%
   );
   animation: otkOrbFloatA 4.2s ease-in-out infinite alternate;
 }
@@ -296,11 +298,9 @@
 @keyframes otkOrbFloatA {
   from {
     transform: translateY(-50%) scale(0.96);
-    opacity: 0.58;
   }
   to {
     transform: translateY(-50%) scale(1.06);
-    opacity: 0.84;
   }
 }
 
@@ -312,8 +312,8 @@
   width: min(380px, 100%);
   text-align: center;
   transition:
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .otk-splash.is-fading .otk-splash-stage {
@@ -324,9 +324,34 @@
 /* Dragon Enso + Integrated BrandMark Centerpiece */
 .otk-splash-emblem {
   position: relative;
-  width: min(336px, 80vw);
+  width: clamp(200px, min(62vw, 54dvh), 304px);
   aspect-ratio: 1 / 1;
-  transition: filter 0.45s ease;
+  opacity: 1;
+  transform: scale(1);
+}
+
+.otk-dragon-art-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  transform-origin: 49.4% 54.4%;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  opacity: 0;
+  transform: scale(0.9) rotate(-28deg);
+  transition:
+    opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.otk-splash-emblem.is-art-ready .otk-dragon-art-stage {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  animation:
+    otkDragonEntrance 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+    otkDragonOrbit 24s linear 0.68s infinite;
 }
 
 .otk-splash-dragon {
@@ -345,29 +370,15 @@
   place-items: center;
 }
 
-.otk-dragon-art-stage {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  transform-origin: 49.4% 54.4%;
-  will-change: transform, opacity;
-  animation:
-    otkDragonEntrance 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards,
-    otkDragonOrbit 28s linear 1.05s infinite;
-}
-
 .otk-dragon-head-ember {
   position: absolute;
   inset-block-start: 22.3%;
   inset-inline-start: 72.7%;
   z-index: 2;
-  width: 42px;
-  height: 42px;
+  width: clamp(26px, 7.5vw, 34px);
+  height: clamp(26px, 7.5vw, 34px);
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(255, 77, 109, 0.54) 0%, transparent 72%);
-  filter: blur(10px);
+  background: radial-gradient(circle, rgba(255, 77, 109, 0.56) 0%, transparent 72%);
   transform: translate(-50%, -50%);
   animation: otkDragonEmberPulse 2.6s ease-in-out infinite;
   pointer-events: none;
@@ -379,48 +390,31 @@
   object-fit: contain;
   user-select: none;
   pointer-events: none;
+  backface-visibility: hidden;
+  transform: translateZ(0);
 }
 
 .otk-dragon-art--dark {
-  display: block;
   opacity: 0.96;
-  filter: drop-shadow(0 0 18px rgba(78, 205, 196, 0.28))
-    drop-shadow(0 0 6px rgba(255, 77, 109, 0.16));
 }
 
 .otk-dragon-art--light {
-  display: none;
-  opacity: 0.96;
-  filter: drop-shadow(0 6px 16px rgba(15, 23, 42, 0.16))
-    drop-shadow(0 0 8px rgba(15, 118, 110, 0.12));
-}
-
-:root[data-theme="light"] .otk-dragon-art--dark {
-  display: none;
-}
-
-:root[data-theme="light"] .otk-dragon-art--light {
-  display: block;
-}
-
-.otk-splash-emblem.is-ready .otk-dragon-art--dark {
-  filter: drop-shadow(0 0 24px rgba(78, 205, 196, 0.38))
-    drop-shadow(0 0 8px rgba(255, 77, 109, 0.24));
+  opacity: 0.95;
 }
 
 .otk-splash-core {
   position: absolute;
-  inset-block-start: 54.4%;
+  inset-block-start: 52.2%;
   inset-inline-start: 49.4%;
   z-index: 2;
   display: grid;
   place-items: center;
-  width: 40%;
+  width: 39%;
   transform: translate(-50%, -50%);
 }
 
 .otk-splash-brand {
-  gap: 7px;
+  gap: 5px;
   --otk-brand-plate: rgba(9, 12, 24, 0.56);
 }
 
@@ -429,14 +423,14 @@
 }
 
 .otk-splash-brand .otk-brand-svg {
-  width: clamp(46px, 11.8vw, 54px);
-  height: clamp(46px, 11.8vw, 54px);
+  width: clamp(38px, 9.6vw, 48px);
+  height: clamp(38px, 9.6vw, 48px);
 }
 
 .otk-splash-brand .otk-brand-word {
   font-family: "Plus Jakarta Sans", var(--otk-font-display, "Readex Pro"), sans-serif;
   font-weight: 800;
-  font-size: clamp(1.28rem, 3.8vw, 1.54rem);
+  font-size: clamp(1.1rem, 3.1vw, 1.38rem);
   letter-spacing: -0.025em;
   padding-inline-start: 0;
   line-height: 0.96;
@@ -476,11 +470,12 @@
   }
   50% {
     opacity: 0.96;
-    transform: translate(-50%, -50%) scale(1.24);
+    transform: translate(-50%, -50%) scale(1.22);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .otk-splash-emblem,
   .otk-brand.is-animated .otk-brand-svg,
   .otk-brand.is-animated .otk-brand-frame,
   .otk-brand.is-animated .otk-brand-arch,

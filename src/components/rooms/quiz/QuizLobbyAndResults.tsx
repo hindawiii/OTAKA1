@@ -1,4 +1,12 @@
-import { Award, BookOpen, RotateCcw, Trophy, Volume2, type LucideIcon } from "lucide-react";
+import {
+  Award,
+  BookOpen,
+  CheckCircle2,
+  RotateCcw,
+  Trophy,
+  Volume2,
+  type LucideIcon,
+} from "lucide-react";
 import { interpolate, useI18n } from "@/lib/i18n";
 import { speak, type SpeakLang } from "@/lib/speak";
 import type { DiscoveryItem, GameMode } from "./quiz-bank";
@@ -66,6 +74,7 @@ export function QuizResultsView({
   score,
   accuracyPct,
   maxStreak,
+  newlyPracticedCount = 0,
   isNewRecord,
   discoveries,
   lang,
@@ -76,6 +85,7 @@ export function QuizResultsView({
   score: number;
   accuracyPct: number;
   maxStreak: number;
+  newlyPracticedCount?: number;
   isNewRecord: boolean;
   discoveries: DiscoveryItem[];
   lang: SpeakLang;
@@ -92,6 +102,12 @@ export function QuizResultsView({
         {isNewRecord && <span className="lr-new-record-badge">{qm.newRecord}</span>}
         <h3>{qm.wellDoneTitle}</h3>
         <p>{modeTitle}</p>
+        {newlyPracticedCount > 0 && (
+          <div className="lr-sync-badge">
+            <CheckCircle2 size={14} aria-hidden="true" />
+            <span>{interpolate(qm.curriculumSyncedNote, { count: newlyPracticedCount })}</span>
+          </div>
+        )}
       </div>
 
       <div className="lr-result-stats">

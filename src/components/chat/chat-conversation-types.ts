@@ -29,10 +29,19 @@ export type ChatMsg = {
   reactions?: Record<string, ReactionEntry>;
   viewOnce?: boolean;
   viewed?: boolean;
+  batchId?: string;
+  mediaLoaded?: boolean;
   replyTo?: { id: string; text: string; from: "me" | "them"; senderName?: string };
   forwardedFrom?: string;
-  audio?: { url: string; duration: number; waveform: number[] };
+  audio?: { url: string; duration: number; waveform: number[]; mediaKey?: string; mime?: string };
   image?: ChatImageAttachment & { mediaKey?: string };
+  sticker?: {
+    dataUrl: string;
+    width?: number;
+    height?: number;
+    mediaKey?: string;
+    captionText?: string;
+  };
   file?: ChatFileAttachment & { mediaKey?: string };
   location?: ChatLocationAttachment;
   translation?: string;
@@ -142,6 +151,9 @@ export function describeMessagePreview(
     return m.viewOnce
       ? (conv?.viewOncePhotoHidden ?? (isEn ? "View-once photo" : "صورة تُعرض مرة واحدة"))
       : (conv?.photoAlt ?? (isEn ? "Shared photo" : "صورة مشاركة"));
+  }
+  if (m.sticker) {
+    return conv?.stickerAlt ?? (isEn ? "Sticker" : "ملصق");
   }
   if (m.file) return `${conv?.attachDoc ?? (isEn ? "Document" : "مستند")}: ${m.file.name}`;
   if (m.location)

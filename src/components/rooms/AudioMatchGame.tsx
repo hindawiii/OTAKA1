@@ -1,25 +1,37 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Award, CheckCircle2, Grid2x2, Play, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
+import {
+  Award,
+  CheckCircle2,
+  Gauge,
+  Grid2x2,
+  Play,
+  RotateCcw,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { interpolate, useI18n } from "@/lib/i18n";
-import { speak, type SpeakLang } from "@/lib/speak";
-import { recordLearningGameScore } from "@/lib/language-progress";
+import { speak, speakSlow, type SpeakLang } from "@/lib/speak";
+import { recordGameResult } from "@/lib/game-records";
+import {
+  buildDynamicJpAudioPairs,
+  loadJpMistakeIds,
+  recordJpCurriculumOutcome,
+  type DynamicAudioPairSeed,
+} from "@/lib/jp-game-deck";
+import { loadRoomProgress } from "@/lib/language-progress";
 
 type MemoryTrack = "jp" | "en";
 type GamePhase = "TITLE_MENU" | "PLAYING" | "ROUND_SUMMARY";
 
-interface PairSeed {
-  id: string;
-  native: string;
-  meaning: string;
-  meaningEn: string;
-  speakText: string;
-}
+type PairSeed = DynamicAudioPairSeed;
 
 interface MemoryCard {
   uid: string;
   pairId: string;
+  curriculumId?: string;
   kind: "native" | "meaning";
   text: string;
   textEn?: string;
@@ -27,7 +39,6 @@ interface MemoryCard {
 }
 
 const PREF_SOUND_KEY = "ogd:pref:sound";
-const GLOBAL_BEST_KEY = "otaka:games:best";
 
 const PAIRS_BY_TRACK: Record<MemoryTrack, { lang: SpeakLang; pairs: PairSeed[] }> = {
   jp: {
@@ -152,11 +163,21 @@ function shuffle<T>(arr: readonly T[]): T[] {
 }
 
 function buildDeck(track: MemoryTrack): MemoryCard[] {
-  const chosen = shuffle(PAIRS_BY_TRACK[track].pairs).slice(0, 6);
+  let chosen: PairSeed[];
+  if (track === "jp") {
+    const practicedSet = new Set(loadRoomProgress("jp").practicedIds);
+    const mistakeSet = new Set(loadJpMistakeIds());
+    const dynamicPairs = buildDynamicJpAudioPairs(practicedSet, mistakeSet, 6);
+    chosen = dynamicPairs.length >= 6 ? dynamicPairs : shuffle(PAIRS_BY_TRACK.jp.pairs).slice(0, 6);
+  } else {
+    chosen = shuffle(PAIRS_BY_TRACK[track].pairs).slice(0, 6);
+  }
+
   const cards: MemoryCard[] = chosen.flatMap((pair) => [
     {
       uid: `${pair.id}-n`,
       pairId: pair.id,
+      curriculumId: pair.curriculumId,
       kind: "native" as const,
       text: pair.native,
       speakText: pair.speakText,
@@ -164,9 +185,11 @@ function buildDeck(track: MemoryTrack): MemoryCard[] {
     {
       uid: `${pair.id}-m`,
       pairId: pair.id,
+      curriculumId: pair.curriculumId,
       kind: "meaning" as const,
       text: pair.meaning,
       textEn: pair.meaningEn,
+      speakText: pair.speakText,
     },
   ]);
   return shuffle(cards);
@@ -197,6 +220,8 @@ export default function AudioMatchGame({ onClose }: { onClose: () => void }) {
   const [elapsedSec, setElapsedSec] = useState(0);
   const [finalScore, setFinalScore] = useState(0);
   const [isNewBest, setIsNewBest] = useState(false);
+  const [slowMode, setSlowMode] = useState(false);
+  const [newlyPracticedCount, setNewlyPracticedCount] = useState(0);
 
   const lockRef = useRef(false);
   const timerRef = useRef<number | null>(null);
@@ -226,16 +251,9 @@ export default function AudioMatchGame({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   const persistBest = useCallback((score: number) => {
-    if (typeof window === "undefined") return;
-    try {
-      const prev = Number(window.localStorage.getItem(GLOBAL_BEST_KEY) || "0");
-      if (score > (Number.isFinite(prev) ? prev : 0)) {
-        window.localStorage.setItem(GLOBAL_BEST_KEY, String(score));
-        setIsNewBest(true);
-      }
-      recordLearningGameScore(score);
-    } catch {
-      // Ignore storage errors
+    const result = recordGameResult("g_match", score);
+    if (result.isNewGameBest) {
+      setIsNewBest(true);
     }
   }, []);
 
@@ -249,6 +267,7 @@ export default function AudioMatchGame({ onClose }: { onClose: () => void }) {
     setElapsedSec(0);
     setFinalScore(0);
     setIsNewBest(false);
+    setNewlyPracticedCount(0);
     setPhase("PLAYING");
   };
 
@@ -264,12 +283,25 @@ export default function AudioMatchGame({ onClose }: { onClose: () => void }) {
     });
   };
 
-  const handleFlip = (card: MemoryCard) => {
-    if (lockRef.current || phase !== "PLAYING") return;
-    if (matchedPairs.includes(card.pairId) || flippedUids.includes(card.uid)) return;
+  const pronounce = useCallback(
+    (text?: string) => {
+      if (!soundOn || !text) return;
+      if (slowMode) speakSlow(text, lang);
+      else speak(text, lang);
+    },
+    [soundOn, slowMode, lang],
+  );
 
-    if (soundOn && card.speakText) {
-      speak(card.speakText, lang);
+  const handleFlip = (card: MemoryCard) => {
+    if (phase !== "PLAYING") return;
+    if (matchedPairs.includes(card.pairId)) {
+      pronounce(card.speakText);
+      return;
+    }
+    if (lockRef.current || flippedUids.includes(card.uid)) return;
+
+    if (card.kind === "native") {
+      pronounce(card.speakText);
     }
 
     const nextFlipped = [...flippedUids, card.uid];
@@ -285,6 +317,19 @@ export default function AudioMatchGame({ onClose }: { onClose: () => void }) {
     const second = card;
 
     if (first && first.pairId === second.pairId) {
+      if (second.kind === "meaning") {
+        pronounce(second.speakText);
+      }
+      if (second.curriculumId) {
+        const outcome = recordJpCurriculumOutcome({
+          itemId: second.curriculumId,
+          correct: true,
+        });
+        if (outcome.newlyPracticed) {
+          setNewlyPracticedCount((c) => c + 1);
+        }
+      }
+
       const nextMatched = [...matchedPairs, second.pairId];
       setMatchedPairs(nextMatched);
       setFlippedUids([]);
@@ -398,6 +443,15 @@ export default function AudioMatchGame({ onClose }: { onClose: () => void }) {
               <span>{interpolate(am.pairsProgress, { matched: matchedPairs.length })}</span>
               <span>{interpolate(am.movesProgress, { moves })}</span>
               <span>{interpolate(am.timeProgress, { sec: elapsedSec })}</span>
+              <button
+                type="button"
+                className={`gr-hud-slow-btn ${slowMode ? "active" : ""}`}
+                aria-pressed={slowMode}
+                onClick={() => setSlowMode((v) => !v)}
+              >
+                <Gauge size={14} aria-hidden="true" />
+                <span>{mg.slowModeLabel}</span>
+              </button>
             </div>
 
             <div className="gr-memory-grid">
@@ -410,7 +464,6 @@ export default function AudioMatchGame({ onClose }: { onClose: () => void }) {
                   <button
                     key={card.uid}
                     type="button"
-                    disabled={matched}
                     className={`gr-memory-card ${revealed ? "revealed" : ""} ${matched ? "matched" : ""} ${mismatch ? "wrong" : ""}`}
                     onClick={() => handleFlip(card)}
                   >
@@ -443,6 +496,14 @@ export default function AudioMatchGame({ onClose }: { onClose: () => void }) {
               {isNewBest && <span className="lr-new-record">{mg.newRecord}</span>}
               <h3>{am.resultTitle}</h3>
               <p>{mg.pointsAddedNote}</p>
+              {newlyPracticedCount > 0 && (
+                <div className="lr-sync-badge">
+                  <CheckCircle2 size={14} aria-hidden="true" />
+                  <span>
+                    {interpolate(mg.curriculumSyncedNote, { count: newlyPracticedCount })}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="lr-result-stats tabular-nums">

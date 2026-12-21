@@ -3,9 +3,8 @@ import { Check, Film, Flame, Heart, Lightbulb, RotateCcw, X } from "lucide-react
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { fetchCharacterByName } from "@/lib/anilist";
 import { interpolate, useI18n } from "@/lib/i18n";
+import { recordGameResult } from "@/lib/game-records";
 import "./games-room.css";
-
-const BEST_SCORE_KEY = "otaka:games:best";
 
 type Character = {
   name: string;
@@ -211,6 +210,234 @@ const CHARACTERS: Character[] = [
       "Vows to become the world's greatest swordsman",
     ],
   },
+  {
+    name: "ساتورو غوجو",
+    nameEn: "Satoru Gojo",
+    search: "Satoru Gojo",
+    initial: "S",
+    anime: "Jujutsu Kaisen",
+    hints: [
+      "يغطي عينيه بعصابة سوداء",
+      "أقوى ساحر جوجوتسو",
+      "شعره أبيض وعيونه زرقاء",
+      "أستاذ يوجي إيتادوري",
+    ],
+    hintsEn: [
+      "Wears a black blindfold over his eyes",
+      "Known as the strongest Jujutsu sorcerer",
+      "White spiky hair and bright blue Six Eyes",
+      "Mentor to Yuji Itadori",
+    ],
+  },
+  {
+    name: "كيلوا زولديك",
+    nameEn: "Killua Zoldyck",
+    search: "Killua Zoldyck",
+    initial: "K",
+    anime: "Hunter x Hunter",
+    hints: [
+      "من عائلة قتلة مأجورين",
+      "شعره فضي وعيناه زرقاوان",
+      "يستخدم النين الكهربائي",
+      "أعز أصدقاء غون",
+    ],
+    hintsEn: [
+      "Heir to an infamous assassin family",
+      "Silver hair and razor-sharp reflexes",
+      "Channels electricity through his Nen",
+      "Gon's best friend and companion",
+    ],
+  },
+  {
+    name: "كاكاشي هاتاكي",
+    nameEn: "Kakashi Hatake",
+    search: "Kakashi Hatake",
+    initial: "K",
+    anime: "Naruto",
+    hints: [
+      "يرتدي قناعاً يغطي نصف وجهه",
+      "شعره فضي مرفوع",
+      "معلّم الفريق السابع",
+      "يُعرف بناسخ النينجا",
+    ],
+    hintsEn: [
+      "Always wears a mask covering his lower face",
+      "Gravity-defying silver hair",
+      "Captain and sensei of Team 7",
+      "Famous worldwide as the Copy Ninja",
+    ],
+  },
+  {
+    name: "ساسوكي أوتشيها",
+    nameEn: "Sasuke Uchiha",
+    search: "Sasuke Uchiha",
+    initial: "S",
+    anime: "Naruto",
+    hints: [
+      "الناجي من عشيرة عريقة",
+      "يمتلك عيون الشارينغان",
+      "يتقن تقنية التشيدوري",
+      "منافس ناروتو الرئيسي",
+    ],
+    hintsEn: [
+      "One of the last survivors of his clan",
+      "Awakens the crimson Sharingan eyes",
+      "Wields lightning-blade Chidori",
+      "Naruto's lifelong rival and friend",
+    ],
+  },
+  {
+    name: "أرمين أرليرت",
+    nameEn: "Armin Arlert",
+    search: "Armin Arlert",
+    initial: "A",
+    anime: "Attack on Titan",
+    hints: [
+      "شعره أشقر قصير",
+      "أذكى مخطط في مجموعته",
+      "صديق إيرن وميكاسا",
+      "حلم برؤية المحيط منذ طفولته",
+    ],
+    hintsEn: [
+      "Short blond hair and bright eyes",
+      "Brings brilliant tactical plans to the Scouts",
+      "Childhood friend of Eren and Mikasa",
+      "Dreamed of seeing the ocean",
+    ],
+  },
+  {
+    name: "فيوليت إيفرغاردن",
+    nameEn: "Violet Evergarden",
+    search: "Violet Evergarden",
+    initial: "V",
+    anime: "Violet Evergarden",
+    hints: [
+      "تعمل كدمية ذكريات آلية",
+      "ذراعاها معدنيتان",
+      "تكتب الرسائل للناس",
+      "تبحث عن معنى «أحبك»",
+    ],
+    hintsEn: [
+      "Works as an Auto Memory Doll",
+      "Has articulated metallic prosthetic arms",
+      "Translates emotions into heartfelt letters",
+      "Searches for the true meaning of 'I love you'",
+    ],
+  },
+  {
+    name: "أنيا فورجر",
+    nameEn: "Anya Forger",
+    search: "Anya Forger",
+    initial: "A",
+    anime: "Spy x Family",
+    hints: [
+      "طفلة تقرأ أفكار الآخرين",
+      "شعرها وردي وتضع قرنين مخروطيين",
+      "تعشق الفول السوداني",
+      "تعيش مع جاسوس وقاتلة",
+    ],
+    hintsEn: [
+      "Telepathic girl who can read minds",
+      "Pink hair with horn-like hairpins",
+      "Absolutely loves peanuts and spy cartoons",
+      "Adopted daughter of a spy and an assassin",
+    ],
+  },
+  {
+    name: "ليلوش لامبيروج",
+    nameEn: "Lelouch Lamperouge",
+    search: "Lelouch Lamperouge",
+    initial: "L",
+    anime: "Code Geass",
+    hints: [
+      "طالب عبقري في الشطرنج",
+      "يمتلك قوة الغياس في عينه",
+      "يقود التمرد تحت قناع زيرو",
+      "أمير منبوذ من بريطانيا",
+    ],
+    hintsEn: [
+      "Master chess tactician at Ashford Academy",
+      "Commands absolute obedience with the Geass",
+      "Leads the Black Knights masked as Zero",
+      "An exiled imperial prince",
+    ],
+  },
+  {
+    name: "أوكابي رينتارو",
+    nameEn: "Rintarou Okabe",
+    search: "Rintarou Okabe",
+    initial: "O",
+    anime: "Steins;Gate",
+    hints: [
+      "يرتدي معطف مختبر أبيض",
+      "يدّعي أنه عالم مجنون",
+      "يرسل رسائل عبر الزمن",
+      "مؤسس مختبر الأدوات المستقبلية",
+    ],
+    hintsEn: [
+      "Always wears a white lab coat",
+      "Calls himself the mad scientist Hououin Kyouma",
+      "Discovers time-altering D-Mail experiments",
+      "Founder of the Future Gadget Lab in Akihabara",
+    ],
+  },
+  {
+    name: "ميكاسا أكرمان",
+    nameEn: "Mikasa Ackerman",
+    search: "Mikasa Ackerman",
+    initial: "M",
+    anime: "Attack on Titan",
+    hints: [
+      "ترتدي وشاحاً أحمر دائماً",
+      "من أقوى مقاتلي فيلق الاستطلاع",
+      "تحمي إيرن بكل قوتها",
+      "شعرها أسود قصير",
+    ],
+    hintsEn: [
+      "Treasures a signature red scarf",
+      "Top graduate of the 104th Cadet Corps",
+      "Protects Eren fiercely on every mission",
+      "Bears the formidable Ackerman lineage",
+    ],
+  },
+  {
+    name: "دينجي",
+    nameEn: "Denji",
+    search: "Denji",
+    initial: "D",
+    anime: "Chainsaw Man",
+    hints: [
+      "يمتلك حبلاً في صدره",
+      "صديقه شيطان صغير يشبه الكلب",
+      "شعره أشقر فوضوي",
+      "يتحول إلى منشار آلي",
+    ],
+    hintsEn: [
+      "Pulls a starter cord embedded in his chest",
+      "Bonded with the small devil Pochita",
+      "Messy blond hair and sharp grin",
+      "Transforms arms and head into chainsaws",
+    ],
+  },
+  {
+    name: "شويو هيناتا",
+    nameEn: "Shoyo Hinata",
+    search: "Shoyo Hinata",
+    initial: "H",
+    anime: "Haikyuu!!",
+    hints: [
+      "شعره برتقالي قصير",
+      "يلعب الكرة الطائرة",
+      "يقفز عالياً رغم قصر قامته",
+      "يحلم بلقب العملاق الصغير",
+    ],
+    hintsEn: [
+      "Bright orange hair and boundless energy",
+      "Middle blocker for Karasuno High volleyball",
+      "Compensates for height with a huge vertical jump",
+      "Inspired by the legendary 'Little Giant'",
+    ],
+  },
 ];
 
 const HINTS_TO_SHOW = 4;
@@ -224,21 +451,28 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-function buildRound(excludeSearch?: string) {
-  const pool = CHARACTERS.filter((c) => c.search !== excludeSearch);
+function buildRound(
+  seenSearches: ReadonlySet<string>,
+  lastSearch?: string,
+): {
+  answer: Character;
+  options: Character[];
+  resetSeen: boolean;
+} {
+  let pool = CHARACTERS.filter((c) => !seenSearches.has(c.search));
+  let resetSeen = false;
+  if (pool.length === 0) {
+    resetSeen = true;
+    pool = CHARACTERS.filter((c) => c.search !== lastSearch);
+  }
   const answer = pool[Math.floor(Math.random() * pool.length)];
   const distractors = shuffle(CHARACTERS.filter((c) => c.search !== answer.search)).slice(0, 3);
   const options = shuffle([answer, ...distractors]);
-  return { answer, options };
+  return { answer, options, resetSeen };
 }
 
 function saveBestScore(score: number) {
-  try {
-    const prev = Number(window.localStorage.getItem(BEST_SCORE_KEY) || "0");
-    if (score > prev) window.localStorage.setItem(BEST_SCORE_KEY, String(score));
-  } catch {
-    // ignore storage limits
-  }
+  recordGameResult("g7", score);
 }
 
 export default function GuessCharacterGame({ onClose }: { onClose: () => void }) {
@@ -247,7 +481,8 @@ export default function GuessCharacterGame({ onClose }: { onClose: () => void })
   const mg = dict.rooms.miniGames;
   const gc = mg.guessChar;
 
-  const [round, setRound] = useState(() => buildRound());
+  const [round, setRound] = useState(() => buildRound(new Set()));
+  const [seenSearches, setSeenSearches] = useState<string[]>(() => []);
   const [revealed, setRevealed] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [score, setScore] = useState(0);
@@ -321,13 +556,17 @@ export default function GuessCharacterGame({ onClose }: { onClose: () => void })
 
   function next() {
     if (over) return;
-    setRound(buildRound(answer.search));
+    const updatedSeen = new Set([...seenSearches, answer.search]);
+    const nextRound = buildRound(updatedSeen, answer.search);
+    setSeenSearches(nextRound.resetSeen ? [answer.search] : Array.from(updatedSeen));
+    setRound(nextRound);
     setRevealed(0);
     setPicked(null);
   }
 
   function restart() {
-    setRound(buildRound());
+    setSeenSearches([]);
+    setRound(buildRound(new Set()));
     setRevealed(0);
     setPicked(null);
     setScore(0);
@@ -411,8 +650,35 @@ export default function GuessCharacterGame({ onClose }: { onClose: () => void })
             >
               {imgLoading && <div className="gcg-portrait-skel">{gc.loadingImg}</div>}
               {!imgLoading && !imgUrl && (
-                <div className="gcg-portrait-fallback">
-                  {picked ? answer.initial : locale === "en" ? "?" : "؟"}
+                <div
+                  className={`gcg-portrait-fallback ${picked ? "revealed" : ""}`}
+                  data-hints={revealed}
+                >
+                  <svg
+                    className="gcg-fallback-svg"
+                    viewBox="0 0 180 220"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="90"
+                      cy="96"
+                      r="64"
+                      className="gcg-svg-ring"
+                      strokeWidth="1.5"
+                      strokeDasharray="6 5"
+                    />
+                    <circle cx="90" cy="96" r="44" className="gcg-svg-ring-inner" strokeWidth="1" />
+                    <circle cx="90" cy="78" r="24" className="gcg-svg-silhouette" />
+                    <path
+                      d="M44 166C44 134 64 114 90 114C116 114 136 134 136 166V188H44V166Z"
+                      className="gcg-svg-silhouette"
+                    />
+                  </svg>
+                  <span className="gcg-fallback-badge">
+                    {picked ? answer.initial : locale === "en" ? "?" : "؟"}
+                  </span>
+                  {picked && <span className="gcg-fallback-series">{answer.anime}</span>}
                 </div>
               )}
               {imgUrl && (

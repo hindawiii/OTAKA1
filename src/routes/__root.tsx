@@ -40,11 +40,43 @@ function NotFoundComponent() {
   );
 }
 
+const CHUNK_RELOAD_KEY = "otk:chunk-reload-ts";
+
+function isDynamicImportError(error: unknown): boolean {
+  const message = error instanceof Error ? `${error.name} ${error.message}` : String(error ?? "");
+  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Loading chunk \d+ failed/i.test(
+    message,
+  );
+}
+
+function tryReloadOnceForChunkError(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const raw = window.sessionStorage.getItem(CHUNK_RELOAD_KEY);
+    const lastTs = raw ? Number(raw) : 0;
+    if (Number.isFinite(lastTs) && Date.now() - lastTs < 15_000) {
+      return false;
+    }
+    window.sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
+  } catch {
+    /* proceed without storage guard */
+  }
+  window.location.reload();
+  return true;
+}
+
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  console.error(error);
   const router = useRouter();
   const { dir, dict } = useI18n();
   const errCopy = dict.errors;
+  const isChunkError = isDynamicImportError(error);
+
+  useEffect(() => {
+    console.error(error);
+    if (isChunkError) {
+      tryReloadOnceForChunkError();
+    }
+  }, [error, isChunkError]);
 
   return (
     <div dir={dir} className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -59,6 +91,15 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           <button
             type="button"
             onClick={() => {
+              if (isChunkError) {
+                try {
+                  window.sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+                } catch {
+                  /* ignore */
+                }
+                window.location.reload();
+                return;
+              }
               router.invalidate();
               reset();
             }}
@@ -104,7 +145,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Readex+Pro:wght@500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Readex+Pro:wght@500;600;700&display=swap",
       },
       {
         rel: "stylesheet",

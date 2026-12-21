@@ -84,7 +84,7 @@ function withSecurityHeaders(response: Response, request?: Request): Response {
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   }
   if (!headers.has("Permissions-Policy")) {
-    headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    headers.set("Permissions-Policy", "camera=(self), microphone=(self), geolocation=()");
   }
   if (!headers.has("X-DNS-Prefetch-Control")) {
     headers.set("X-DNS-Prefetch-Control", "off");

@@ -31,9 +31,11 @@ import { useTheme } from "@/lib/theme";
 import type { ProfileVisibility } from "@/lib/privacy-settings";
 import type { RankAxisTarget } from "@/lib/profile-progress";
 import { normalizeHandleSlug } from "@/lib/public-profile";
+import { isValidDropCode, normalizeDropCode } from "@/lib/otaka-drop";
 import type { SocialUserProfile } from "@/lib/social-graph";
 import { useI18n } from "@/lib/i18n";
 import { useQueryClient } from "@tanstack/react-query";
+import OtakaDropModal from "./drop/OtakaDropModal";
 import "./styles/otaku-go-dashboard.css";
 
 const AnimeMangaSection = lazy(() => import("./anime/AnimeMangaSection"));
@@ -42,9 +44,11 @@ const GamesRoomContent = lazy(() => import("./rooms/GamesRoomContent"));
 export default function OtakuGoDashboard({
   initialSection,
   initialChatUser,
+  initialDropCode,
 }: {
   initialSection?: Section;
   initialChatUser?: string;
+  initialDropCode?: string;
 }) {
   const [section, setSectionState] = useState<Section>(() => {
     if (initialSection) return initialSection;
@@ -65,6 +69,27 @@ export default function OtakuGoDashboard({
       }
     }
   }, [initialSection]);
+
+  const [routeDropOpen, setRouteDropOpen] = useState(false);
+  const [routeDropCode, setRouteDropCode] = useState("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const raw = initialDropCode ?? new URLSearchParams(window.location.search).get("drop") ?? "";
+    const clean = normalizeDropCode(raw);
+    if (!isValidDropCode(clean)) return;
+    setRouteDropCode(clean);
+    setRouteDropOpen(true);
+    try {
+      const nextUrl = new URL(window.location.href);
+      if (nextUrl.searchParams.has("drop")) {
+        nextUrl.searchParams.delete("drop");
+        window.history.replaceState({}, "", nextUrl.pathname + nextUrl.search + nextUrl.hash);
+      }
+    } catch {
+      /* ignore restricted history environments */
+    }
+  }, [initialDropCode]);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -468,6 +493,7 @@ export default function OtakuGoDashboard({
     activeStatusColor: activeStatusMeta.color,
     topAnime: topFavorites.anime,
     topCharacters: topFavorites.characters,
+    topGames: topFavorites.games,
     socialStats,
     profileXp: profileProgress.totalXp,
     coverPrimary,
@@ -564,12 +590,7 @@ export default function OtakuGoDashboard({
           />
         )}
 
-        {section === "square" && (
-          <DashboardSquareSection
-            roomPracticed={roomPracticed}
-            onlineMembersCount={communityMembers.filter((m) => m.online).length}
-          />
-        )}
+        {section === "square" && <DashboardSquareSection roomPracticed={roomPracticed} />}
 
         {section === "games" && (
           <div>
@@ -752,6 +773,16 @@ export default function OtakuGoDashboard({
         onSetStartChatOpen={setStartChatOpen}
         pwaGuideOpen={pwaGuideOpen}
         onClosePwaGuide={() => setPwaGuideOpen(false)}
+      />
+
+      <OtakaDropModal
+        open={routeDropOpen}
+        onClose={() => {
+          setRouteDropOpen(false);
+          setRouteDropCode("");
+        }}
+        initialMode="receive"
+        initialCode={routeDropCode}
       />
     </div>
   );

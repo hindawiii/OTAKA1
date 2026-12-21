@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Edit3,
   Film,
+  Gamepad2,
   Quote,
   Tv,
   UserCheck,
@@ -17,6 +18,7 @@ import {
   getAdaptiveChipTier,
   getPopularCharPresets,
   POPULAR_ANIME_PRESETS,
+  POPULAR_GAME_PRESETS,
   type TopFavoritesState,
 } from "../../lib/profile-customization";
 import { localizeAnimeQuote, type DetailedAnimeQuote } from "../../lib/anime-quotes";
@@ -232,6 +234,7 @@ export default function TopFavoritesShowcase({
     setDraft({
       anime: [...favorites.anime],
       characters: [...favorites.characters],
+      games: [...favorites.games],
     });
     setEditing(true);
   };
@@ -241,6 +244,7 @@ export default function TopFavoritesShowcase({
     onSaveFavorites({
       anime: draft.anime.map((s) => s.trim()).filter(Boolean),
       characters: draft.characters.map((s) => s.trim()).filter(Boolean),
+      games: draft.games.map((s) => s.trim()).filter(Boolean),
     });
     setEditing(false);
   };
@@ -304,6 +308,25 @@ export default function TopFavoritesShowcase({
               presets={getPopularCharPresets(locale)}
               placeholder={tf.addCharPlaceholder}
               maxLength={48}
+            />
+          </div>
+
+          {/* Games Unlimited Section */}
+          <div className="ogd-top3-edit-group">
+            <div className="ogd-fav-edit-head">
+              <label className="ogd-studio-label">{tf.bestGames}</label>
+              <span className="ogd-fav-count-badge tabular-nums">
+                {interpolate(tf.addedCount, { count: draft.games.length })}
+              </span>
+            </div>
+
+            <SmartTagInput
+              ordered
+              tags={draft.games}
+              onTagsChange={(next) => setDraft((prev) => ({ ...prev, games: next }))}
+              presets={POPULAR_GAME_PRESETS}
+              placeholder={tf.addGamePlaceholder}
+              maxLength={56}
             />
           </div>
         </div>
@@ -378,6 +401,29 @@ export default function TopFavoritesShowcase({
                 <li key={`${name}-${idx}`} className={`ogd-fav-chip ${getAdaptiveChipTier(name)}`}>
                   <span className="ogd-top3-rank tabular-nums">#{idx + 1}</span>
                   <span className="ogd-fav-chip-name">{name}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="ogd-top3-card">
+          <div className="ogd-top3-title">
+            <Gamepad2 size={15} />
+            <span>{tf.bestGames}</span>
+            <span className="ogd-fav-mini-count tabular-nums">{favorites.games.length}</span>
+          </div>
+          {favorites.games.length === 0 ? (
+            <p className="ogd-fav-empty-hint">{tf.emptyGamesHint}</p>
+          ) : (
+            <ul className="ogd-fav-flow">
+              {favorites.games.map((gameTitle, idx) => (
+                <li
+                  key={`${gameTitle}-${idx}`}
+                  className={`ogd-fav-chip ${getAdaptiveChipTier(gameTitle)}`}
+                >
+                  <span className="ogd-top3-rank tabular-nums">#{idx + 1}</span>
+                  <span className="ogd-fav-chip-name">{gameTitle}</span>
                 </li>
               ))}
             </ul>

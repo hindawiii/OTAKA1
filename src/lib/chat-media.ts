@@ -9,6 +9,8 @@ export type ChatImageAttachment = {
   width?: number;
   height?: number;
   name?: string;
+  sizeBytes?: number;
+  mime?: string;
 };
 
 export type ChatFileAttachment = {
@@ -70,11 +72,47 @@ export async function loadMediaBlob(key: string): Promise<string | null> {
   });
 }
 
+export function estimateDataUrlBytes(dataUrl: string): number {
+  if (!dataUrl) return 0;
+  const commaIdx = dataUrl.indexOf(",");
+  if (commaIdx === -1) return dataUrl.length;
+  const meta = dataUrl.slice(0, commaIdx).toLowerCase();
+  const body = dataUrl.slice(commaIdx + 1);
+  if (meta.includes(";base64")) {
+    const cleanLen = body.replace(/\s+/g, "").length;
+    const padding = body.endsWith("==") ? 2 : body.endsWith("=") ? 1 : 0;
+    return Math.max(0, Math.floor((cleanLen * 3) / 4) - padding);
+  }
+  return body.length;
+}
+
+export function extractDataUrlMime(dataUrl?: string): string | undefined {
+  if (!dataUrl || !dataUrl.startsWith("data:")) return undefined;
+  const match = /^data:([^;,]+)/i.exec(dataUrl);
+  return match?.[1]?.toLowerCase();
+}
+
+export function formatMediaFormatBadge(mime?: string, name?: string, dataUrl?: string): string {
+  const resolvedMime = (mime || extractDataUrlMime(dataUrl) || "").toLowerCase();
+  if (resolvedMime.includes("webp")) return "WEBP";
+  if (resolvedMime.includes("png")) return "PNG";
+  if (resolvedMime.includes("jpeg") || resolvedMime.includes("jpg")) return "JPG";
+  if (resolvedMime.includes("gif")) return "GIF";
+  if (resolvedMime.includes("svg")) return "SVG";
+  if (resolvedMime.includes("avif")) return "AVIF";
+  if (name) {
+    const ext = /\.([a-zA-Z0-9]{2,5})(?:[?#]|$)/.exec(name)?.[1]?.toUpperCase();
+    if (ext) return ext === "JPEG" ? "JPG" : ext;
+  }
+  return "IMG";
+}
+
 export async function compressImageToDataUrl(
   file: File,
   maxDimension = 1080,
   quality = 0.78,
-): Promise<{ dataUrl: string; width: number; height: number }> {
+): Promise<{ dataUrl: string; width: number; height: number; sizeBytes: number; mime: string }> {
+  const fallbackMime = file.type || "image/jpeg";
   const rawUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ""));
@@ -83,7 +121,13 @@ export async function compressImageToDataUrl(
   });
 
   if (typeof document === "undefined") {
-    return { dataUrl: rawUrl, width: 0, height: 0 };
+    return {
+      dataUrl: rawUrl,
+      width: 0,
+      height: 0,
+      sizeBytes: estimateDataUrlBytes(rawUrl) || file.size,
+      mime: extractDataUrlMime(rawUrl) || fallbackMime,
+    };
   }
 
   return new Promise((resolve) => {
@@ -97,7 +141,13 @@ export async function compressImageToDataUrl(
       canvas.height = h;
       const ctx = canvas.getContext("2d");
       if (!ctx) {
-        resolve({ dataUrl: rawUrl, width: w, height: h });
+        resolve({
+          dataUrl: rawUrl,
+          width: w,
+          height: h,
+          sizeBytes: estimateDataUrlBytes(rawUrl) || file.size,
+          mime: extractDataUrlMime(rawUrl) || fallbackMime,
+        });
         return;
       }
       ctx.drawImage(img, 0, 0, w, h);
@@ -105,9 +155,23 @@ export async function compressImageToDataUrl(
       if (!out.startsWith("data:image/webp")) {
         out = canvas.toDataURL("image/jpeg", quality);
       }
-      resolve({ dataUrl: out.length < rawUrl.length ? out : rawUrl, width: w, height: h });
+      const chosen = out.length < rawUrl.length ? out : rawUrl;
+      resolve({
+        dataUrl: chosen,
+        width: w,
+        height: h,
+        sizeBytes: estimateDataUrlBytes(chosen) || file.size,
+        mime: extractDataUrlMime(chosen) || fallbackMime,
+      });
     };
-    img.onerror = () => resolve({ dataUrl: rawUrl, width: 0, height: 0 });
+    img.onerror = () =>
+      resolve({
+        dataUrl: rawUrl,
+        width: 0,
+        height: 0,
+        sizeBytes: estimateDataUrlBytes(rawUrl) || file.size,
+        mime: extractDataUrlMime(rawUrl) || fallbackMime,
+      });
     img.src = rawUrl;
   });
 }

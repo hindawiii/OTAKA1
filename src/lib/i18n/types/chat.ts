@@ -241,11 +241,32 @@ export interface ChatI18n {
     audioPlayAria: string;
     translating: string;
     extraReactionsAria: string;
+    addMorePhotosAria: string;
+    removePhotoAria: string;
+    sendPhotosWithCount: string;
+    photoCounter: string;
+    tapToLoadPhoto: string;
+    loadingPhoto: string;
+    viewOnceBadge: string;
+    finishViewOnceBtn: string;
+    captionFloatingLabel: string;
+    attachSticker: string;
+    stickerAlt: string;
+    stickerCreatorTitle: string;
+    stickerShapeCutout: string;
+    stickerShapeSquircle: string;
+    stickerShapeCircle: string;
+    stickerWhiteBorder: string;
+    stickerCaptionPlaceholder: string;
+    saveStickerOnly: string;
+    saveAndSendSticker: string;
     notices: {
       editFailed: string;
       sendFailed: string;
       imagePrepareFailed: string;
       liveImageFailed: string;
+      stickerSaved: string;
+      stickerPrepareFailed: string;
       maxFileSize: string;
       fileSendFailed: string;
       fileSent: string;
@@ -350,6 +371,11 @@ export interface ChatI18n {
     recentsAria: string;
     categoriesAria: string;
     emptySearch: string;
+    stickersTab: string;
+    makeStickerBtn: string;
+    emptyStickers: string;
+    deleteStickerAria: string;
+    sendStickerAria: string;
   };
   vault: {
     dialogAria: string;

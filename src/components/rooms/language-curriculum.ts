@@ -2,6 +2,12 @@ import type { Locale } from "@/lib/i18n/types";
 import type { LearnRoomId, RoomCurriculumTotals } from "@/lib/language-progress";
 import type { SpeakLang } from "@/lib/speak";
 import { applyEnglishCurriculum } from "./language-curriculum-en";
+import {
+  HIRAGANA_DAKUTEN_25,
+  HIRAGANA_YOON_33,
+  KATAKANA_DAKUTEN_25,
+  KATAKANA_YOON_33,
+} from "./jp-units";
 
 export interface CurriculumCharItem {
   id: string;
@@ -161,49 +167,38 @@ const KATAKANA_ITEMS: CurriculumCharItem[] = [
 }));
 
 const JP_DAKUTEN_ITEMS: CurriculumCharItem[] = [
-  ["が", "ga"],
-  ["ぎ", "gi"],
-  ["ぐ", "gu"],
-  ["げ", "ge"],
-  ["ご", "go"],
-  ["ざ", "za"],
-  ["じ", "ji"],
-  ["ず", "zu"],
-  ["ぜ", "ze"],
-  ["ぞ", "zo"],
-  ["だ", "da"],
-  ["ぢ", "ji"],
-  ["づ", "zu"],
-  ["で", "de"],
-  ["ど", "do"],
-  ["ば", "ba"],
-  ["び", "bi"],
-  ["ぶ", "bu"],
-  ["べ", "be"],
-  ["ぼ", "bo"],
-  ["ぱ", "pa"],
-  ["ぴ", "pi"],
-  ["ぷ", "pu"],
-  ["ぺ", "pe"],
-  ["ぽ", "po"],
-  ["きゃ", "kya"],
-  ["きゅ", "kyu"],
-  ["きょ", "kyo"],
-  ["しゃ", "sha"],
-  ["しゅ", "shu"],
-  ["しょ", "sho"],
-  ["ちゃ", "cha"],
-  ["ちゅ", "chu"],
-  ["ちょ", "cho"],
-  ["にゃ", "nya"],
-  ["りょ", "ryo"],
-].map(([ch, romaji], idx) => ({
-  id: `jp:d:${idx}`,
-  ch,
-  romaji,
-  speakText: ch,
-  badge: idx >= 25 ? "مركّب" : undefined,
-}));
+  ...HIRAGANA_DAKUTEN_25.map(([ch, romaji], idx) => ({
+    id: `jp:d:${idx}`,
+    ch,
+    romaji,
+    speakText: ch,
+  })),
+  ...HIRAGANA_YOON_33.map(([ch, romaji], idx) => ({
+    id: `jp:d:${HIRAGANA_DAKUTEN_25.length + idx}`,
+    ch,
+    romaji,
+    speakText: ch,
+    badge: "مركّب",
+  })),
+];
+
+const JP_KATAKANA_COMPOUND_ITEMS: CurriculumCharItem[] = [
+  ...KATAKANA_DAKUTEN_25.map(([ch, romaji, speakText], idx) => ({
+    id: `jp:kc:${idx}`,
+    ch,
+    romaji,
+    speakText,
+    sub: speakText,
+  })),
+  ...KATAKANA_YOON_33.map(([ch, romaji, speakText], idx) => ({
+    id: `jp:kc:${KATAKANA_DAKUTEN_25.length + idx}`,
+    ch,
+    romaji,
+    speakText,
+    sub: speakText,
+    badge: "مركّب",
+  })),
+];
 
 const JP_NUMBER_ITEMS: CurriculumCharItem[] = [
   ["一", "ichi", "いち", "1"],
@@ -402,9 +397,15 @@ export const LANGUAGE_CURRICULA: Record<LearnRoomId, RoomCurriculum> = {
       },
       {
         id: "dakuten",
-        label: "المعدّلة والمركّبة",
-        subtitle: "علامات التنقيط (゛/ ゜) والأصوات المركّبة الشائعة مثل kya و sha",
+        label: "مركّبات الهيراغانا (58)",
+        subtitle: "علامات التنقيط (゛/ ゜) شاملة ぢ و づ مع كامل الـ 33 صوتاً مركّباً",
         items: JP_DAKUTEN_ITEMS,
+      },
+      {
+        id: "katakana_compounds",
+        label: "مركّبات الكاتاكانا (58)",
+        subtitle: "تقسيم متماثل مع الهيراغانا للأسماء الأجنبية ومؤثرات الأنمي",
+        items: JP_KATAKANA_COMPOUND_ITEMS,
       },
       {
         id: "numbers",

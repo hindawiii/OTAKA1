@@ -41,8 +41,8 @@ const KIND_INSTRUCTION: Record<"ar" | "en", Record<Kind, string>> = {
 };
 
 const MISSING_KEY_MSG: Record<"ar" | "en", string> = {
-  ar: "خدمة الذكاء الاصطناعي غير مفعّلة حالياً. يرجى ضبط مفتاح GEMINI_API_KEY في Settings > Secrets.",
-  en: "AI service is currently unavailable. Please configure GEMINI_API_KEY in Settings > Secrets.",
+  ar: "خدمة الذكاء الاصطناعي غير مفعّلة حالياً. يرجى المحاولة لاحقاً.",
+  en: "AI service is currently unavailable. Please try again later.",
 };
 
 export const generateLanguageContent = createServerFn({ method: "POST" })

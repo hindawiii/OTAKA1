@@ -82,7 +82,7 @@ export function buildSeedMessages(
               from: "them",
               senderName: "Sara",
               senderAvatar: "S",
-              text: "Shared the hype opening theme for this arc on YouTube 🎵 https://www.youtube.com/watch?v=yK8vK0kS8aA",
+              text: "Shared the hype opening theme for this arc on YouTube https://www.youtube.com/watch?v=yK8vK0kS8aA",
               ts: now - 14 * min,
             },
           ]
@@ -153,7 +153,7 @@ export function buildSeedMessages(
               from: "them",
               senderName: "سارة",
               senderAvatar: "س",
-              text: "شاركتُ معكم أغنية البداية الحماسية لهذا الآرك على يوتيوب 🎵 https://www.youtube.com/watch?v=yK8vK0kS8aA",
+              text: "شاركتُ معكم أغنية البداية الحماسية لهذا الآرك على يوتيوب https://www.youtube.com/watch?v=yK8vK0kS8aA",
               ts: now - 14 * min,
             },
           ],

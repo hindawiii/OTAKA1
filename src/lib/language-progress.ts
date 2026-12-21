@@ -1,3 +1,5 @@
+import { OTK_PROFILE_SYNC_EVENT } from "./profile-customization";
+
 export type LearnRoomId = "jp" | "en" | "ar";
 
 export type ProgressBucket = "script" | "secondaryScript" | "sentences" | "grammar";
@@ -56,6 +58,7 @@ export function saveRoomProgress(roomId: LearnRoomId, state: RoomProgressState):
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(`${PROGRESS_KEY_PREFIX}${roomId}`, JSON.stringify(state));
+    window.dispatchEvent(new CustomEvent(OTK_PROFILE_SYNC_EVENT));
   } catch {
     // Ignore storage quota or private-mode restrictions
   }
@@ -67,6 +70,130 @@ export function markItemPracticed(current: RoomProgressState, itemId: string): R
     practicedIds: [...current.practicedIds, itemId],
     updatedAt: Date.now(),
   };
+}
+
+export function toggleItemPracticed(current: RoomProgressState, itemId: string): RoomProgressState {
+  if (!itemId) return current;
+  const exists = current.practicedIds.includes(itemId);
+  return {
+    practicedIds: exists
+      ? current.practicedIds.filter((id) => id !== itemId)
+      : [...current.practicedIds, itemId],
+    updatedAt: Date.now(),
+  };
+}
+
+export function computeUnitStars(done: number, total: number): 0 | 1 | 2 | 3 {
+  if (total <= 0 || done <= 0) return 0;
+  const pct = (done / total) * 100;
+  if (pct >= 90) return 3;
+  if (pct >= 50) return 2;
+  return 1;
+}
+
+export interface UnitDrillRecord {
+  speedBestScore?: number;
+  speedBestTotal?: number;
+  speedBestSeconds?: number;
+  testBestPct?: number;
+  memoryBestSeconds?: number;
+  memoryBestMoves?: number;
+  updatedAt: number;
+}
+
+export type UnitDrillRecordMap = Record<string, UnitDrillRecord>;
+
+const DRILL_RECORDS_KEY_PREFIX = "otaka:learn:drills:";
+const ROMAJI_PREF_KEY = "otaka:learn:romaji";
+
+export function loadUnitDrillRecords(roomId: LearnRoomId): UnitDrillRecordMap {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(`${DRILL_RECORDS_KEY_PREFIX}${roomId}`);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as UnitDrillRecordMap)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveUnitDrillRecord(
+  roomId: LearnRoomId,
+  unitId: string,
+  patch: Omit<UnitDrillRecord, "updatedAt">,
+): UnitDrillRecordMap {
+  const all = loadUnitDrillRecords(roomId);
+  const prev = all[unitId] ?? { updatedAt: 0 };
+  const nextRecord: UnitDrillRecord = {
+    ...prev,
+    updatedAt: Date.now(),
+  };
+
+  if (
+    typeof patch.speedBestScore === "number" &&
+    (prev.speedBestScore === undefined ||
+      patch.speedBestScore > prev.speedBestScore ||
+      (patch.speedBestScore === prev.speedBestScore &&
+        typeof patch.speedBestSeconds === "number" &&
+        (prev.speedBestSeconds === undefined || patch.speedBestSeconds < prev.speedBestSeconds)))
+  ) {
+    nextRecord.speedBestScore = patch.speedBestScore;
+    if (typeof patch.speedBestTotal === "number") {
+      nextRecord.speedBestTotal = patch.speedBestTotal;
+    }
+    if (typeof patch.speedBestSeconds === "number") {
+      nextRecord.speedBestSeconds = patch.speedBestSeconds;
+    }
+  }
+
+  if (
+    typeof patch.testBestPct === "number" &&
+    (prev.testBestPct === undefined || patch.testBestPct > prev.testBestPct)
+  ) {
+    nextRecord.testBestPct = clampPct(patch.testBestPct);
+  }
+
+  if (
+    typeof patch.memoryBestSeconds === "number" &&
+    (prev.memoryBestSeconds === undefined || patch.memoryBestSeconds < prev.memoryBestSeconds)
+  ) {
+    nextRecord.memoryBestSeconds = patch.memoryBestSeconds;
+    if (typeof patch.memoryBestMoves === "number") {
+      nextRecord.memoryBestMoves = patch.memoryBestMoves;
+    }
+  }
+
+  const nextMap: UnitDrillRecordMap = { ...all, [unitId]: nextRecord };
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(`${DRILL_RECORDS_KEY_PREFIX}${roomId}`, JSON.stringify(nextMap));
+    } catch {
+      // Ignore storage quota or private-mode restrictions
+    }
+  }
+  return nextMap;
+}
+
+export function loadRomajiPref(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    const raw = window.localStorage.getItem(ROMAJI_PREF_KEY);
+    return raw === null ? true : raw === "1";
+  } catch {
+    return true;
+  }
+}
+
+export function saveRomajiPref(show: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(ROMAJI_PREF_KEY, show ? "1" : "0");
+  } catch {
+    // Ignore storage quota or private-mode restrictions
+  }
 }
 
 export function clearRoomProgress(roomId: LearnRoomId): RoomProgressState {
@@ -298,14 +425,26 @@ export function computeMasterySummary(
 
 const LEARNING_GAME_XP_KEY = "otaka:learn:game:xp";
 
-export function recordLearningGameScore(score: number): number {
-  if (typeof window === "undefined" || !Number.isFinite(score) || score <= 0) return 0;
+export function readLearningGameXp(): number {
+  if (typeof window === "undefined") return 0;
   try {
     const prev = Number(window.localStorage.getItem(LEARNING_GAME_XP_KEY) || "0");
-    const safePrev = Number.isFinite(prev) && prev > 0 ? prev : 0;
-    const gain = Math.max(10, Math.round(score / 4));
+    return Number.isFinite(prev) && prev > 0 ? prev : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function recordLearningGameScore(score: number, multiplier = 1): number {
+  if (typeof window === "undefined" || !Number.isFinite(score) || score <= 0) return 0;
+  try {
+    const safePrev = readLearningGameXp();
+    const safeMultiplier = Number.isFinite(multiplier) && multiplier > 0 ? multiplier : 1;
+    const rawGain = Math.max(10, Math.round(score / 4));
+    const gain = Math.max(3, Math.round(rawGain * safeMultiplier));
     const next = Math.min(2500, safePrev + gain);
     window.localStorage.setItem(LEARNING_GAME_XP_KEY, String(next));
+    window.dispatchEvent(new CustomEvent(OTK_PROFILE_SYNC_EVENT));
     return next;
   } catch {
     return 0;

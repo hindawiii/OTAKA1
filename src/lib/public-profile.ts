@@ -9,6 +9,7 @@ import {
   loadProfileMedia,
   loadSocialStatus,
   loadTopFavorites,
+  parseProfileTags,
   SOCIAL_STATUS_OPTIONS,
 } from "./profile-customization";
 import { computeProfileProgress } from "./profile-progress";
@@ -156,12 +157,10 @@ export function buildLocalOwnerPublicProfile(
     rankTitle: progress.rankTitle,
     socialStatusLabel: getLocalizedSocialStatusLabel(statusMeta.id, locale),
     socialStatusColor: statusMeta.color,
-    languages: identity.languages
-      .split("·")
-      .map((s) => s.trim())
-      .filter(Boolean),
+    languages: parseProfileTags(identity.languages),
     topAnime: topFavs.anime,
     topCharacters: topFavs.characters,
+    topGames: topFavs.games,
     friendsCount: socialStats.friends,
     followersCount: socialStats.followers,
     followingCount: socialStats.following,

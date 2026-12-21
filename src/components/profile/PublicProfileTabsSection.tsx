@@ -6,6 +6,7 @@ import {
   Check,
   Compass,
   Copy,
+  Gamepad2,
   Heart,
   Languages,
   Link2,
@@ -306,6 +307,29 @@ export function PublicProfileTabsSection({
                   </li>
                 ))}
               </ul>
+            </div>
+
+            <div className="ogd-top3-card">
+              <div className="ogd-top3-title">
+                <Gamepad2 size={15} />
+                <span>{tf.bestGames}</span>
+                <span className="ogd-fav-mini-count tabular-nums">{profile.topGames.length}</span>
+              </div>
+              {profile.topGames.length === 0 ? (
+                <p className="ogd-fav-empty-hint">{tf.emptyGamesHint}</p>
+              ) : (
+                <ul className="ogd-fav-flow">
+                  {profile.topGames.map((gameTitle, idx) => (
+                    <li
+                      key={`vis-gm-${gameTitle}-${idx}`}
+                      className={`ogd-fav-chip ${getAdaptiveChipTier(gameTitle)}`}
+                    >
+                      <span className="ogd-top3-rank tabular-nums">#{idx + 1}</span>
+                      <span className="ogd-fav-chip-name">{gameTitle}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
 

@@ -2,9 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Check, Film, Flame, Heart, Lightbulb, RotateCcw, X } from "lucide-react";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { interpolate, useI18n } from "@/lib/i18n";
+import { recordGameResult } from "@/lib/game-records";
 import "./games-room.css";
-
-const BEST_SCORE_KEY = "otaka:games:best";
 
 type Quote = {
   id: string;
@@ -278,6 +277,171 @@ const QUOTES: Quote[] = [
       "Best friends with Killua",
     ],
   },
+  {
+    id: "q-gojo",
+    text: "طوال السماوات والأرض، أنا وحدي المكرّم.",
+    textEn: "Throughout Heaven and Earth, I alone am the honored one.",
+    character: "ساتورو غوجو",
+    characterEn: "Satoru Gojo",
+    anime: "Jujutsu Kaisen",
+    hints: ["يرتدي عصابة عينين سوداء", "أقوى ساحر جوجوتسو", "يمتلك عيون الست الزرقاء", "شعره أبيض"],
+    hintsEn: [
+      "Wears a blindfold over bright blue eyes",
+      "Known as the strongest Jujutsu sorcerer",
+      "Masters Limitless & Six Eyes",
+      "White spiky hair",
+    ],
+  },
+  {
+    id: "q-lelouch",
+    text: "إن لم يتحرك الملك، فلن يتبعه أتباعه.",
+    textEn: "If the king doesn't lead, how can he expect his subordinates to follow?",
+    character: "ليلوش لامبيروج",
+    characterEn: "Lelouch Lamperouge",
+    anime: "Code Geass",
+    hints: ["بارع في الشطرنج", "يمتلك عين الغياس", "يقود الفرسان السود", "يعرف باسم زيرو"],
+    hintsEn: [
+      "Master chess strategist",
+      "Commands people with the Geass",
+      "Leader of the Black Knights",
+      "Wears the masked identity of Zero",
+    ],
+  },
+  {
+    id: "q-okabe",
+    text: "الكون له بداية بلا نهاية… إنّها إرادة بوابة شتاينز!",
+    textEn: "The universe has a beginning, but no end — that is the choice of Steins Gate!",
+    character: "رينتارو أوكابي",
+    characterEn: "Rintarou Okabe",
+    anime: "Steins;Gate",
+    hints: [
+      "يرتدي معطف مختبر",
+      "ينادي نفسه عالم مجنون",
+      "يجرب إرسال رسائل عبر الزمن",
+      "مقره في أكيهابارا",
+    ],
+    hintsEn: [
+      "Wears a white lab coat everywhere",
+      "Calls himself Hououin Kyouma",
+      "Experiments with D-Mail time messages",
+      "Runs a small gadget lab in Akihabara",
+    ],
+  },
+  {
+    id: "q-killua",
+    text: "غون… أنت النور، وأحياناً يكون ضوؤك ساطعاً جداً.",
+    textEn: "Gon, you are light… sometimes you shine so brightly I must look away.",
+    character: "كيلوا زولديك",
+    characterEn: "Killua Zoldyck",
+    anime: "Hunter x Hunter",
+    hints: ["من عائلة قتلة مأجورين", "يستخدم طاقة الكهرباء", "شعره فضي", "أعز صديق لغون"],
+    hintsEn: [
+      "Born into a famous assassin clan",
+      "Transmutes his aura into lightning",
+      "Silver hair and swift hands",
+      "Best friend of Gon Freecss",
+    ],
+  },
+  {
+    id: "q-spike",
+    text: "مهما حدث… ما حدث قد حدث.",
+    textEn: "Whatever happens, happens.",
+    character: "سبايك سبيغل",
+    characterEn: "Spike Spiegel",
+    anime: "Cowboy Bebop",
+    hints: ["صائد جوائز فضائي", "يقود سفينة بيبوب", "يتقن أسلوب الجيت كون دو", "شعره داكن كثيف"],
+    hintsEn: [
+      "Space bounty hunter",
+      "Lives aboard the ship Bebop",
+      "Fights using Jeet Kune Do",
+      "Known for his laid-back motto and hair",
+    ],
+  },
+  {
+    id: "q-hinata",
+    text: "طالما أنني في الملعب، فالمباراة لم تنتهِ بعد!",
+    textEn: "As long as I'm on the court, the match isn't over yet!",
+    character: "شويو هيناتا",
+    characterEn: "Shoyo Hinata",
+    anime: "Haikyuu!!",
+    hints: ["لاعب كرة طائرة", "شعره برتقالي", "يقفز عالياً رغم قصره", "نادي كاراسونو"],
+    hintsEn: [
+      "High school volleyball player",
+      "Bright orange hair",
+      "Astonishing jump height",
+      "Plays for Karasuno High",
+    ],
+  },
+  {
+    id: "q-reigen",
+    text: "عندما تسوء الأمور… لا بأس بأن تهرب!",
+    textEn: "When things get rough, it's totally okay to run away!",
+    character: "أراتاكا ريغن",
+    characterEn: "Arataka Reigen",
+    anime: "Mob Psycho 100",
+    hints: ["يدعي أنه وسيط روحي", "يرتدي بدلة رمادية", "معلم ومستشار موب", "سلاحه الملح والتفاوض"],
+    hintsEn: [
+      "Self-proclaimed spirit medium",
+      "Always wears a sharp gray suit",
+      "Mob's boss and unexpected mentor",
+      "Relies on table salt and street smarts",
+    ],
+  },
+  {
+    id: "q-violet",
+    text: "أريد أن أعرف ما معنى كلمة «أحبك».",
+    textEn: "I want to know what 'I love you' means.",
+    character: "فيوليت إيفرغاردن",
+    characterEn: "Violet Evergarden",
+    anime: "Violet Evergarden",
+    hints: [
+      "تكتب رسائل الناس",
+      "ذراعاها صناعيتان",
+      "تعمل في مكتب البريد",
+      "شعرها أشقر وبروش زمردي",
+    ],
+    hintsEn: [
+      "Writes letters as an Auto Memory Doll",
+      "Uses mechanical prosthetic arms",
+      "Works at the CH Postal Company",
+      "Wears an emerald brooch",
+    ],
+  },
+  {
+    id: "q-itachi",
+    text: "الناس يعيشون أسرى لما يعرفونه ويسمّونه «الواقع».",
+    textEn: "People live their lives bound by what they accept as correct and true.",
+    character: "إيتاتشي أوتشيها",
+    characterEn: "Itachi Uchiha",
+    anime: "Naruto",
+    hints: [
+      "أخو ساسوكي الأكبر",
+      "عضو في منظمة الأكاتسوكي",
+      "مرتبط بالغربان والوهم",
+      "ضحى من أجل السلام بصمت",
+    ],
+    hintsEn: [
+      "Sasuke's older brother",
+      "Joined the Akatsuki cloak organization",
+      "Associated with crows and Tsukuyomi",
+      "Protected his village from the shadows",
+    ],
+  },
+  {
+    id: "q-anya",
+    text: "ووكو ووكو! مغامرة مثيرة!",
+    textEn: "Waku waku! This is so exciting!",
+    character: "أنيا فورجر",
+    characterEn: "Anya Forger",
+    anime: "Spy x Family",
+    hints: ["تقرأ أفكار الناس", "تعشق الفول السوداني", "شعرها وردي", "طالبة في أكاديمية إيدن"],
+    hintsEn: [
+      "Secretly a mind reader",
+      "Obsessed with peanuts",
+      "Pink hair with cone accessories",
+      "Attends Eden Academy",
+    ],
+  },
 ];
 
 const HINTS_TO_SHOW = 4;
@@ -291,8 +455,20 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-function buildRound(excludeId?: string) {
-  const pool = QUOTES.filter((q) => q.id !== excludeId);
+function buildRound(
+  seenIds: ReadonlySet<string>,
+  lastId?: string,
+): {
+  answer: Quote;
+  options: Quote[];
+  resetSeen: boolean;
+} {
+  let pool = QUOTES.filter((q) => !seenIds.has(q.id));
+  let resetSeen = false;
+  if (pool.length === 0) {
+    resetSeen = true;
+    pool = QUOTES.filter((q) => q.id !== lastId);
+  }
   const answer = pool[Math.floor(Math.random() * pool.length)];
   const distractorPool: Quote[] = [];
   const seen = new Set<string>([answer.characterEn]);
@@ -303,16 +479,11 @@ function buildRound(excludeId?: string) {
     if (distractorPool.length >= 3) break;
   }
   const options = shuffle([answer, ...distractorPool]);
-  return { answer, options };
+  return { answer, options, resetSeen };
 }
 
 function saveBestScore(score: number) {
-  try {
-    const prev = Number(window.localStorage.getItem(BEST_SCORE_KEY) || "0");
-    if (score > prev) window.localStorage.setItem(BEST_SCORE_KEY, String(score));
-  } catch {
-    // ignore storage limits
-  }
+  recordGameResult("g10", score);
 }
 
 export default function WhoSaidItGame({ onClose }: { onClose: () => void }) {
@@ -321,7 +492,8 @@ export default function WhoSaidItGame({ onClose }: { onClose: () => void }) {
   const mg = dict.rooms.miniGames;
   const ws = mg.whoSaidIt;
 
-  const [round, setRound] = useState(() => buildRound());
+  const [round, setRound] = useState(() => buildRound(new Set()));
+  const [seenIds, setSeenIds] = useState<string[]>(() => []);
   const [revealed, setRevealed] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [score, setScore] = useState(0);
@@ -376,13 +548,17 @@ export default function WhoSaidItGame({ onClose }: { onClose: () => void }) {
 
   function next() {
     if (over) return;
-    setRound(buildRound(answer.id));
+    const updatedSeen = new Set([...seenIds, answer.id]);
+    const nextRound = buildRound(updatedSeen, answer.id);
+    setSeenIds(nextRound.resetSeen ? [answer.id] : Array.from(updatedSeen));
+    setRound(nextRound);
     setRevealed(0);
     setPicked(null);
   }
 
   function restart() {
-    setRound(buildRound());
+    setSeenIds([]);
+    setRound(buildRound(new Set()));
     setRevealed(0);
     setPicked(null);
     setScore(0);

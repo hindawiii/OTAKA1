@@ -150,13 +150,22 @@ export function localizeAnimeQuote(
   };
 }
 
-export const QUOTE_CATEGORIES: { id: QuoteCategory; label: string }[] = [
-  { id: "all", label: "الكل" },
-  { id: "philosophy", label: "فلسفة" },
-  { id: "resolve", label: "عزيمة وإرادة" },
-  { id: "loyalty", label: "ولاء وصداقة" },
-  { id: "sacrifice", label: "تضحية" },
+export const QUOTE_CATEGORIES: { id: QuoteCategory; label: string; labelEn: string }[] = [
+  { id: "all", label: "الكل", labelEn: "All" },
+  { id: "philosophy", label: "فلسفة", labelEn: "Philosophy" },
+  { id: "resolve", label: "عزيمة وإرادة", labelEn: "Resolve & Will" },
+  { id: "loyalty", label: "ولاء وصداقة", labelEn: "Loyalty & Bonds" },
+  { id: "sacrifice", label: "تضحية", labelEn: "Sacrifice" },
 ];
+
+export function getLocalizedQuoteCategories(
+  locale: Locale = "ar",
+): { id: QuoteCategory; label: string }[] {
+  return QUOTE_CATEGORIES.map((cat) => ({
+    id: cat.id,
+    label: locale === "en" ? cat.labelEn : cat.label,
+  }));
+}
 
 export const DETAILED_ANIME_QUOTES: DetailedAnimeQuote[] = [
   {

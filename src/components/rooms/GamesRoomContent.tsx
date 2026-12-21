@@ -5,6 +5,7 @@ import {
   Gamepad2,
   Grid2x2,
   Languages,
+  Lock,
   MessageSquareQuote,
   Play,
   Trophy,
@@ -16,11 +17,11 @@ import ListenPickGame from "./ListenPickGame";
 import AudioMatchGame from "./AudioMatchGame";
 import { GAMES, localizeGameMeta, type GameId } from "./game-catalog";
 import { interpolate, useI18n } from "@/lib/i18n";
+import { isGameRoomPreview, readAllGameBests, readGlobalGameBest } from "@/lib/game-records";
 import { getProfileLearningStats } from "@/lib/language-progress";
+import { OTK_PROFILE_SYNC_EVENT } from "@/lib/profile-customization";
 import "./games-room.css";
 import "./language-room.css";
-
-const BEST_SCORE_KEY = "otaka:games:best";
 
 type FilterKind = "all" | "lang" | "anime";
 
@@ -74,17 +75,24 @@ export default function GamesRoomContent({ tab: _tab }: { tab: number; color: st
   const [openGame, setOpenGame] = useState<GameId | null>(null);
   const [filter, setFilter] = useState<FilterKind>("all");
   const [bestScore, setBestScore] = useState(0);
+  const [gameBests, setGameBests] = useState<Partial<Record<GameId, number>>>({});
   const [learningXp, setLearningXp] = useState(0);
 
   useEffect(() => {
-    try {
-      const saved = Number(window.localStorage.getItem(BEST_SCORE_KEY) || "0");
-      setBestScore(Number.isFinite(saved) ? saved : 0);
-      setLearningXp(getProfileLearningStats().learningXp);
-    } catch {
-      setBestScore(0);
-      setLearningXp(0);
-    }
+    const syncStats = () => {
+      try {
+        setBestScore(readGlobalGameBest());
+        setGameBests(readAllGameBests());
+        setLearningXp(getProfileLearningStats().learningXp);
+      } catch {
+        setBestScore(0);
+        setGameBests({});
+        setLearningXp(0);
+      }
+    };
+    syncStats();
+    window.addEventListener(OTK_PROFILE_SYNC_EVENT, syncStats);
+    return () => window.removeEventListener(OTK_PROFILE_SYNC_EVENT, syncStats);
   }, [openGame]);
 
   const filteredGames = useMemo(() => {
@@ -143,6 +151,8 @@ export default function GamesRoomContent({ tab: _tab }: { tab: number; color: st
           const Icon = GAME_ICONS[g.id];
           const fallbackMeta = localizeGameMeta(g, locale);
           const locGame = gamesCatalog[g.id];
+          const cardBest = gameBests[g.id] ?? 0;
+          const isPreview = isGameRoomPreview(g.id);
           return (
             <button
               key={g.id}
@@ -158,6 +168,21 @@ export default function GamesRoomContent({ tab: _tab }: { tab: number; color: st
                   <span>
                     {(locGame?.tags ?? fallbackMeta.tags.map((t) => t.label)).join(" · ")}
                   </span>
+                  {(cardBest > 0 || isPreview) && (
+                    <div className="gr-meta-sub">
+                      {cardBest > 0 && (
+                        <span className="gr-card-best tabular-nums">
+                          {interpolate(hub.cardBestLabel, { score: cardBest })}
+                        </span>
+                      )}
+                      {isPreview && (
+                        <span className="gr-card-preview-note">
+                          <Lock size={11} aria-hidden="true" />
+                          <span>{hub.previewRoomBadge}</span>
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 

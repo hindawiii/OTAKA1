@@ -364,7 +364,7 @@
   }
 }
 .lr-ai-kind {
-  min-height: 34px;
+  min-height: 44px;
   padding: 0 8px;
   border-radius: 9px;
   border: 1px solid var(--otk-border);
@@ -981,6 +981,26 @@
 .lr-quiz-target-xl {
   font-size: var(--otk-text-hero);
   padding: 10px 20px;
+}
+.lr-target-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.lr-sync-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--otk-green-soft);
+  border: 1px solid var(--otk-green-border);
+  color: var(--otk-green-ink);
+  font-size: var(--otk-text-xs);
+  font-weight: var(--otk-weight-semibold, 600);
 }
 
 /* Options & Dash Grid */

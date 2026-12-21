@@ -20,6 +20,11 @@ dist-ssr
 .lovable/
 public/assets/aistudio/
 
+# Environment variables & local secrets
+.env
+.env.*
+!.env.example
+
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars

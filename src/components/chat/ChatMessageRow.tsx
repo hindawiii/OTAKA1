@@ -11,6 +11,7 @@ import {
   FileText,
   Forward,
   Languages,
+  Loader2,
   MapPin,
   Pause,
   Pin,
@@ -18,12 +19,19 @@ import {
   Reply,
   Star,
 } from "lucide-react";
-import { extractUrls, formatFileSize } from "@/lib/chat-media";
+import {
+  estimateDataUrlBytes,
+  extractUrls,
+  formatFileSize,
+  formatMediaFormatBadge,
+} from "@/lib/chat-media";
 import { formatDurationClock } from "@/lib/chat-utils";
 import { interpolate, useI18n } from "@/lib/i18n";
 import { playUiSound } from "@/lib/ui-sounds";
 import LinkPreviewCard from "./LinkPreviewCard";
 import { getNormalizedReactions, type ChatMsg } from "./chat-conversation-types";
+
+const COMBINING_MARK_RE = /^\p{M}$/u;
 
 function highlightMatch(text: string, query: string) {
   const q = query.trim();
@@ -35,9 +43,17 @@ function highlightMatch(text: string, query: string) {
   let hit = lower.indexOf(qLower, cursor);
   let k = 0;
   while (hit !== -1) {
-    if (hit > cursor) parts.push(text.slice(cursor, hit));
-    parts.push({ match: text.slice(hit, hit + q.length), idx: k++ });
-    cursor = hit + q.length;
+    let start = hit;
+    while (start > cursor && COMBINING_MARK_RE.test(text[start] || "")) {
+      start -= 1;
+    }
+    let end = hit + q.length;
+    while (end < text.length && COMBINING_MARK_RE.test(text[end] || "")) {
+      end += 1;
+    }
+    if (start > cursor) parts.push(text.slice(cursor, start));
+    parts.push({ match: text.slice(start, end), idx: k++ });
+    cursor = Math.max(end, hit + 1);
     hit = lower.indexOf(qLower, cursor);
   }
   if (cursor < text.length) parts.push(text.slice(cursor));
@@ -82,6 +98,8 @@ export function ChatMessageRow({
   onOpenActions,
   onOpenProfile,
   onOpenImage,
+  onOpenViewOnce,
+  onLoadMedia,
   onReply,
   onJumpReply,
   onView,
@@ -99,7 +117,9 @@ export function ChatMessageRow({
   refCallback: (el: HTMLDivElement | null) => void;
   onOpenActions: () => void;
   onOpenProfile: () => void;
-  onOpenImage: (src: string, caption?: string) => void;
+  onOpenImage: () => void;
+  onOpenViewOnce: () => void;
+  onLoadMedia: () => void;
   onReply: () => void;
   onJumpReply: (id: string) => void;
   onView: () => void;
@@ -116,15 +136,29 @@ export function ChatMessageRow({
   const didTriggerSwipeSound = useRef(false);
   const pressTimer = useRef<number | null>(null);
   const suppressContextUntilRef = useRef(0);
-  const [revealed, setRevealed] = useState(!msg.viewOnce || !!msg.viewed);
+  const [textRevealed, setTextRevealed] = useState(false);
+  const [loadingMedia, setLoadingMedia] = useState(false);
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const mediaLoadTimerRef = useRef<number | null>(null);
+
+  const textRevealedRef = useRef(false);
+  const viewedRef = useRef(!!msg.viewed);
+  const onViewRef = useRef(onView);
+  viewedRef.current = !!msg.viewed;
+  onViewRef.current = onView;
 
   useEffect(() => {
     return () => {
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current = null;
+      }
+      if (mediaLoadTimerRef.current) {
+        clearTimeout(mediaLoadTimerRef.current);
+      }
+      if (textRevealedRef.current && !viewedRef.current) {
+        onViewRef.current();
       }
     };
   }, []);
@@ -138,8 +172,18 @@ export function ChatMessageRow({
     msg.senderName &&
     (posClass === "group-first" || posClass === "group-single");
   const firstUrl = !msg.deleted && !msg.viewOnce ? extractUrls(msg.text)[0] : undefined;
-  const hasVisibleBody = !msg.deleted && !(msg.viewOnce && (!revealed || msg.viewed));
-  const hasTranslationBlock = !msg.deleted && (!!msg.translation || translating);
+
+  const isViewOnceExpired = !!msg.viewOnce && !!msg.viewed;
+  const isViewOnceHidden = !!msg.viewOnce && !msg.viewed && (!textRevealed || !!msg.image?.dataUrl);
+  const hasVisibleBody = !msg.deleted && !isViewOnceExpired && !isViewOnceHidden;
+
+  const isTapToLoad =
+    hasVisibleBody &&
+    !msg.viewOnce &&
+    msg.from === "them" &&
+    !!msg.image?.dataUrl &&
+    !msg.mediaLoaded;
+
   const isImageOnly =
     hasVisibleBody &&
     !!msg.image?.dataUrl &&
@@ -148,12 +192,23 @@ export function ChatMessageRow({
     !msg.location &&
     !msg.audio &&
     !firstUrl &&
-    !hasTranslationBlock &&
+    !msg.translation &&
+    !translating &&
     !msg.replyTo &&
     !msg.forwardedFrom;
+  const isSticker =
+    hasVisibleBody &&
+    !!msg.sticker?.dataUrl &&
+    !msg.image?.dataUrl &&
+    !msg.file &&
+    !msg.location &&
+    !msg.audio &&
+    !msg.text?.trim();
+  const hasTranslationBlock = !msg.deleted && (!!msg.translation || translating);
   const isJumboEmoji =
     hasVisibleBody &&
     !msg.image?.dataUrl &&
+    !msg.sticker?.dataUrl &&
     !msg.file &&
     !msg.location &&
     !msg.audio &&
@@ -164,7 +219,12 @@ export function ChatMessageRow({
     !showSenderName &&
     isJumboEmojiOnly(msg.text);
   const isTextEndingBubble =
-    hasVisibleBody && !!msg.text?.trim() && !firstUrl && !hasTranslationBlock && !isJumboEmoji;
+    hasVisibleBody &&
+    !msg.viewOnce &&
+    !!msg.text?.trim() &&
+    !firstUrl &&
+    !hasTranslationBlock &&
+    !isJumboEmoji;
 
   const sortedReactions =
     reactionEntries.length > 4
@@ -234,27 +294,59 @@ export function ChatMessageRow({
     didTriggerSwipeSound.current = false;
   };
 
-  const handleReveal = () => {
-    if (msg.viewOnce && !msg.viewed) {
-      setRevealed(true);
-      window.setTimeout(() => onView(), 4000);
+  const handleReveal = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    if (!msg.viewOnce || msg.viewed) return;
+    if (msg.image?.dataUrl) {
+      onOpenViewOnce();
+    } else {
+      textRevealedRef.current = true;
+      setTextRevealed(true);
     }
   };
 
+  const handleFinishViewOnceText = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    textRevealedRef.current = false;
+    setTextRevealed(false);
+    onView();
+  };
+
+  const handleTapLoadMedia = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    if (loadingMedia) return;
+    setLoadingMedia(true);
+    mediaLoadTimerRef.current = window.setTimeout(() => {
+      setLoadingMedia(false);
+      onLoadMedia();
+    }, 180);
+  };
+
   const togglePlay = () => {
-    if (!msg.audio) return;
-    if (!audioRef.current) {
+    if (!msg.audio?.url) return;
+    if (!audioRef.current || audioRef.current.src !== msg.audio.url) {
+      audioRef.current?.pause();
       audioRef.current = new Audio(msg.audio.url);
       audioRef.current.onended = () => setPlaying(false);
+      audioRef.current.onerror = () => setPlaying(false);
     }
     if (playing) {
       audioRef.current.pause();
       setPlaying(false);
     } else {
-      void audioRef.current.play();
+      void audioRef.current.play().catch(() => setPlaying(false));
       setPlaying(true);
     }
   };
+
+  const imageBytes = msg.image?.dataUrl
+    ? (msg.image.sizeBytes ?? estimateDataUrlBytes(msg.image.dataUrl))
+    : 0;
+  const imageFormat = msg.image
+    ? formatMediaFormatBadge(msg.image.mime, msg.image.name, msg.image.dataUrl)
+    : "IMG";
+  const imageMetaBadge =
+    imageBytes > 0 ? `${formatFileSize(imageBytes)} · ${imageFormat}` : imageFormat;
 
   return (
     <div
@@ -282,7 +374,9 @@ export function ChatMessageRow({
           <div
             className={`ogc-msg ${highlighted ? "highlighted" : ""} ${msg.deleted ? "deleted" : ""} ${
               pressing ? "pressing" : ""
-            } ${isImageOnly ? "is-image-only" : ""} ${isJumboEmoji ? "is-jumbo-emoji" : ""}`}
+            } ${isImageOnly ? "is-image-only" : ""} ${isSticker ? "is-sticker" : ""} ${
+              isJumboEmoji ? "is-jumbo-emoji" : ""
+            }`}
             onTouchStart={(e) => {
               const t = e.touches[0];
               if (t) onDown(t.clientX, t.clientY);
@@ -361,7 +455,7 @@ export function ChatMessageRow({
             {(() => {
               const metaMode = isImageOnly
                 ? "is-overlay"
-                : isJumboEmoji
+                : isJumboEmoji || isSticker
                   ? "is-pill"
                   : isTextEndingBubble
                     ? "is-inline"
@@ -396,35 +490,75 @@ export function ChatMessageRow({
                 <>
                   {msg.deleted ? (
                     <div className="ogc-deleted-text">{conv.deletedMsgText}</div>
-                  ) : msg.viewOnce && !revealed ? (
-                    <button type="button" className="ogc-view-once-hidden" onClick={handleReveal}>
-                      <Eye size={14} />
-                      <span>{msg.image ? conv.viewOncePhotoHidden : conv.viewOnceTextHidden}</span>
-                    </button>
-                  ) : msg.viewOnce && msg.viewed ? (
+                  ) : isViewOnceExpired ? (
                     <div className="ogc-view-once-gone">
                       <EyeOff size={14} />
                       <span>{conv.viewOnceExpired}</span>
                     </div>
+                  ) : isViewOnceHidden ? (
+                    <button type="button" className="ogc-view-once-hidden" onClick={handleReveal}>
+                      <Eye size={14} />
+                      <span>{msg.image ? conv.viewOncePhotoHidden : conv.viewOnceTextHidden}</span>
+                    </button>
                   ) : (
                     <>
                       {msg.image?.dataUrl && (
                         <div className="ogc-msg-media-stage">
-                          <button
-                            type="button"
-                            className="ogc-msg-image-btn"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onOpenImage(msg.image!.dataUrl, msg.text || msg.image!.name);
-                            }}
-                          >
-                            <img
-                              src={msg.image.dataUrl}
-                              alt={msg.text || msg.image.name || conv.photoAlt}
-                            />
-                          </button>
+                          {isTapToLoad ? (
+                            <button
+                              type="button"
+                              className="ogc-tap-load-card"
+                              onClick={handleTapLoadMedia}
+                              aria-label={`${conv.tapToLoadPhoto} (${imageMetaBadge})`}
+                            >
+                              <img
+                                className="ogc-tap-load-bg"
+                                src={msg.image.dataUrl}
+                                alt=""
+                                aria-hidden="true"
+                              />
+                              <span className="ogc-tap-load-pill">
+                                {loadingMedia ? (
+                                  <Loader2 size={18} className="ogc-spin" />
+                                ) : (
+                                  <Download size={18} />
+                                )}
+                                <span className="ogc-tap-load-copy">
+                                  <strong>
+                                    {loadingMedia ? conv.loadingPhoto : conv.tapToLoadPhoto}
+                                  </strong>
+                                  <small className="ogc-tap-load-meta" dir="ltr">
+                                    {imageMetaBadge}
+                                  </small>
+                                </span>
+                              </span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="ogc-msg-image-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onOpenImage();
+                              }}
+                            >
+                              <img
+                                src={msg.image.dataUrl}
+                                alt={msg.text || msg.image.name || conv.photoAlt}
+                              />
+                            </button>
+                          )}
                           {isImageOnly && metaNode}
                         </div>
+                      )}
+
+                      {msg.sticker?.dataUrl && (
+                        <img
+                          src={msg.sticker.dataUrl}
+                          alt={msg.sticker.captionText || conv.stickerAlt}
+                          className="ogc-msg-sticker"
+                          draggable={false}
+                        />
                       )}
 
                       {msg.file && (
@@ -509,6 +643,17 @@ export function ChatMessageRow({
                             {highlightMatch(msg.text, searchQuery)}
                           </div>
                         ))}
+
+                      {msg.viewOnce && textRevealed && !msg.viewed && (
+                        <button
+                          type="button"
+                          className="ogc-view-once-done-btn"
+                          onClick={handleFinishViewOnceText}
+                        >
+                          <EyeOff size={13} />
+                          <span>{conv.finishViewOnceBtn}</span>
+                        </button>
+                      )}
 
                       {firstUrl && <LinkPreviewCard url={firstUrl} />}
                     </>

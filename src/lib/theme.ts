@@ -14,7 +14,7 @@ const THEME_META_COLOR: Record<ThemeMode, string> = {
  * Synchronous inline boot script injected into <head> before first paint
  * so saved light/dark mode applies immediately with zero visual flash.
  */
-export const THEME_BOOT_SCRIPT = `(function(){try{var k='${THEME_STORAGE_KEY}';var v=localStorage.getItem(k);var t=v==='light'?'light':'dark';var d=document.documentElement;d.dataset.theme=t;if(t==='dark'){d.classList.add('dark');}else{d.classList.remove('dark');}var m=document.querySelector('meta[name="theme-color"]');if(m){m.setAttribute('content',t==='light'?'${THEME_META_COLOR.light}':'${THEME_META_COLOR.dark}');}}catch(e){}})();`;
+export const THEME_BOOT_SCRIPT = `(function(){try{var k='${THEME_STORAGE_KEY}';var v=localStorage.getItem(k);var t=v==='light'?'light':'dark';var d=document.documentElement;d.dataset.theme=t;if(t==='dark'){d.classList.add('dark');}else{d.classList.remove('dark');}var m=document.querySelector('meta[name="theme-color"]');if(m){m.setAttribute('content',t==='light'?'${THEME_META_COLOR.light}':'${THEME_META_COLOR.dark}');}if(document.head){var p=document.createElement('link');p.rel='preload';p.as='image';p.href=t==='light'?'/dragon-enso-light.webp':'/dragon-enso-dark.webp';p.setAttribute('fetchpriority','high');document.head.appendChild(p);}}catch(e){}})();`;
 
 export function loadTheme(): ThemeMode {
   if (typeof window === "undefined") return "dark";

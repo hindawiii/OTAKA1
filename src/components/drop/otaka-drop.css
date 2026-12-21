@@ -1,0 +1,1415 @@
+/* OTAKA Drop — AirDrop / LocalSend Minimal Luxe UI */
+.otk-drop-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2300;
+  background: var(--otk-backdrop, rgba(4, 6, 15, 0.78));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.otk-drop-card {
+  position: relative;
+  width: min(460px, 100%);
+  max-height: min(90dvh, 740px);
+  border-radius: 26px;
+  background:
+    radial-gradient(
+      circle at 50% 24%,
+      color-mix(in srgb, var(--otk-accent, #4ecdc4) 11%, transparent),
+      transparent 55%
+    ),
+    var(--otk-surface-pop, #0d1326);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: var(--otk-shadow-modal);
+  display: flex;
+  flex-direction: column;
+  color: var(--otk-text, #f1f5f9);
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .otk-drop-backdrop {
+    padding: 0;
+    align-items: stretch;
+    justify-content: stretch;
+    background: var(--otk-bg, #090c18);
+  }
+
+  .otk-drop-card {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    background:
+      radial-gradient(
+        circle at 50% 34%,
+        color-mix(in srgb, var(--otk-accent, #4ecdc4) 12%, transparent),
+        transparent 52%
+      ),
+      var(--otk-bg, #090c18);
+  }
+}
+
+/* Crisp Single-Row Header (never wraps, zero crowding at 320px) */
+.otk-drop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 54px;
+  padding-inline: 14px;
+  padding-block: 8px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+  .otk-drop-head {
+    padding-top: calc(8px + env(safe-area-inset-top));
+  }
+}
+
+.otk-drop-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.otk-drop-brand-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--otk-accent, #4ecdc4) 16%, transparent);
+  color: var(--otk-accent-ink, #99f6e4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.otk-drop-brand h3 {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: var(--otk-weight-heading, 700);
+  color: var(--otk-text, #f1f5f9);
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+
+.otk-drop-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.otk-drop-live-dot.is-waiting {
+  background: #fbbf24;
+  animation: otkDropPulse 1.4s ease-in-out infinite;
+}
+
+.otk-drop-live-dot.is-live {
+  background: #2dd4bf;
+  animation: otkDropPulse 1s ease-in-out infinite;
+}
+
+.otk-drop-live-dot.is-done {
+  background: #34d399;
+}
+
+.otk-drop-live-dot.is-error {
+  background: #fb7185;
+}
+
+@keyframes otkDropPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+.otk-drop-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.otk-drop-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--otk-text-secondary, #cbd5e1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.otk-drop-icon-btn:hover,
+.otk-drop-icon-btn.is-active {
+  background: color-mix(in srgb, var(--otk-accent, #4ecdc4) 16%, transparent);
+  color: var(--otk-accent-ink, #99f6e4);
+}
+
+/* Calm Segmented Tabs */
+.otk-drop-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin-inline: 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+  flex-shrink: 0;
+}
+
+.otk-drop-tab {
+  min-height: 44px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--otk-text-muted, #94a3b8);
+  font-family: inherit;
+  font-size: var(--otk-text-sm, 0.9rem);
+  font-weight: var(--otk-weight-medium, 500);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease;
+}
+
+.otk-drop-tab.active {
+  background: color-mix(in srgb, var(--otk-accent, #4ecdc4) 18%, transparent);
+  color: var(--otk-accent-ink, #99f6e4);
+  font-weight: var(--otk-weight-semibold, 600);
+}
+
+/* Scrollable Main Canvas */
+.otk-drop-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Floating Help Overlay (zero layout shift above content) */
+.otk-drop-help-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  padding: 16px;
+  padding-top: calc(68px + env(safe-area-inset-top));
+  background: rgba(5, 8, 18, 0.54);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  animation: otkDropOverlayIn 0.18s ease-out;
+}
+
+@media (min-width: 768px) {
+  .otk-drop-help-overlay {
+    padding-top: 68px;
+  }
+}
+
+.otk-drop-help-sheet {
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--otk-surface-pop, #0f172a) 96%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 100%;
+  overflow-y: auto;
+  animation: otkDropSheetIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes otkDropOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes otkDropSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.otk-drop-help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.otk-drop-help-head h4 {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: var(--otk-weight-semibold, 600);
+  color: var(--otk-text, #f1f5f9);
+}
+
+.otk-drop-help-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--otk-text-muted, #94a3b8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.otk-drop-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.otk-drop-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: start;
+}
+
+.otk-drop-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--otk-accent, #4ecdc4) 16%, transparent);
+  color: var(--otk-accent-ink, #99f6e4);
+  font-size: 0.72rem;
+  font-weight: var(--otk-weight-heading, 700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.otk-drop-steps strong {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: var(--otk-weight-semibold, 600);
+  color: var(--otk-text, #f1f5f9);
+}
+
+.otk-drop-steps p {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--otk-text-muted, #94a3b8);
+  line-height: 1.55;
+}
+
+.otk-drop-history {
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.otk-drop-history-title {
+  font-size: 0.74rem;
+  font-weight: var(--otk-weight-semibold, 600);
+  color: var(--otk-text-muted, #94a3b8);
+  text-align: start;
+}
+
+.otk-drop-history-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.otk-drop-history-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: var(--otk-weight-semibold, 600);
+  flex-shrink: 0;
+}
+
+.otk-drop-history-tag.is-sent {
+  background: rgba(78, 205, 196, 0.16);
+  color: #99f6e4;
+}
+
+.otk-drop-history-tag.is-received {
+  background: rgba(52, 211, 153, 0.16);
+  color: #6ee7b7;
+}
+
+/* Idle Send — Calm AirDrop Radar Centerpiece */
+.otk-drop-radar {
+  flex: 1;
+  min-height: 290px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  cursor: pointer;
+  outline: none;
+  border-radius: 24px;
+  transition: transform 0.18s ease;
+}
+
+.otk-drop-radar.is-dragging {
+  transform: scale(0.985);
+  background: color-mix(in srgb, var(--otk-accent, #4ecdc4) 8%, transparent);
+}
+
+.otk-drop-radar-stage {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+}
+
+.otk-drop-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--otk-accent, #4ecdc4) 24%, transparent);
+  pointer-events: none;
+}
+
+.otk-drop-ring.is-inner {
+  inset: 28px;
+  border-color: color-mix(in srgb, var(--otk-accent, #4ecdc4) 34%, transparent);
+  animation: otkDropRadarPulse 3.2s ease-out infinite;
+}
+
+.otk-drop-ring.is-outer {
+  inset: 4px;
+  animation: otkDropRadarPulse 3.2s ease-out 1.4s infinite;
+}
+
+@keyframes otkDropRadarPulse {
+  0% {
+    transform: scale(0.84);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+
+.otk-drop-radar-core {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--otk-accent, #4ecdc4) 26%, transparent),
+    color-mix(in srgb, var(--otk-accent-deep, #249b94) 16%, transparent)
+  );
+  border: 1px solid color-mix(in srgb, var(--otk-accent, #4ecdc4) 48%, transparent);
+  color: var(--otk-accent-ink, #99f6e4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 34px -8px color-mix(in srgb, var(--otk-accent, #4ecdc4) 42%, transparent);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.otk-drop-radar:hover .otk-drop-radar-core,
+.otk-drop-radar:focus-visible .otk-drop-radar-core {
+  transform: scale(1.06);
+}
+
+.otk-drop-radar h4 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: var(--otk-weight-heading, 700);
+  color: var(--otk-text, #f1f5f9);
+}
+
+.otk-drop-radar p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--otk-text-muted, #94a3b8);
+  line-height: 1.6;
+}
+
+.otk-drop-desktop-hint {
+  display: none;
+  font-size: 0.74rem;
+  color: var(--otk-text-muted, #64748b);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .otk-drop-desktop-hint {
+    display: inline;
+  }
+}
+
+/* Selected Files & Pairing View (Grouped List — Zero Box-in-Box) */
+.otk-drop-send-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.otk-drop-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8rem;
+  color: var(--otk-text-secondary, #cbd5e1);
+  font-variant-numeric: tabular-nums;
+}
+
+.otk-drop-list-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.otk-drop-text-btn {
+  min-height: 36px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  border: none;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--otk-accent-ink, #99f6e4);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: var(--otk-weight-semibold, 600);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.otk-drop-text-btn.is-danger {
+  color: #fda4af;
+}
+
+.otk-drop-group-list {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+  max-height: 232px;
+  overflow-y: auto;
+}
+
+.otk-drop-file-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+}
+
+.otk-drop-file-row + .otk-drop-file-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.otk-drop-file-thumb,
+.otk-drop-file-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  flex-shrink: 0;
+}
+
+.otk-drop-file-thumb {
+  object-fit: cover;
+}
+
+.otk-drop-file-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--otk-accent, #4ecdc4) 14%, transparent);
+  color: var(--otk-accent-ink, #99f6e4);
+}
+
+.otk-drop-file-meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: start;
+}
+
+.otk-drop-file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  font-weight: var(--otk-weight-medium, 500);
+  color: var(--otk-text, #f1f5f9);
+}
+
+.otk-drop-file-size {
+  font-size: 0.74rem;
+  color: var(--otk-text-muted, #94a3b8);
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  unicode-bidi: isolate;
+}
+
+.otk-drop-summary-bar {
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--otk-text-secondary, #e2e8f0);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: var(--otk-weight-medium, 500);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.otk-drop-summary-bar:hover {
+  background: rgba(255, 255, 255, 0.075);
+}
+
+.otk-drop-summary-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.otk-drop-summary-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--otk-accent-ink, #99f6e4);
+  font-size: 0.78rem;
+  font-weight: var(--otk-weight-semibold, 600);
+  flex-shrink: 0;
+}
+
+.otk-drop-quick-share {
+  width: 100%;
+  min-height: 46px;
+  padding-inline: 16px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--otk-accent, #4ecdc4) 30%, transparent);
+  background: color-mix(in srgb, var(--otk-accent, #4ecdc4) 10%, transparent);
+  color: var(--otk-accent-ink, #99f6e4);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: var(--otk-weight-semibold, 600);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.otk-drop-quick-share:hover {
+  background: color-mix(in srgb, var(--otk-accent, #4ecdc4) 17%, transparent);
+  border-color: color-mix(in srgb, var(--otk-accent, #4ecdc4) 48%, transparent);
+}
+
+.otk-drop-file-del {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--otk-text-muted, #94a3b8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.otk-drop-file-del:hover {
+  background: rgba(251, 113, 133, 0.14);
+  color: #fda4af;
+}
+
+.otk-drop-pair {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 14px 14px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.025));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.otk-drop-qr-shell {
+  padding: 8px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.85);
+}
+
+.otk-drop-qr-img {
+  display: block;
+  width: 168px;
+  height: 168px;
+  border-radius: 13px;
+  background: #e2e8f0;
+  padding: 6px;
+}
+
+.otk-drop-code-label {
+  font-size: 0.75rem;
+  color: var(--otk-text-muted, #94a3b8);
+}
+
+.otk-drop-code-value {
+  font-size: clamp(1.65rem, 7vw, 2.05rem);
+  font-weight: var(--otk-weight-display, 800);
+  letter-spacing: 0.12em;
+  padding-inline-start: 0.12em;
+  color: var(--otk-accent-ink, #99f6e4);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+/* Unified 3-Way Glass Action Capsule (single balanced row) */
+.otk-drop-capsule {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  margin-top: 4px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.otk-drop-capsule-btn {
+  position: relative;
+  min-height: 44px;
+  padding-inline: 8px;
+  border: none;
+  background: transparent;
+  color: var(--otk-text-secondary, #e2e8f0);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: var(--otk-weight-medium, 500);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.otk-drop-capsule-btn + .otk-drop-capsule-btn {
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.otk-drop-capsule-btn:hover {
+  background: color-mix(in srgb, var(--otk-accent, #4ecdc4) 14%, transparent);
+  color: var(--otk-accent-ink, #99f6e4);
+}
+
+/* Receive Stage — True Square 3 — 3 OTP Boxes */
+.otk-drop-receive-stage {
+  flex: 1;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.otk-drop-receive-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: var(--otk-weight-heading, 700);
+  color: var(--otk-text, #f1f5f9);
+}
+
+.otk-drop-otp-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 344px;
+  margin-inline: auto;
+}
+
+.otk-drop-otp-half {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.otk-drop-otp-sep {
+  color: var(--otk-text-muted, #64748b);
+  font-size: 1.05rem;
+  font-weight: 500;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.otk-drop-otp-box {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 50px;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--otk-text, #f8fafc);
+  font-family: inherit;
+  font-size: clamp(1.1rem, 4.8vw, 1.45rem);
+  font-weight: var(--otk-weight-heading, 700);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  padding: 0;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+
+.otk-drop-otp-box.is-filled {
+  border-color: color-mix(in srgb, var(--otk-accent, #4ecdc4) 55%, transparent);
+  background: color-mix(in srgb, var(--otk-accent, #4ecdc4) 11%, transparent);
+}
+
+.otk-drop-otp-box:focus {
+  border-color: var(--otk-accent, #4ecdc4);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--otk-accent, #4ecdc4) 24%, transparent);
+}
+
+.otk-drop-recv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.otk-drop-paste-ghost {
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--otk-text-secondary, #e2e8f0);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: var(--otk-weight-semibold, 600);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.otk-drop-paste-ghost.is-primary-soft {
+  border-color: color-mix(in srgb, var(--otk-accent, #4ecdc4) 38%, transparent);
+  background: color-mix(in srgb, var(--otk-accent, #4ecdc4) 13%, transparent);
+  color: var(--otk-accent-ink, #99f6e4);
+}
+
+.otk-drop-paste-ghost:hover {
+  background: color-mix(in srgb, var(--otk-accent, #4ecdc4) 18%, transparent);
+  color: var(--otk-accent-ink, #99f6e4);
+}
+
+.otk-drop-receive-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--otk-text-muted, #94a3b8);
+  line-height: 1.6;
+}
+
+.otk-drop-received {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: start;
+  margin-top: 8px;
+}
+
+.otk-drop-save-btn {
+  min-height: 40px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  border: none;
+  background: color-mix(in srgb, var(--otk-accent, #4ecdc4) 18%, transparent);
+  color: var(--otk-accent-ink, #99f6e4);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: var(--otk-weight-semibold, 600);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Progress & Status */
+.otk-drop-progress {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.otk-drop-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.otk-drop-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--otk-accent, #4ecdc4), var(--otk-accent-deep, #249b94));
+  transition: width 0.14s linear;
+}
+
+.otk-drop-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--otk-text-secondary, #cbd5e1);
+  font-variant-numeric: tabular-nums;
+}
+
+.otk-drop-progress-nums {
+  flex-shrink: 0;
+  color: var(--otk-accent-ink, #99f6e4);
+  font-weight: var(--otk-weight-semibold, 600);
+}
+
+.otk-drop-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 0.82rem;
+  color: var(--otk-text-secondary, #cbd5e1);
+  line-height: 1.55;
+}
+
+.otk-drop-status.is-done {
+  background: rgba(52, 211, 153, 0.12);
+  color: #6ee7b7;
+  font-weight: var(--otk-weight-semibold, 600);
+}
+
+.otk-drop-status.is-error {
+  background: rgba(251, 113, 133, 0.12);
+  color: #fda4af;
+}
+
+.otk-drop-status.is-notice {
+  background: color-mix(in srgb, var(--otk-accent, #4ecdc4) 12%, transparent);
+  color: var(--otk-accent-ink, #99f6e4);
+}
+
+/* Sticky Single Action Footer */
+.otk-drop-foot {
+  padding: 12px 20px;
+  padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  flex-shrink: 0;
+}
+
+.otk-drop-cta {
+  width: 100%;
+  min-height: 50px;
+  padding-inline: 20px;
+  border-radius: 15px;
+  border: none;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: var(--otk-weight-heading, 700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    transform 0.14s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.otk-drop-cta.is-primary {
+  background: linear-gradient(135deg, var(--otk-accent, #4ecdc4), var(--otk-accent-deep, #249b94));
+  color: #05201f;
+}
+
+.otk-drop-cta.is-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.otk-drop-cta.is-primary:disabled {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--otk-text-muted, #64748b);
+  cursor: not-allowed;
+}
+
+.otk-drop-cta.is-danger {
+  background: rgba(251, 113, 133, 0.14);
+  color: #fda4af;
+}
+
+.otk-drop-spin {
+  animation: otkDropSpin 1s linear infinite;
+}
+
+@keyframes otkDropSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Magnetic Draggable Progress Orb (46x46px, GPU-smooth, clamped + edge-snapping) */
+.otk-drop-orb-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2290;
+  pointer-events: none;
+}
+
+.otk-drop-orb {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  background: rgba(13, 19, 38, 0.94);
+  box-shadow:
+    0 10px 24px -8px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+  color: var(--otk-accent-ink, #99f6e4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+
+.otk-drop-orb.is-snapping {
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.otk-drop-orb.is-dragging {
+  cursor: grabbing;
+  background: rgba(13, 19, 38, 0.98);
+  box-shadow:
+    0 16px 32px -10px rgba(0, 0, 0, 0.8),
+    0 0 0 1.5px color-mix(in srgb, var(--otk-accent, #4ecdc4) 55%, transparent);
+}
+
+.otk-drop-orb.is-done {
+  color: #6ee7b7;
+}
+
+.otk-drop-orb.is-error {
+  color: #fda4af;
+}
+
+.otk-drop-orb-ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.otk-drop-orb-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 2;
+}
+
+.otk-drop-orb-arc {
+  fill: none;
+  stroke: var(--otk-accent, #4ecdc4);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.18s linear;
+}
+
+.otk-drop-orb.is-done .otk-drop-orb-arc {
+  stroke: #34d399;
+}
+
+.otk-drop-orb.is-error .otk-drop-orb-arc {
+  stroke: #fb7185;
+}
+
+.otk-drop-orb-core {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.otk-drop-orb-pct {
+  font-size: 0.64rem;
+  font-weight: var(--otk-weight-heading, 700);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Subtle 40px dismiss circle (revealed ONLY after dragging 20px) */
+.otk-drop-dismiss-zone {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  animation: otkDropOverlayIn 0.14s ease-out;
+}
+
+.otk-drop-dismiss-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.88);
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.72);
+  color: var(--otk-text-secondary, #cbd5e1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.otk-drop-dismiss-zone.is-armed .otk-drop-dismiss-circle {
+  transform: scale(1.2);
+  border-color: rgba(251, 113, 133, 0.65);
+  background: rgba(244, 63, 94, 0.28);
+  color: #ffe4e6;
+}
+
+/* Universal QR Camera Scanner Overlay (100% opaque — zero bleed-through) */
+.otk-drop-scanner-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: var(--otk-bg, #090c18);
+  display: flex;
+  flex-direction: column;
+  animation: otkDropOverlayIn 0.16s ease-out;
+}
+
+.otk-drop-scanner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 16px;
+  padding-block: 10px;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  min-height: 54px;
+}
+
+.otk-drop-scanner-head h4 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: var(--otk-weight-heading, 700);
+  color: var(--otk-text, #f1f5f9);
+}
+
+.otk-drop-scanner-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px;
+}
+
+.otk-drop-scanner-frame {
+  position: relative;
+  width: min(270px, 82vw);
+  aspect-ratio: 1 / 1;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #020617;
+  box-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.85);
+}
+
+.otk-drop-scanner-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.otk-drop-scanner-reticle {
+  position: absolute;
+  inset: 18px;
+  pointer-events: none;
+}
+
+.otk-drop-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-color: var(--otk-accent, #4ecdc4);
+  border-style: solid;
+  border-width: 0;
+}
+
+.otk-drop-corner.is-tl {
+  top: 0;
+  left: 0;
+  border-top-width: 3px;
+  border-left-width: 3px;
+  border-top-left-radius: 10px;
+}
+
+.otk-drop-corner.is-tr {
+  top: 0;
+  right: 0;
+  border-top-width: 3px;
+  border-right-width: 3px;
+  border-top-right-radius: 10px;
+}
+
+.otk-drop-corner.is-bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 3px;
+  border-left-width: 3px;
+  border-bottom-left-radius: 10px;
+}
+
+.otk-drop-corner.is-br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 3px;
+  border-right-width: 3px;
+  border-bottom-right-radius: 10px;
+}
+
+.otk-drop-scanline {
+  position: absolute;
+  inset-inline: 8px;
+  top: 8px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--otk-accent, #4ecdc4), transparent);
+  box-shadow: 0 0 12px var(--otk-accent, #4ecdc4);
+  animation: otkDropScanMove 2.1s ease-in-out infinite;
+}
+
+@keyframes otkDropScanMove {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(210px);
+  }
+}
+
+.otk-drop-scanner-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(2, 6, 23, 0.55);
+  color: var(--otk-accent-ink, #99f6e4);
+}
+
+.otk-drop-scanner-fallback {
+  width: min(300px, 90vw);
+  padding: 26px 20px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: var(--otk-text-secondary, #cbd5e1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.otk-drop-scanner-fallback-ico {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--otk-text-secondary, #cbd5e1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.otk-drop-scanner-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.otk-drop-scanner-actions .otk-drop-paste-ghost {
+  justify-content: center;
+}
+
+.otk-drop-scanner-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--otk-text-muted, #94a3b8);
+  text-align: center;
+  line-height: 1.55;
+  max-width: 280px;
+}
+
+.otk-drop-scanner-hint.is-warn {
+  color: #fda4af;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otk-drop-ring,
+  .otk-drop-live-dot,
+  .otk-drop-spin,
+  .otk-drop-help-overlay,
+  .otk-drop-help-sheet,
+  .otk-drop-dismiss-zone,
+  .otk-drop-scanner-overlay,
+  .otk-drop-scanline,
+  .otk-drop-orb.is-snapping {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Labeled compact trigger button inside MessagesHub header */
+.mhub-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.mhub-drop-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding-inline: 11px;
+  border-radius: 999px;
+  border: 1px solid var(--otk-border-subtle, rgba(255, 255, 255, 0.1));
+  background: var(--otk-surface-soft, rgba(255, 255, 255, 0.05));
+  color: var(--otk-accent-ink, #99f6e4);
+  font-family: inherit;
+  font-size: var(--otk-text-xs, 0.8rem);
+  font-weight: var(--otk-weight-semibold, 600);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background 0.16s ease,
+    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mhub-drop-btn:hover {
+  background: color-mix(in srgb, var(--otk-accent) 18%, transparent);
+  transform: translateY(-1px);
+}

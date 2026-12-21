@@ -3,12 +3,14 @@ import {
   BookOpen,
   CheckCircle2,
   FileText,
+  Languages,
   Lightbulb,
   Loader2,
   MessageSquare,
+  Play,
+  Plus,
   RotateCcw,
   Send,
-  Sparkles,
   Trophy,
   Volume2,
 } from "lucide-react";
@@ -41,7 +43,7 @@ type AiKind = "word" | "sentence" | "grammar" | "example";
 
 const AI_KIND_IDS: AiKind[] = ["word", "sentence", "grammar", "example"];
 
-function AiGenerator({ roomId, lang }: { roomId: LearnRoomId; lang: SpeakLang }) {
+export function AiGenerator({ roomId, lang }: { roomId: LearnRoomId; lang: SpeakLang }) {
   const { locale, dict } = useI18n();
   const lr = dict.rooms.languageRoom;
   const gen = useServerFn(generateLanguageContent);
@@ -69,7 +71,7 @@ function AiGenerator({ roomId, lang }: { roomId: LearnRoomId; lang: SpeakLang })
     <div className="lr-ai">
       <div className="lr-ai-head">
         <div className="lr-ai-title">
-          <Sparkles size={16} aria-hidden="true" /> {lr.aiStudioTitle}
+          <Languages size={16} aria-hidden="true" /> {lr.aiStudioTitle}
         </div>
         <div className="lr-ai-levels">
           {(["beginner", "intermediate", "advanced"] as const).map((l) => (
@@ -107,7 +109,7 @@ function AiGenerator({ roomId, lang }: { roomId: LearnRoomId; lang: SpeakLang })
           </>
         ) : (
           <>
-            <Sparkles size={16} aria-hidden="true" /> {lr.generateMore}
+            <Plus size={16} aria-hidden="true" /> {lr.generateMore}
           </>
         )}
       </button>
@@ -147,7 +149,7 @@ function AiGenerator({ roomId, lang }: { roomId: LearnRoomId; lang: SpeakLang })
   );
 }
 
-function LanguageCoach({ roomId, lang }: { roomId: LearnRoomId; lang: SpeakLang }) {
+export function LanguageCoach({ roomId, lang }: { roomId: LearnRoomId; lang: SpeakLang }) {
   const { locale, dict } = useI18n();
   const lr = dict.rooms.languageRoom;
   const askSrv = useServerFn(askLanguageCoach);
@@ -274,8 +276,8 @@ export default function LanguageRoomContent({
   const practicedSet = useMemo(() => new Set(progress.practicedIds), [progress.practicedIds]);
 
   const mastery = useMemo(
-    () => computeMasterySummary(learnRoomId, progress, totals, quizScores),
-    [learnRoomId, progress, totals, quizScores],
+    () => computeMasterySummary(learnRoomId, progress, totals, quizScores, locale),
+    [learnRoomId, locale, progress, totals, quizScores],
   );
 
   if (!isLearnRoom) return null;
@@ -313,7 +315,7 @@ export default function LanguageRoomContent({
           {roomId === "jp" ? lr.jpQuizBanner : lr.enQuizBanner}
         </span>
         <span className="lr-quiz-banner-badge">
-          <Sparkles size={14} aria-hidden="true" />
+          <Play size={14} aria-hidden="true" />
           <span>{lr.startPlaying}</span>
         </span>
       </button>

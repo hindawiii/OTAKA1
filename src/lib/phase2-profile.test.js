@@ -90,4 +90,25 @@ describe("profile progression and public handle resolution", () => {
     expect(zoomedStyle.transformOrigin).toBe("24.5% 78%");
     expect(zoomedStyle.transform).toBe("scale(1.65)");
   });
+
+  test("localizes mixed/edited identity tags bidirectionally and exposes bilingual games & quote categories", async () => {
+    const { getDefaultTopFavorites, localizeIdentityTagsValue, POPULAR_GAME_PRESETS } =
+      await import("./profile-customization.ts");
+    const { getLocalizedQuoteCategories } = await import("./anime-quotes.ts");
+
+    expect(getDefaultTopFavorites("ar").games.length).toBeGreaterThanOrEqual(3);
+    expect(POPULAR_GAME_PRESETS.length).toBeGreaterThanOrEqual(6);
+
+    const editedAr = "صائد الكانجي · متابع أنمي · Custom Tag";
+    expect(localizeIdentityTagsValue(editedAr, "en")).toBe(
+      "Kanji Hunter · Anime Watcher · Custom Tag",
+    );
+    expect(localizeIdentityTagsValue("Kanji Hunter · Japanese N5 · Riyadh", "ar")).toBe(
+      "صائد الكانجي · اليابانية N5 · الرياض",
+    );
+
+    const enCats = getLocalizedQuoteCategories("en");
+    expect(enCats[0]).toEqual({ id: "all", label: "All" });
+    expect(enCats.some((c) => c.label === "Philosophy")).toBe(true);
+  });
 });

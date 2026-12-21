@@ -27,6 +27,7 @@ export type SocialUserProfile = {
   languages: string[];
   topAnime: string[];
   topCharacters: string[];
+  topGames: string[];
   friendsCount: number;
   followersCount: number;
   followingCount: number;
@@ -72,6 +73,7 @@ export const SEEDED_COMMUNITY_MEMBERS: SocialUserProfile[] = [
     city: "الرياض · نادي اليابانية",
     topAnime: ["Frieren", "Steins;Gate", "Attack on Titan", "Violet Evergarden"],
     topCharacters: ["فرييرين", "إدوارد إلريك", "كاكاشي هاتاكي", "روي موستانغ"],
+    topGames: ["Persona 5 Royal", "Genshin Impact", "NieR: Automata"],
     friendsCount: 28,
     followersCount: 142,
     followingCount: 36,
@@ -102,6 +104,7 @@ export const SEEDED_COMMUNITY_MEMBERS: SocialUserProfile[] = [
     city: "جدة · مجلس المانجا",
     topAnime: ["One Piece", "Hunter x Hunter", "Vinland Saga"],
     topCharacters: ["مونكي دي لوفي", "زورو", "غون فريكس", "L"],
+    topGames: ["Elden Ring", "Sekiro", "One Piece Odyssey"],
     friendsCount: 19,
     followersCount: 89,
     followingCount: 24,
@@ -132,6 +135,7 @@ export const SEEDED_COMMUNITY_MEMBERS: SocialUserProfile[] = [
     city: "القاهرة · استوديو الرسم",
     topAnime: ["Demon Slayer", "Jujutsu Kaisen", "Violet Evergarden"],
     topCharacters: ["تانجيرو كامادو", "غوجو ساتورو", "ليفاي أكرمان"],
+    topGames: ["The Legend of Zelda: Tears of the Kingdom", "Hollow Knight", "Okami"],
     friendsCount: 15,
     followersCount: 74,
     followingCount: 41,
@@ -162,6 +166,7 @@ export const SEEDED_COMMUNITY_MEMBERS: SocialUserProfile[] = [
     city: "دبي · ساحة التحديات",
     topAnime: ["Naruto Shippuden", "Fullmetal Alchemist", "Death Note"],
     topCharacters: ["إيتاتشي أوتشيها", "L", "روي موستانغ"],
+    topGames: ["Honkai: Star Rail", "Cyberpunk 2077", "Monster Hunter Wilds"],
     friendsCount: 22,
     followersCount: 118,
     followingCount: 30,

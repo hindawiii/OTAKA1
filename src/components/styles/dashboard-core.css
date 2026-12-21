@@ -512,8 +512,6 @@
 .ogd-bento-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: auto;
-  grid-auto-flow: dense;
   align-items: stretch;
   gap: 10px;
 }
@@ -523,15 +521,15 @@
   color: inherit;
   position: relative;
   border-radius: 18px;
-  padding: 13px 12px;
+  padding: 13px 13px;
   min-height: 48px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 10px;
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid var(--otk-border, rgba(255, 255, 255, 0.07));
+  border: 1px solid var(--otk-border, rgba(255, 255, 255, 0.08));
   background: var(--otk-surface-card, rgba(15, 21, 42, 0.94));
   box-shadow: var(--otk-shadow-sm);
   transition:
@@ -540,72 +538,68 @@
     box-shadow 0.2s ease;
 }
 .ogd-bento-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   box-shadow: var(--otk-shadow-card, 0 16px 32px rgba(0, 0, 0, 0.36));
 }
 .ogd-bento-card:active {
   transform: translateY(0) scale(0.99);
 }
 
-/* Mobile (< 640px): Top full (jp) -> Tall welcome (row-span-2) beside stacked en & ar -> Bottom full (drawing) */
+/* Mobile (< 640px): Hero full-width (jp) + balanced equal-height active pair (welcome + drawing) */
 .ogd-bento-jp {
   grid-column: span 2;
-  grid-row: span 1;
+  padding: 15px 15px 13px;
   background:
     radial-gradient(circle at 0% 0%, rgba(231, 76, 60, 0.16), transparent 60%),
     var(--otk-surface-card, rgba(22, 33, 62, 0.78));
-  border-color: rgba(231, 76, 60, 0.24);
+  border-color: rgba(231, 76, 60, 0.26);
 }
 .ogd-bento-jp:hover {
-  border-color: rgba(231, 76, 60, 0.48);
+  border-color: rgba(231, 76, 60, 0.5);
 }
 
 .ogd-bento-welcome {
   grid-column: span 1;
-  grid-row: span 2;
   background:
     radial-gradient(circle at 100% 0%, rgba(225, 29, 72, 0.14), transparent 62%),
-    var(--otk-surface-card, rgba(22, 33, 62, 0.75));
-  border-color: rgba(225, 29, 72, 0.22);
+    var(--otk-surface-card, rgba(22, 33, 62, 0.78));
+  border-color: rgba(225, 29, 72, 0.24);
 }
 .ogd-bento-welcome:hover {
-  border-color: rgba(225, 29, 72, 0.44);
+  border-color: rgba(225, 29, 72, 0.46);
+}
+
+.ogd-bento-drawing {
+  grid-column: span 1;
+  background:
+    radial-gradient(circle at 0% 100%, rgba(155, 89, 182, 0.16), transparent 62%),
+    var(--otk-surface-card, rgba(22, 33, 62, 0.78));
+  border-color: rgba(155, 89, 182, 0.26);
+}
+.ogd-bento-drawing:hover {
+  border-color: rgba(155, 89, 182, 0.48);
 }
 
 .ogd-bento-en {
   grid-column: span 1;
-  grid-row: span 1;
   background:
     radial-gradient(circle at 100% 0%, rgba(52, 152, 219, 0.15), transparent 65%),
-    var(--otk-surface-card, rgba(22, 33, 62, 0.75));
-  border-color: rgba(52, 152, 219, 0.22);
+    var(--otk-surface-card, rgba(22, 33, 62, 0.78));
+  border-color: rgba(52, 152, 219, 0.24);
 }
 .ogd-bento-en:hover {
-  border-color: rgba(52, 152, 219, 0.44);
+  border-color: rgba(52, 152, 219, 0.46);
 }
 
 .ogd-bento-ar {
   grid-column: span 1;
-  grid-row: span 1;
   background:
     radial-gradient(circle at 100% 0%, rgba(39, 174, 96, 0.15), transparent 65%),
-    var(--otk-surface-card, rgba(22, 33, 62, 0.75));
-  border-color: rgba(39, 174, 96, 0.22);
+    var(--otk-surface-card, rgba(22, 33, 62, 0.78));
+  border-color: rgba(39, 174, 96, 0.24);
 }
 .ogd-bento-ar:hover {
-  border-color: rgba(39, 174, 96, 0.44);
-}
-
-.ogd-bento-drawing {
-  grid-column: span 2;
-  grid-row: span 1;
-  background:
-    radial-gradient(circle at 0% 100%, rgba(155, 89, 182, 0.16), transparent 60%),
-    var(--otk-surface-card, rgba(22, 33, 62, 0.78));
-  border-color: rgba(155, 89, 182, 0.24);
-}
-.ogd-bento-drawing:hover {
-  border-color: rgba(155, 89, 182, 0.48);
+  border-color: rgba(39, 174, 96, 0.46);
 }
 
 .ogd-bento-head {
@@ -615,9 +609,9 @@
   gap: 8px;
 }
 .ogd-bento-glyph {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -644,42 +638,55 @@
 }
 .ogd-card-title {
   font-family: var(--otk-font-display, var(--otk-font));
-  font-size: var(--otk-text-lg);
+  font-size: clamp(0.95rem, 3.8vw, 1.08rem);
   font-weight: var(--otk-weight-heading, 600);
-  line-height: var(--otk-leading-heading, 1.32);
-  margin: 0 0 var(--otk-space-title-body, 6px);
+  line-height: 1.35;
+  margin: 0 0 4px;
   color: var(--otk-text, #fff);
-  overflow-wrap: break-word;
-  text-wrap: balance;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ogd-bento-jp .ogd-card-title {
+  font-size: var(--otk-text-lg);
 }
 .ogd-card-desc {
-  font-size: var(--otk-text-sm, 0.84rem);
+  font-size: var(--otk-text-xs, 0.78rem);
   font-weight: 400;
   color: var(--otk-text-secondary, #cbd5e1);
-  line-height: var(--otk-leading-relaxed, 1.64);
+  line-height: 1.55;
   margin: 0;
+  text-align: start;
+}
+.ogd-bento-jp .ogd-card-desc {
+  font-size: var(--otk-text-sm, 0.84rem);
 }
 .ogd-bento-foot {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  row-gap: 4px;
-  column-gap: 6px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   margin-top: auto;
   padding-top: 6px;
+  border-top: 1px solid var(--otk-border-subtle, rgba(255, 255, 255, 0.06));
+}
+.ogd-bento-jp .ogd-bento-foot {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
 }
 .ogd-bento-live {
-  font-size: var(--otk-text-xs, 0.75rem);
+  font-size: var(--otk-text-xs, 0.72rem);
   font-weight: 500;
   color: var(--otk-text-muted);
-  line-height: 1.4;
+  line-height: 1.35;
+  white-space: nowrap;
 }
 .ogd-bento-enter {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  margin-inline-start: auto;
   font-size: var(--otk-text-xs, 0.75rem);
   font-weight: 600;
   color: var(--otk-accent-ink, #4ecdc4);
@@ -692,6 +699,102 @@
 }
 .ogd-bento-card:hover .ogd-bento-enter {
   gap: 6px;
+}
+
+/* Unified Grouped Coming Soon List (Smart Lock surface) */
+.ogd-soon-group {
+  margin-top: 14px;
+}
+.ogd-soon-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding-inline: 4px;
+  font-size: var(--otk-text-xs, 0.75rem);
+  font-weight: 600;
+  color: var(--otk-text-muted, #94a3b8);
+}
+.ogd-soon-list {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--otk-border, rgba(255, 255, 255, 0.08));
+  background: var(--otk-surface-card, rgba(15, 21, 42, 0.88));
+}
+.ogd-soon-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 11px 14px;
+  text-decoration: none;
+  color: inherit;
+  border-bottom: 1px solid var(--otk-border-subtle, rgba(255, 255, 255, 0.06));
+  transition: background 0.16s ease;
+}
+.ogd-soon-row:last-child {
+  border-bottom: none;
+}
+.ogd-soon-row:hover {
+  background: var(--otk-surface-soft, rgba(255, 255, 255, 0.04));
+}
+.ogd-soon-row:focus-visible {
+  outline: 2px solid var(--otk-accent, #4ecdc4);
+  outline-offset: -2px;
+}
+.ogd-soon-glyph {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--otk-text-sm, 0.88rem);
+  font-weight: 600;
+  color: var(--otk-text-secondary, #cbd5e1);
+  background: var(--otk-surface-soft, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--otk-border, rgba(255, 255, 255, 0.09));
+  flex-shrink: 0;
+}
+.ogd-soon-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.ogd-soon-title {
+  font-size: var(--otk-text-sm, 0.9rem);
+  font-weight: 600;
+  color: var(--otk-text-secondary, #e2e8f0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ogd-soon-desc {
+  font-size: var(--otk-text-xs, 0.74rem);
+  color: var(--otk-text-muted, #94a3b8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ogd-soon-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--otk-text-muted, #94a3b8);
+  flex-shrink: 0;
+}
+.ogd-soon-badge {
+  font-size: var(--otk-text-xs, 0.72rem);
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--otk-border, rgba(148, 163, 184, 0.22));
+  color: var(--otk-text-muted, #94a3b8);
+  white-space: nowrap;
 }
 
 /* Profile responsive 2-column grid */
@@ -713,9 +816,9 @@
 .ogd-profile-header {
   position: relative;
   text-align: center;
-  padding: 0 0 16px;
-  margin: 4px 0 12px;
-  border-radius: 24px;
+  padding: 0 0 13px;
+  margin: 2px 0 10px;
+  border-radius: 20px;
   overflow: hidden;
   isolation: isolate;
   border: 1px solid var(--otk-border, rgba(255, 255, 255, 0.07));
@@ -1025,14 +1128,14 @@
 
 /* Achievements grid */
 .ogd-badges-section {
-  margin: 0 0 var(--otk-space-section-gap, 16px);
+  margin: 0 0 12px;
 }
 .ogd-badges-section h3,
 .ogd-lists-section h3 {
   font-family: var(--otk-font-display, var(--otk-font));
   font-size: var(--otk-text-lg);
   font-weight: var(--otk-weight-medium, 500);
-  margin: 0 0 var(--otk-space-text-card, 12px);
+  margin: 0 0 9px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1051,43 +1154,43 @@
 }
 .ogd-badges-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 @media (min-width: 560px) {
   .ogd-badges-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 .ogd-badge-item {
   background: var(--otk-surface-card, rgba(15, 21, 42, 0.94));
   isolation: isolate;
   border: 1px solid var(--otk-border, rgba(255, 255, 255, 0.07));
-  border-radius: 14px;
-  padding: 12px 10px;
+  border-radius: 13px;
+  padding: 10px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--otk-space-title-body, 6px);
+  gap: 5px;
   text-align: center;
-  min-height: 98px;
+  min-height: 88px;
   box-shadow: var(--otk-shadow-sm);
   transition:
     transform 0.2s ease,
     opacity 0.2s ease;
 }
 .ogd-badge-ico {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   border: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: var(--otk-surface-soft, rgba(255, 255, 255, 0.06));
   color: var(--otk-text-muted, #94a3b8);
-  margin-bottom: var(--otk-space-title-body, 6px);
+  margin-bottom: 4px;
   flex-shrink: 0;
 }
 .ogd-badge-item strong {
@@ -1137,26 +1240,26 @@
 
 /* Grouped Material Tracking Lists */
 .ogd-lists-section {
-  margin: 0 0 14px;
+  margin: 0 0 12px;
 }
 .ogd-lists-group {
   background: var(--otk-surface-card, rgba(15, 21, 42, 0.94));
   isolation: isolate;
   border: 1px solid var(--otk-border, rgba(255, 255, 255, 0.07));
-  border-radius: 18px;
+  border-radius: 16px;
   overflow: hidden;
   box-shadow: var(--otk-shadow-sm);
 }
 .ogd-list-row {
   width: 100%;
-  min-height: 60px;
-  padding: 12px 14px;
+  min-height: 52px;
+  padding: 10px 12px;
   background: transparent;
   border: none;
   border-bottom: 1px solid var(--otk-border-subtle, rgba(255, 255, 255, 0.07));
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   color: inherit;
   font-family: inherit;
   text-align: start;
@@ -1170,9 +1273,9 @@
   background: var(--otk-surface-soft, rgba(255, 255, 255, 0.05));
 }
 .ogd-list-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1312,49 +1415,32 @@
     padding-inline: 18px;
   }
   .ogd-bento-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-auto-rows: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
   .ogd-bento-card {
-    padding: 14px 15px;
+    padding: 15px 16px;
   }
   .ogd-bento-jp {
-    grid-column: span 4;
-    grid-row: span 2;
-    padding: 16px 18px;
-  }
-  .ogd-bento-welcome {
     grid-column: span 2;
-    grid-row: span 2;
+    padding: 18px 20px;
   }
-  .ogd-bento-en {
-    grid-column: span 3;
-    grid-row: span 1;
+  .ogd-bento-foot {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
-  .ogd-bento-ar {
-    grid-column: span 3;
-    grid-row: span 1;
-  }
-  .ogd-bento-drawing {
-    grid-column: span 6;
-    grid-row: span 1;
+  .ogd-soon-list {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: 16px;
-    padding: 15px 18px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .ogd-bento-drawing .ogd-bento-head {
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
+  .ogd-soon-row {
+    border-bottom: none;
+    border-inline-end: 1px solid var(--otk-border-subtle, rgba(255, 255, 255, 0.06));
   }
-  .ogd-bento-drawing .ogd-bento-foot {
-    flex-direction: column;
-    align-items: flex-end;
-    margin-top: 0;
-    padding-top: 0;
+  .ogd-soon-row:nth-child(2n),
+  .ogd-soon-row:last-child {
+    border-inline-end: none;
   }
 }
 
@@ -1380,49 +1466,27 @@
     gap: 14px;
   }
   .ogd-bento-jp {
-    grid-column: span 5;
-    grid-row: span 2;
+    grid-column: span 6;
     padding: 20px;
   }
   .ogd-bento-jp .ogd-bento-glyph {
-    width: 46px;
-    height: 46px;
+    width: 44px;
+    height: 44px;
   }
   .ogd-bento-jp .ogd-card-title {
     font-size: var(--otk-text-xl, 1.25rem);
   }
-  .ogd-bento-welcome {
-    grid-column: span 4;
-    grid-row: span 1;
-    padding: 16px;
-  }
-  .ogd-bento-en {
-    grid-column: span 3;
-    grid-row: span 1;
-    padding: 16px;
-  }
+  .ogd-bento-welcome,
+  .ogd-bento-drawing,
+  .ogd-bento-en,
   .ogd-bento-ar {
     grid-column: span 3;
-    grid-row: span 1;
-    padding: 16px;
+    padding: 18px;
   }
-  .ogd-bento-drawing {
-    grid-column: span 4;
-    grid-row: span 1;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    padding: 16px;
-  }
-  .ogd-bento-drawing .ogd-bento-head {
-    flex-direction: row;
-    justify-content: space-between;
-  }
-  .ogd-bento-drawing .ogd-bento-foot {
+  .ogd-bento-foot {
     flex-direction: row;
     align-items: center;
-    margin-top: auto;
-    padding-top: 6px;
+    justify-content: space-between;
   }
 
   .ogd-profile-layout {

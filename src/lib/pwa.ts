@@ -50,9 +50,9 @@ export function initPwaClient(): void {
     notifyListeners();
   });
 
-  if ("serviceWorker" in navigator) {
+  if (import.meta.env.PROD && "serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js").catch(() => {
-      /* ignore registration error in unsupported dev contexts */
+      /* ignore registration error in unsupported contexts */
     });
   }
 }
@@ -128,9 +128,19 @@ export function dismissInstallCapsulePermanently(): void {
   notifyListeners();
 }
 
+export function isEmbeddedFrame(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
 export function isInstallCapsuleEligible(): boolean {
   if (typeof window === "undefined") return false;
   if (isStandaloneApp()) return false;
+  if (isEmbeddedFrame()) return false;
   try {
     if (window.localStorage.getItem(DISMISSED_KEY) === "1") return false;
     const rawSnooze = window.localStorage.getItem(SNOOZE_KEY);

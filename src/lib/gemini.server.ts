@@ -40,8 +40,8 @@ export function formatGeminiError(err: unknown, locale: "ar" | "en" = "ar"): str
     /API_KEY_INVALID|PERMISSION_DENIED/i.test(msg)
   ) {
     return isEn
-      ? "Could not verify the Gemini API key. Please check your key in Settings > Secrets."
-      : "تعذر التحقق من مفتاح Gemini API. يرجى التحقق من المفتاح في Settings > Secrets.";
+      ? "Could not verify the AI service credentials. Please try again later."
+      : "تعذر التحقق من إعدادات خدمة الذكاء الاصطناعي. يرجى المحاولة لاحقاً.";
   }
   if (status === 429 || /RESOURCE_EXHAUSTED/i.test(msg)) {
     return isEn

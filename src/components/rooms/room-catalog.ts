@@ -3,7 +3,6 @@ import {
   BookOpen,
   Compass,
   HelpCircle,
-  Image as ImageIcon,
   Languages,
   ListChecks,
   MessageSquare,
@@ -17,9 +16,11 @@ import type { LucideIcon } from "lucide-react";
 import type { Locale } from "@/lib/i18n/types";
 
 export type RoomId = "jp" | "en" | "ar" | "welcome" | "drawing";
+export type RoomStatus = "active" | "coming_soon";
 
 export type RoomMeta = {
   id: RoomId;
+  status: RoomStatus;
   badgeText: string;
   Icon: LucideIcon;
   title: string;
@@ -42,6 +43,7 @@ export type RoomMeta = {
 export const ROOMS: Record<RoomId, RoomMeta> = {
   jp: {
     id: "jp",
+    status: "active",
     badgeText: "あ",
     Icon: BookOpen,
     title: "تعلم اليابانية",
@@ -67,6 +69,7 @@ export const ROOMS: Record<RoomId, RoomMeta> = {
   },
   en: {
     id: "en",
+    status: "coming_soon",
     badgeText: "En",
     Icon: Languages,
     title: "تعلم الإنجليزية",
@@ -92,6 +95,7 @@ export const ROOMS: Record<RoomId, RoomMeta> = {
   },
   ar: {
     id: "ar",
+    status: "coming_soon",
     badgeText: "ع",
     Icon: BookOpen,
     title: "العربية الفصحى",
@@ -117,13 +121,14 @@ export const ROOMS: Record<RoomId, RoomMeta> = {
   },
   welcome: {
     id: "welcome",
+    status: "active",
     badgeText: "01",
     Icon: Compass,
     title: "استقبال الجدد",
     shortTitle: "الاستقبال",
     desc: "دليل البداية · تحديد المسار · قواعد الساحة · نظرة عامة",
-    statNum: "124",
-    statLabel: "نشط",
+    statNum: "3",
+    statLabel: "غرف نشطة",
     color: "#e11d48",
     colorAlt: "#be123c",
     inkColor: "var(--otk-coral-ink, #ff8e8e)",
@@ -131,41 +136,45 @@ export const ROOMS: Record<RoomId, RoomMeta> = {
       { Icon: ListChecks, label: "الدليل", labelEn: "Guide" },
       { Icon: HelpCircle, label: "المسار", labelEn: "Path" },
       { Icon: ShieldCheck, label: "القواعد", labelEn: "Rules" },
-      { Icon: Users, label: "المجتمع", labelEn: "Community" },
+      { Icon: Users, label: "المجتمع", labelEn: "Overview" },
     ],
     en: {
       title: "Newcomers Lobby",
       shortTitle: "Welcome",
-      desc: "Starter Guide · Choose Your Path · Arena Rules · Overview",
-      statLabel: "active",
+      desc: "Starter Guide · Choose Your Path · Arena Rules · Live Status",
+      statLabel: "Live Rooms",
     },
   },
   drawing: {
     id: "drawing",
+    status: "active",
     badgeText: "Art",
     Icon: Palette,
     title: "تعلم الرسم",
     shortTitle: "الرسم",
-    desc: "دروس الرسم · المعرض · التحديات · تتبع التقدم",
-    statNum: "67",
-    statLabel: "رسام",
+    desc: "4 مراحل عملية · 16 درساً · حفظ محلي حقيقي",
+    statNum: "16",
+    statLabel: "درساً",
     color: "#9333ea",
     colorAlt: "#7e22ce",
     inkColor: "var(--otk-purple-ink, #d8b4fe)",
     tabs: [
-      { Icon: Pencil, label: "الدروس", labelEn: "Lessons" },
-      { Icon: ImageIcon, label: "المعرض", labelEn: "Gallery" },
-      { Icon: Target, label: "التحديات", labelEn: "Challenges" },
-      { Icon: BarChart3, label: "مستواي", labelEn: "Progress" },
+      { Icon: Pencil, label: "المسار", labelEn: "Path" },
+      { Icon: Target, label: "المؤقت", labelEn: "Timer" },
+      { Icon: BarChart3, label: "تقدمي", labelEn: "Progress" },
     ],
     en: {
       title: "Drawing Studio",
       shortTitle: "Drawing",
-      desc: "Drawing Lessons · Gallery · Weekly Challenges · Progress",
-      statLabel: "artists",
+      desc: "4 structured phases · 16 lessons · real local progress",
+      statLabel: "lessons",
     },
   },
 };
+
+export function isRoomLocked(roomId: RoomId): boolean {
+  return ROOMS[roomId]?.status === "coming_soon";
+}
 
 export function localizeRoomMeta(room: RoomMeta, locale: Locale = "ar") {
   if (locale === "en") {

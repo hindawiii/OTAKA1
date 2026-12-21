@@ -4,6 +4,7 @@ import {
   Award,
   CheckCircle2,
   Ear,
+  Gauge,
   Heart,
   Play,
   RotateCcw,
@@ -15,34 +16,22 @@ import {
 } from "lucide-react";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { interpolate, useI18n } from "@/lib/i18n";
-import { speak, type SpeakLang } from "@/lib/speak";
-import { recordLearningGameScore } from "@/lib/language-progress";
+import { speak, speakSlow } from "@/lib/speak";
+import { recordGameResult } from "@/lib/game-records";
+import {
+  buildDynamicJpListenPool,
+  loadJpMistakeIds,
+  recordJpCurriculumOutcome,
+  type DynamicListenQuestion,
+} from "@/lib/jp-game-deck";
+import { loadRoomProgress } from "@/lib/language-progress";
 
 type TrackChoice = "jp" | "en" | "mix";
 type GamePhase = "TITLE_MENU" | "PLAYING" | "ROUND_SUMMARY";
 
-interface ListenOption {
-  label: string;
-  sub?: string;
-}
-
-interface ListenQuestion {
-  id: string;
-  track: "jp" | "en";
-  lang: SpeakLang;
-  badge: string;
-  badgeEn: string;
-  speakText: string;
-  targetDisplay: string;
-  meaningAr: string;
-  meaningEn: string;
-  options: ListenOption[];
-  optionsEn?: ListenOption[];
-  correctIdx: number;
-}
+type ListenQuestion = DynamicListenQuestion;
 
 const PREF_SOUND_KEY = "ogd:pref:sound";
-const GLOBAL_BEST_KEY = "otaka:games:best";
 const TOTAL_ROUNDS = 8;
 
 const LISTEN_POOL: ListenQuestion[] = [
@@ -377,30 +366,42 @@ export default function ListenPickGame({ onClose }: { onClose: () => void }) {
   const [correctCount, setCorrectCount] = useState(0);
   const [pickedIdx, setPickedIdx] = useState<number | null>(null);
   const [isNewBest, setIsNewBest] = useState(false);
+  const [newlyPracticedCount, setNewlyPracticedCount] = useState(0);
 
   const speakTimeoutRef = useRef<number | null>(null);
   const currentQ = questions[roundIdx] ?? null;
 
   const persistBest = useCallback((finalScore: number) => {
-    if (typeof window === "undefined") return;
-    try {
-      const prev = Number(window.localStorage.getItem(GLOBAL_BEST_KEY) || "0");
-      if (finalScore > (Number.isFinite(prev) ? prev : 0)) {
-        window.localStorage.setItem(GLOBAL_BEST_KEY, String(finalScore));
-        setIsNewBest(true);
-      }
-      recordLearningGameScore(finalScore);
-    } catch {
-      // Ignore storage errors
+    const result = recordGameResult("g_listen", finalScore);
+    if (result.isNewGameBest) {
+      setIsNewBest(true);
     }
   }, []);
 
   const startSession = useCallback((selectedTrack: TrackChoice) => {
-    const filtered =
-      selectedTrack === "mix"
-        ? LISTEN_POOL
-        : LISTEN_POOL.filter((item) => item.track === selectedTrack);
-    const picked = shuffle(filtered).slice(0, Math.min(TOTAL_ROUNDS, filtered.length));
+    const practicedSet = new Set(loadRoomProgress("jp").practicedIds);
+    const mistakeSet = new Set(loadJpMistakeIds());
+    const enPool = LISTEN_POOL.filter((item) => item.track === "en");
+
+    let picked: ListenQuestion[];
+    if (selectedTrack === "jp") {
+      const dynamicJp = buildDynamicJpListenPool(practicedSet, mistakeSet, TOTAL_ROUNDS);
+      picked =
+        dynamicJp.length > 0
+          ? dynamicJp
+          : shuffle(LISTEN_POOL.filter((item) => item.track === "jp"));
+    } else if (selectedTrack === "mix") {
+      const dynamicJp = buildDynamicJpListenPool(practicedSet, mistakeSet, 4);
+      const jpPart =
+        dynamicJp.length > 0
+          ? dynamicJp
+          : shuffle(LISTEN_POOL.filter((item) => item.track === "jp")).slice(0, 4);
+      const enPart = shuffle(enPool).slice(0, Math.max(0, TOTAL_ROUNDS - jpPart.length));
+      picked = shuffle([...jpPart, ...enPart]);
+    } else {
+      picked = shuffle(enPool).slice(0, Math.min(TOTAL_ROUNDS, enPool.length));
+    }
+
     setQuestions(picked);
     setRoundIdx(0);
     setLives(3);
@@ -410,6 +411,7 @@ export default function ListenPickGame({ onClose }: { onClose: () => void }) {
     setCorrectCount(0);
     setPickedIdx(null);
     setIsNewBest(false);
+    setNewlyPracticedCount(0);
     setPhase("PLAYING");
   }, []);
 
@@ -450,6 +452,16 @@ export default function ListenPickGame({ onClose }: { onClose: () => void }) {
     setPickedIdx(optIdx);
     const ok = optIdx === currentQ.correctIdx;
     playFx(ok, soundOn);
+
+    if (currentQ.curriculumId) {
+      const outcome = recordJpCurriculumOutcome({
+        itemId: currentQ.curriculumId,
+        correct: ok,
+      });
+      if (outcome.newlyPracticed) {
+        setNewlyPracticedCount((c) => c + 1);
+      }
+    }
 
     if (ok) {
       const nextStreak = streak + 1;
@@ -582,14 +594,24 @@ export default function ListenPickGame({ onClose }: { onClose: () => void }) {
                 {locale === "en" ? currentQ.badgeEn : currentQ.badge} ·{" "}
                 {currentQ.track === "jp" ? lp.jpLabel : lp.enLabel}
               </div>
-              <button
-                type="button"
-                className="gr-listen-trigger"
-                onClick={() => speak(currentQ.speakText, currentQ.lang)}
-              >
-                <Volume2 size={24} aria-hidden="true" />
-                <span>{lp.listenTrigger}</span>
-              </button>
+              <div className="gr-listen-controls">
+                <button
+                  type="button"
+                  className="gr-listen-trigger"
+                  onClick={() => speak(currentQ.speakText, currentQ.lang)}
+                >
+                  <Volume2 size={22} aria-hidden="true" />
+                  <span>{lp.listenTrigger}</span>
+                </button>
+                <button
+                  type="button"
+                  className="gr-listen-slow"
+                  onClick={() => speakSlow(currentQ.speakText, currentQ.lang)}
+                >
+                  <Gauge size={18} aria-hidden="true" />
+                  <span>{lp.slowTrigger}</span>
+                </button>
+              </div>
               {pickedIdx !== null && (
                 <div className="gr-listen-reveal">{currentQ.targetDisplay}</div>
               )}
@@ -650,6 +672,14 @@ export default function ListenPickGame({ onClose }: { onClose: () => void }) {
               {isNewBest && <span className="lr-new-record">{mg.newRecord}</span>}
               <h3>{lives > 0 ? lp.winTitle : lp.outOfLivesTitle}</h3>
               <p>{mg.pointsAddedNote}</p>
+              {newlyPracticedCount > 0 && (
+                <div className="lr-sync-badge">
+                  <CheckCircle2 size={14} aria-hidden="true" />
+                  <span>
+                    {interpolate(mg.curriculumSyncedNote, { count: newlyPracticedCount })}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="lr-result-stats tabular-nums">

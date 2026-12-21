@@ -1,24 +1,13 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import {
-  BellRing,
-  CheckCircle2,
-  Download,
-  Maximize2,
-  Monitor,
-  MoreVertical,
-  PlusSquare,
-  Share,
-  Smartphone,
-  X,
-  Zap,
-} from "lucide-react";
+import { Download, Monitor, MoreVertical, PlusSquare, Share, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import {
   detectInstallPlatform,
   dismissInstallCapsulePermanently,
   getDeferredInstallPrompt,
   isInstallCapsuleEligible,
+  isIosDevice,
   isStandaloneApp,
   snoozeInstallCapsule,
   subscribePwaState,
@@ -44,18 +33,9 @@ export default function PwaInstallCapsule({
   const [closing, setClosing] = useState(false);
   const [nearBottom, setNearBottom] = useState(false);
   const [hasNativePrompt, setHasNativePrompt] = useState(false);
-  const [internalGuideOpen, setInternalGuideOpen] = useState(false);
-  const [guidePlatform, setGuidePlatform] = useState<InstallPlatform>(() =>
-    typeof window !== "undefined" ? detectInstallPlatform() : "android",
-  );
-
-  const PLATFORM_OPTIONS: Array<{ id: InstallPlatform; label: string }> = [
-    { id: "android", label: "Android" },
-    { id: "ios", label: "iPhone / iPad" },
-    { id: "desktop", label: pwa.desktopLabel },
-  ];
-
-  const isGuideVisible = guideOpen || internalGuideOpen;
+  const [isIos, setIsIos] = useState(false);
+  const [showIosInlineHint, setShowIosInlineHint] = useState(false);
+  const [guidePlatform, setGuidePlatform] = useState<InstallPlatform>("android");
 
   useEffect(() => {
     const sync = () => {
@@ -63,14 +43,39 @@ export default function PwaInstallCapsule({
       setHasNativePrompt(Boolean(getDeferredInstallPrompt()));
     };
     sync();
+    setIsIos(isIosDevice());
     setGuidePlatform(detectInstallPlatform());
     const unsub = subscribePwaState(sync);
-    const timer = window.setTimeout(() => {
+
+    let settled = false;
+    let earliestPassed = false;
+    const reveal = () => {
+      if (settled) return;
+      settled = true;
       setReadyToShow(true);
-    }, 2000);
+      cleanupEngagement();
+    };
+    const onEngage = () => {
+      if (earliestPassed) reveal();
+    };
+    const cleanupEngagement = () => {
+      window.removeEventListener("scroll", onEngage);
+      window.removeEventListener("pointerdown", onEngage);
+      window.removeEventListener("keydown", onEngage);
+    };
+    window.addEventListener("scroll", onEngage, { passive: true });
+    window.addEventListener("pointerdown", onEngage, { passive: true });
+    window.addEventListener("keydown", onEngage, { passive: true });
+
+    const minTimer = window.setTimeout(() => {
+      earliestPassed = true;
+    }, 4500);
+    const maxTimer = window.setTimeout(reveal, 12000);
     return () => {
       unsub();
-      window.clearTimeout(timer);
+      cleanupEngagement();
+      window.clearTimeout(minTimer);
+      window.clearTimeout(maxTimer);
     };
   }, []);
 
@@ -78,7 +83,8 @@ export default function PwaInstallCapsule({
     if (typeof window === "undefined") return;
     const checkScrollBottom = () => {
       const doc = document.documentElement;
-      const scrollable = doc.scrollHeight - window.innerHeight;
+      const viewportH = window.visualViewport?.height ?? window.innerHeight;
+      const scrollable = doc.scrollHeight - viewportH;
       if (window.innerWidth < 1024 && scrollable > 220) {
         setNearBottom(window.scrollY >= scrollable - 130);
       } else {
@@ -88,24 +94,23 @@ export default function PwaInstallCapsule({
     checkScrollBottom();
     window.addEventListener("scroll", checkScrollBottom, { passive: true });
     window.addEventListener("resize", checkScrollBottom, { passive: true });
+    window.visualViewport?.addEventListener("resize", checkScrollBottom, { passive: true });
     return () => {
       window.removeEventListener("scroll", checkScrollBottom);
       window.removeEventListener("resize", checkScrollBottom);
+      window.visualViewport?.removeEventListener("resize", checkScrollBottom);
     };
   }, []);
 
   useEffect(() => {
-    if (!isGuideVisible) return;
+    if (!guideOpen) return;
     setGuidePlatform(detectInstallPlatform());
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setInternalGuideOpen(false);
-        onGuideClose?.();
-      }
+      if (e.key === "Escape") onGuideClose?.();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isGuideVisible, onGuideClose]);
+  }, [guideOpen, onGuideClose]);
 
   const handleCloseAnimated = (mode: "later" | "exit") => {
     setClosing(true);
@@ -113,6 +118,7 @@ export default function PwaInstallCapsule({
       if (mode === "later") snoozeInstallCapsule();
       else dismissInstallCapsulePermanently();
       setEligible(false);
+      setShowIosInlineHint(false);
       setClosing(false);
     }, 220);
   };
@@ -122,7 +128,6 @@ export default function PwaInstallCapsule({
       const outcome = await triggerNativeInstall();
       if (outcome === "accepted") {
         setEligible(false);
-        setInternalGuideOpen(false);
         onGuideClose?.();
         return;
       }
@@ -131,28 +136,51 @@ export default function PwaInstallCapsule({
         return;
       }
     }
-    setInternalGuideOpen(true);
+    if (isIos) {
+      setShowIosInlineHint((prev) => !prev);
+      return;
+    }
+    handleCloseAnimated("later");
   };
 
-  const closeGuide = () => {
-    setInternalGuideOpen(false);
-    onGuideClose?.();
-  };
-
-  const showCapsule = eligible && readyToShow && !suppress && !isStandaloneApp();
+  // Auto-capsule appears ONLY when direct 1-tap install is supported or on iOS Safari.
+  const canSmartInstall = hasNativePrompt || isIos;
+  const showCapsule = eligible && readyToShow && canSmartInstall && !suppress && !isStandaloneApp();
 
   useEffect(() => {
-    if (!showCapsule || isGuideVisible) return;
+    if (!showCapsule || guideOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        handleCloseAnimated("later");
-      }
+      if (e.key === "Escape") handleCloseAnimated("later");
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [showCapsule, isGuideVisible]);
+  }, [showCapsule, guideOpen]);
 
   if (typeof document === "undefined") return null;
+
+  const renderQuickHint = (platform: InstallPlatform) => {
+    if (platform === "ios") {
+      return (
+        <p className="ogd-pwa-inline-hint">
+          {pwa.iosQuickHintPre} <Share size={14} className="ogd-pwa-inline-ico" />{" "}
+          {pwa.iosQuickHintMid} <PlusSquare size={14} className="ogd-pwa-inline-ico" />{" "}
+          <strong>{pwa.iosQuickHintPost}</strong>
+        </p>
+      );
+    }
+    if (platform === "android") {
+      return (
+        <p className="ogd-pwa-inline-hint">
+          <MoreVertical size={14} className="ogd-pwa-inline-ico" /> {pwa.androidQuickHint}
+        </p>
+      );
+    }
+    return (
+      <p className="ogd-pwa-inline-hint">
+        <Monitor size={14} className="ogd-pwa-inline-ico" /> {pwa.desktopQuickHint}
+      </p>
+    );
+  };
 
   return (
     <>
@@ -189,6 +217,8 @@ export default function PwaInstallCapsule({
               </button>
             </div>
 
+            {showIosInlineHint && !hasNativePrompt && renderQuickHint("ios")}
+
             <div className="ogd-pwa-cap-actions">
               <button
                 type="button"
@@ -196,7 +226,7 @@ export default function PwaInstallCapsule({
                 onClick={() => void handleInstallClick()}
                 aria-label={hasNativePrompt ? pwa.installNowAria : pwa.installTitle}
               >
-                <Download size={16} />
+                {hasNativePrompt ? <Download size={16} /> : <Share size={16} />}
                 <span>{pwa.installNowBtn}</span>
               </button>
               <button
@@ -211,11 +241,11 @@ export default function PwaInstallCapsule({
           document.body,
         )}
 
-      {isGuideVisible &&
+      {guideOpen &&
         createPortal(
-          <div className="ogd-pwa-guide-backdrop" onClick={closeGuide}>
+          <div className="ogd-pwa-guide-backdrop" onClick={() => onGuideClose?.()}>
             <div
-              className="ogd-pwa-guide-card"
+              className="ogd-pwa-guide-card ogd-pwa-guide-card--compact"
               role="dialog"
               aria-modal="true"
               aria-label={pwa.guideDialogAria}
@@ -232,135 +262,30 @@ export default function PwaInstallCapsule({
                   />
                   <div className="ogd-pwa-guide-brand-copy">
                     <h3>{pwa.installTitle}</h3>
-                    <p>{pwa.guideSubtitle}</p>
+                    <p>{pwa.capsuleSub}</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   className="ogd-pwa-guide-close"
-                  onClick={closeGuide}
+                  onClick={() => onGuideClose?.()}
                   aria-label={pwa.closeGuideAria}
                 >
                   <X size={18} />
                 </button>
               </div>
 
-              <div className="ogd-pwa-guide-perks">
-                <div className="ogd-pwa-perk-row">
-                  <Zap size={15} />
-                  <span>{pwa.perkFast}</span>
-                </div>
-                <div className="ogd-pwa-perk-row">
-                  <Maximize2 size={15} />
-                  <span>{pwa.perkFullscreen}</span>
-                </div>
-                <div className="ogd-pwa-perk-row">
-                  <BellRing size={15} />
-                  <span>{pwa.perkAlerts}</span>
-                </div>
-              </div>
-
-              {hasNativePrompt ? (
-                <div className="ogd-pwa-native-ready">
-                  <CheckCircle2 size={18} />
-                  <span>{pwa.nativeReady}</span>
-                </div>
-              ) : (
-                <>
-                  <div
-                    className="ogd-pwa-platform-tabs"
-                    role="tablist"
-                    aria-label={pwa.platformTabsAria}
-                  >
-                    {PLATFORM_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={guidePlatform === opt.id}
-                        className={guidePlatform === opt.id ? "active" : ""}
-                        onClick={() => setGuidePlatform(opt.id)}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {guidePlatform === "ios" && (
-                    <ol className="ogd-pwa-guide-steps tabular-nums">
-                      <li>
-                        <span className="ogd-pwa-step-badge">1</span>
-                        <span>
-                          {pwa.iosStep1Pre} <Share size={14} className="ogd-pwa-inline-ico" />{" "}
-                          {pwa.iosStep1Post}
-                        </span>
-                      </li>
-                      <li>
-                        <span className="ogd-pwa-step-badge">2</span>
-                        <span>
-                          {pwa.iosStep2Pre} <strong>{pwa.iosStep2Bold}</strong>{" "}
-                          <PlusSquare size={14} className="ogd-pwa-inline-ico" />.
-                        </span>
-                      </li>
-                      <li>
-                        <span className="ogd-pwa-step-badge">3</span>
-                        <span>
-                          {pwa.iosStep3Pre} <strong>{pwa.iosStep3Bold}</strong> {pwa.iosStep3Post}
-                        </span>
-                      </li>
-                    </ol>
-                  )}
-
-                  {guidePlatform === "android" && (
-                    <ol className="ogd-pwa-guide-steps tabular-nums">
-                      <li>
-                        <span className="ogd-pwa-step-badge">1</span>
-                        <span>
-                          {pwa.androidStep1Pre}{" "}
-                          <MoreVertical size={14} className="ogd-pwa-inline-ico" />{" "}
-                          {pwa.androidStep1Post}
-                        </span>
-                      </li>
-                      <li>
-                        <span className="ogd-pwa-step-badge">2</span>
-                        <span>
-                          {pwa.androidStep2Pre} <strong>{pwa.androidStep2Bold1}</strong>{" "}
-                          {pwa.androidStep2Or} <strong>{pwa.androidStep2Bold2}</strong>.
-                        </span>
-                      </li>
-                      <li>
-                        <span className="ogd-pwa-step-badge">3</span>
-                        <span>{pwa.androidStep3}</span>
-                      </li>
-                    </ol>
-                  )}
-
-                  {guidePlatform === "desktop" && (
-                    <ol className="ogd-pwa-guide-steps tabular-nums">
-                      <li>
-                        <span className="ogd-pwa-step-badge">1</span>
-                        <span>
-                          {pwa.desktopStep1Pre} <Monitor size={14} className="ogd-pwa-inline-ico" />{" "}
-                          {pwa.desktopStep1Post}
-                        </span>
-                      </li>
-                      <li>
-                        <span className="ogd-pwa-step-badge">2</span>
-                        <span>
-                          {pwa.desktopStep2Pre} <strong>{pwa.desktopStep2Bold}</strong>{" "}
-                          {pwa.desktopStep2Post}
-                        </span>
-                      </li>
-                    </ol>
-                  )}
-                </>
-              )}
+              {!hasNativePrompt && renderQuickHint(guidePlatform)}
 
               <div className="ogd-pwa-guide-actions">
-                <button type="button" className="ogd-pwa-guide-later" onClick={closeGuide}>
-                  {hasNativePrompt ? pwa.laterBtn : dict.common.close}
+                <button
+                  type="button"
+                  className="ogd-pwa-guide-later"
+                  onClick={() => onGuideClose?.()}
+                >
+                  {dict.common.close}
                 </button>
-                {hasNativePrompt ? (
+                {hasNativePrompt && (
                   <button
                     type="button"
                     className="ogd-pwa-guide-ok"
@@ -368,11 +293,6 @@ export default function PwaInstallCapsule({
                   >
                     <Download size={15} />
                     <span>{pwa.installNowBtn}</span>
-                  </button>
-                ) : (
-                  <button type="button" className="ogd-pwa-guide-ok" onClick={closeGuide}>
-                    <Smartphone size={15} />
-                    <span>{pwa.understoodBtn}</span>
                   </button>
                 )}
               </div>

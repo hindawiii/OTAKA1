@@ -9,10 +9,9 @@ export type AnimeRecommendation = {
   tags: string[];
 };
 
-const MISSING_KEY_MSG_AR =
-  "خدمة الذكاء الاصطناعي غير مفعّلة حالياً. يرجى ضبط مفتاح GEMINI_API_KEY في Settings > Secrets.";
-const MISSING_KEY_MSG_EN =
-  "AI service is currently unavailable. Please configure GEMINI_API_KEY in Settings > Secrets.";
+const MAX_TRANSLATE_LENGTH = 4000;
+const MISSING_KEY_MSG_AR = "خدمة الذكاء الاصطناعي غير مفعّلة حالياً. يرجى المحاولة لاحقاً.";
+const MISSING_KEY_MSG_EN = "AI service is currently unavailable. Please try again later.";
 
 export const translateText = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => {
@@ -27,7 +26,15 @@ export const translateText = createServerFn({ method: "POST" })
         : target.toLowerCase().startsWith("en")
           ? "en"
           : "ar";
-    return { text: i.text.trim(), target, locale };
+    const trimmed = i.text.trim();
+    if (trimmed.length > MAX_TRANSLATE_LENGTH) {
+      throw new Error(
+        locale === "en"
+          ? `Text exceeds maximum length of ${MAX_TRANSLATE_LENGTH} characters.`
+          : `النص يتجاوز الحد الأقصى المسموح (${MAX_TRANSLATE_LENGTH} حرف).`,
+      );
+    }
+    return { text: trimmed, target, locale };
   })
   .handler(async ({ data }) => {
     const [

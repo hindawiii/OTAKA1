@@ -1,8 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BookOpen, ChevronRight, Layers, Volume2, VolumeX, X, Zap } from "lucide-react";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { interpolate, useI18n } from "@/lib/i18n";
+import { recordGameResult } from "@/lib/game-records";
+import {
+  buildDynamicJpDashDeck,
+  loadJpMistakeIds,
+  recordJpCurriculumOutcome,
+} from "@/lib/jp-game-deck";
+import { loadRoomProgress } from "@/lib/language-progress";
 import { speak, type SpeakLang } from "@/lib/speak";
 import {
   DASH_DURATION_SEC,
@@ -13,13 +20,16 @@ import {
   JP_DUELS,
   JP_QUOTES,
   PREF_SOUND_KEY,
+  pickSessionSlice,
   readBestScore,
   scrambleTokens,
   shuffleList,
   writeBestScore,
   type DashQuestion,
   type DiscoveryItem,
+  type DuelQuestion,
   type GameMode,
+  type QuoteRound,
 } from "./quiz/quiz-bank";
 import { QuizLobbyView, QuizResultsView, type QuizModeMeta } from "./quiz/QuizLobbyAndResults";
 import { DashModeView, QuoteBuilderModeView, VocabDuelModeView } from "./quiz/QuizModeViews";
@@ -55,6 +65,7 @@ export default function LanguageQuizModal({
   const [answeredCount, setAnsweredCount] = useState(0);
   const [finished, setFinished] = useState(false);
   const [isNewRecord, setIsNewRecord] = useState(false);
+  const [newlyPracticedCount, setNewlyPracticedCount] = useState(0);
   const [discoveries, setDiscoveries] = useState<DiscoveryItem[]>([]);
   const [bests, setBests] = useState<Record<GameMode, number>>(() => ({
     kana_dash: roomId === "jp" || roomId === "en" ? readBestScore(roomId, "kana_dash") : 0,
@@ -70,22 +81,28 @@ export default function LanguageQuizModal({
   const dashTimeoutRef = useRef<number | null>(null);
 
   // Mode 2: Quote Builder state
+  const [quoteRounds, setQuoteRounds] = useState<QuoteRound[]>(() =>
+    pickSessionSlice(roomId === "jp" ? JP_QUOTES : EN_QUOTES, 8),
+  );
   const [quoteIdx, setQuoteIdx] = useState(0);
   const [bankOrder, setBankOrder] = useState<number[]>([]);
   const [pickedIndices, setPickedIndices] = useState<number[]>([]);
   const [showQuoteHint, setShowQuoteHint] = useState(false);
   const [quoteVerdict, setQuoteVerdict] = useState<"correct" | "wrong" | null>(null);
+  const recentQuoteIdsRef = useRef<Set<string>>(new Set());
 
   // Mode 3: Vocab Duel state
+  const [duelQuestions, setDuelQuestions] = useState<DuelQuestion[]>(() =>
+    pickSessionSlice(roomId === "jp" ? JP_DUELS : EN_DUELS, 8),
+  );
   const [duelIdx, setDuelIdx] = useState(0);
   const [duelSelected, setDuelSelected] = useState<number | null>(null);
+  const recentDuelIdsRef = useRef<Set<string>>(new Set());
 
   useScrollLock(roomId === "jp" || roomId === "en");
 
   const isSupportedRoom = roomId === "jp" || roomId === "en";
   const lang: SpeakLang = roomId === "jp" ? "ja-JP" : "en-US";
-  const quoteRounds = useMemo(() => (roomId === "jp" ? JP_QUOTES : EN_QUOTES), [roomId]);
-  const duelQuestions = useMemo(() => (roomId === "jp" ? JP_DUELS : EN_DUELS), [roomId]);
 
   const maybeSpeak = useCallback(
     (text: string) => {
@@ -127,6 +144,7 @@ export default function LanguageQuizModal({
         dashTimeoutRef.current = null;
       }
       const record = writeBestScore(roomId, mode, finalScore);
+      recordGameResult(roomId === "jp" ? "g_jp" : "g_en", finalScore);
       setIsNewRecord(record);
       refreshBests();
       setFinished(true);
@@ -148,10 +166,19 @@ export default function LanguageQuizModal({
       setAnsweredCount(0);
       setFinished(false);
       setIsNewRecord(false);
+      setNewlyPracticedCount(0);
       setDiscoveries([]);
 
       if (mode === "kana_dash") {
-        const cards = shuffleList(roomId === "jp" ? JP_DASH_CARDS : EN_DASH_CARDS);
+        let cards: DashQuestion[];
+        if (roomId === "jp") {
+          const practicedSet = new Set(loadRoomProgress("jp").practicedIds);
+          const mistakeSet = new Set(loadJpMistakeIds());
+          const dynamicDeck = buildDynamicJpDashDeck(practicedSet, mistakeSet, 32);
+          cards = dynamicDeck.length > 0 ? dynamicDeck : shuffleList(JP_DASH_CARDS);
+        } else {
+          cards = shuffleList(EN_DASH_CARDS);
+        }
         setDashDeck(cards);
         setDashIdx(0);
         setDashTimeLeft(DASH_DURATION_SEC);
@@ -160,17 +187,25 @@ export default function LanguageQuizModal({
           maybeSpeak(cards[0].speakText);
         }
       } else if (mode === "quote_builder") {
+        const pool = roomId === "jp" ? JP_QUOTES : EN_QUOTES;
+        const freshQuotes = pickSessionSlice(pool, 8, recentQuoteIdsRef.current);
+        recentQuoteIdsRef.current = new Set(freshQuotes.map((q) => q.id));
+        setQuoteRounds(freshQuotes);
         setQuoteIdx(0);
         setPickedIndices([]);
         setShowQuoteHint(false);
         setQuoteVerdict(null);
-        setBankOrder(scrambleTokens(quoteRounds[0].tokens));
+        setBankOrder(scrambleTokens(freshQuotes[0].tokens));
       } else {
+        const pool = roomId === "jp" ? JP_DUELS : EN_DUELS;
+        const freshDuels = pickSessionSlice(pool, 8, recentDuelIdsRef.current);
+        recentDuelIdsRef.current = new Set(freshDuels.map((d) => d.id));
+        setDuelQuestions(freshDuels);
         setDuelIdx(0);
         setDuelSelected(null);
       }
     },
-    [roomId, quoteRounds, maybeSpeak],
+    [roomId, maybeSpeak],
   );
 
   useEffect(() => {
@@ -222,6 +257,16 @@ export default function LanguageQuizModal({
     setMaxStreak((m) => Math.max(m, nextStreak));
     setAnsweredCount((c) => c + 1);
     if (isCorrect) setCorrectCount((c) => c + 1);
+
+    if (roomId === "jp" && currentDash.curriculumId) {
+      const outcome = recordJpCurriculumOutcome({
+        itemId: currentDash.curriculumId,
+        correct: isCorrect,
+      });
+      if (outcome.newlyPracticed) {
+        setNewlyPracticedCount((c) => c + 1);
+      }
+    }
 
     setDiscoveries((prev) => {
       if (prev.some((d) => d.native === currentDash.target)) return prev;
@@ -445,6 +490,7 @@ export default function LanguageQuizModal({
             score={score}
             accuracyPct={accuracyPct}
             maxStreak={maxStreak}
+            newlyPracticedCount={newlyPracticedCount}
             isNewRecord={isNewRecord}
             discoveries={discoveries}
             lang={lang}

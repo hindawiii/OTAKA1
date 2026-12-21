@@ -13,6 +13,7 @@ import {
   MoreVertical,
   Pin,
   Plus,
+  Radio,
   Search,
   Trash2,
   Users,
@@ -21,6 +22,7 @@ import {
 import { updateParticipantFlags, useLiveTypingMap, type LiveChat } from "@/hooks/useChatData";
 import { buildTypingIndicatorText } from "@/lib/chat-utils";
 import { interpolate, useI18n } from "@/lib/i18n";
+import OtakaDropModal from "../drop/OtakaDropModal";
 import { MessagesSectionIcon } from "../shared/SectionIcons";
 import type { ChatMeta } from "./ChatConversation";
 import {
@@ -89,6 +91,7 @@ export default function MessagesHub({
   const [menuOpenUp, setMenuOpenUp] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [toast, setToast] = useState<ToastState | null>(null);
+  const [dropOpen, setDropOpen] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -364,6 +367,16 @@ export default function MessagesHub({
     });
   };
 
+  const openMenuForRow = (id: string, anchorRect: DOMRect) => {
+    const isDesktop = window.innerWidth >= 1024;
+    const bottomReserve = isDesktop ? 24 : 96;
+    const topReserve = 76;
+    const spaceBelow = window.innerHeight - anchorRect.bottom - bottomReserve;
+    const spaceAbove = anchorRect.top - topReserve;
+    setMenuOpenUp(spaceBelow < 235 && spaceAbove > spaceBelow);
+    setMenuId(id);
+  };
+
   const toggleSearch = () => {
     if (searchOpen || query) {
       setSearchOpen(false);
@@ -523,17 +536,29 @@ export default function MessagesHub({
               </span>
             )}
           </div>
-          <button
-            type="button"
-            className="mhub-new-btn"
-            onClick={onOpenNewChat}
-            aria-label={h.startNewChatAria}
-          >
-            <span className="mhub-new-plus" aria-hidden="true">
-              <Plus size={13} strokeWidth={3} />
-            </span>
-            <span>{h.newChatLabel}</span>
-          </button>
+          <div className="mhub-header-actions">
+            <button
+              type="button"
+              className="mhub-drop-btn"
+              onClick={() => setDropOpen(true)}
+              aria-label={dict.dashboard.drop.openAria}
+              title={dict.dashboard.drop.openTitle}
+            >
+              <Radio size={16} />
+              <span>{dict.dashboard.drop.shortLabel}</span>
+            </button>
+            <button
+              type="button"
+              className="mhub-new-btn"
+              onClick={onOpenNewChat}
+              aria-label={h.startNewChatAria}
+            >
+              <span className="mhub-new-plus" aria-hidden="true">
+                <Plus size={13} strokeWidth={3} />
+              </span>
+              <span>{h.newChatLabel}</span>
+            </button>
+          </div>
         </div>
       )}
 
@@ -588,7 +613,9 @@ export default function MessagesHub({
           <Search size={17} className="mhub-search-icon" aria-hidden="true" />
           <input
             ref={searchInputRef}
-            type="search"
+            type="text"
+            inputMode="search"
+            enterKeyHint="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -601,46 +628,37 @@ export default function MessagesHub({
             aria-label={h.searchChatsAria}
           />
           {qNorm && <span className="mhub-search-hits">{displayedList.length}</span>}
-          <button
-            type="button"
-            className="mhub-search-clear"
-            onClick={() => {
-              setQuery("");
-              setSearchOpen(false);
-            }}
-            aria-label={h.closeSearchAria}
-          >
-            <X size={15} />
-          </button>
         </div>
       )}
 
-      {/* Chat List (with Integrated Smooth-Collapsing Archive Row) */}
-      <div className="mhub-list">
-        {!archiveView && !selectionMode && archivedThreads.length > 0 && (
-          <div
-            className={`mhub-archive-collapse ${showArchiveRow ? "is-open" : ""}`}
-            aria-hidden={!showArchiveRow}
-          >
-            <div className="mhub-archive-collapse-inner">
-              <button
-                type="button"
-                className="mhub-archive-row"
-                tabIndex={showArchiveRow ? 0 : -1}
-                onClick={() => {
-                  setMenuId(null);
-                  setArchiveView(true);
-                }}
-              >
-                <span className="mhub-archive-icon" aria-hidden="true">
-                  <Archive size={15} />
-                </span>
-                <span className="mhub-archive-title">{h.archivedRowTitle}</span>
-                <span className="mhub-archive-count tabular-nums">{archivedThreads.length}</span>
-              </button>
-            </div>
+      {/* Smooth-Collapsing Archive Row (renders outside gap list so collapsed takes 0px) */}
+      {!archiveView && !selectionMode && archivedThreads.length > 0 && (
+        <div
+          className={`mhub-archive-collapse ${showArchiveRow ? "is-open" : ""}`}
+          aria-hidden={!showArchiveRow}
+        >
+          <div className="mhub-archive-collapse-inner">
+            <button
+              type="button"
+              className="mhub-archive-row"
+              tabIndex={showArchiveRow ? 0 : -1}
+              onClick={() => {
+                setMenuId(null);
+                setArchiveView(true);
+              }}
+            >
+              <span className="mhub-archive-icon" aria-hidden="true">
+                <Archive size={15} />
+              </span>
+              <span className="mhub-archive-title">{h.archivedRowTitle}</span>
+              <span className="mhub-archive-count tabular-nums">{archivedThreads.length}</span>
+            </button>
           </div>
-        )}
+        </div>
+      )}
+
+      {/* Chat List */}
+      <div className="mhub-list">
         {displayedList.map(({ chat: c, flags, snippet }) => {
           const isSelected = selectedIds.includes(c.id);
           const isMenuOpen = !selectionMode && menuId === c.id;
@@ -662,9 +680,7 @@ export default function MessagesHub({
                 if (isMenuOpen) {
                   setMenuId(null);
                 } else {
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  setMenuOpenUp(window.innerHeight - rect.bottom < 320);
-                  setMenuId(c.id);
+                  openMenuForRow(c.id, e.currentTarget.getBoundingClientRect());
                 }
               }}
               onTouchStart={(e) => startLongPress(c.id, e.touches[0].clientX, e.touches[0].clientY)}
@@ -748,9 +764,7 @@ export default function MessagesHub({
                         setMenuId(null);
                       } else {
                         const rowEl = e.currentTarget.closest(".mhub-row") as HTMLElement | null;
-                        const rect = (rowEl || e.currentTarget).getBoundingClientRect();
-                        setMenuOpenUp(window.innerHeight - rect.bottom < 320);
-                        setMenuId(c.id);
+                        openMenuForRow(c.id, (rowEl || e.currentTarget).getBoundingClientRect());
                       }
                     }}
                   >
@@ -816,17 +830,7 @@ export default function MessagesHub({
                     <span>{flags.archived ? h.menu.unarchive : h.menu.archive}</span>
                   </button>
 
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMenuId(null);
-                      toggleSelect(c.id);
-                    }}
-                  >
-                    <CheckSquare size={15} />
-                    <span>{h.menu.multiSelect}</span>
-                  </button>
+                  <div className="mhub-menu-sep" role="separator" />
 
                   <button
                     type="button"
@@ -906,6 +910,8 @@ export default function MessagesHub({
           </button>
         </div>
       )}
+
+      <OtakaDropModal open={dropOpen} onClose={() => setDropOpen(false)} initialMode="send" />
     </div>
   );
 }

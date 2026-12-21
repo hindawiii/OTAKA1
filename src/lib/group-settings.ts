@@ -63,7 +63,7 @@ export const GROUP_THEME_PRESETS = [
   },
 ] as const;
 
-export const GROUP_EMBLEM_PRESETS = ["ن", "أ", "あ", "力", "星", "⛩", "剣", "音"] as const;
+export const GROUP_EMBLEM_PRESETS = ["ن", "أ", "あ", "力", "星", "道", "剣", "音"] as const;
 
 export const DEFAULT_INVITE_FRIENDS: GroupMember[] = [
   { name: "أحمد", avatar: "أ", color: "linear-gradient(135deg, #FF6B6B, #FF8E8E)" },

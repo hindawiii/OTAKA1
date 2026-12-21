@@ -155,57 +155,61 @@
 }
 
 .ogr-theme-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 10px;
+  min-width: 34px;
+  height: 32px;
+  padding: 0 6px;
   border: none;
-  border-radius: 10px;
+  border-radius: 9px;
   background: transparent;
   color: var(--otk-text-secondary, #cbd5e1);
   cursor: pointer;
   flex-shrink: 0;
   transition:
-    color 0.16s ease,
-    background 0.16s ease;
+    color 0.18s ease,
+    background 0.18s ease;
+}
+.ogr-theme-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px -4px;
 }
 .ogr-theme-btn:hover {
   background: var(--otk-accent-soft, rgba(78, 205, 196, 0.16));
   color: var(--otk-accent-ink, #4ecdc4);
 }
 .ogr-back {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   color: var(--otk-text-secondary, #cbd5e1);
   background: transparent;
   border: none;
-  padding-inline: 10px 12px;
-  min-height: 44px;
-  border-radius: 10px;
-  font-size: var(--otk-text-sm);
+  padding-inline: 7px 9px;
+  height: 32px;
+  border-radius: 9px;
+  font-size: var(--otk-text-xs, 0.75rem);
   font-weight: var(--otk-weight-semibold, 600);
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
   transition:
-    color 0.16s ease,
-    background 0.16s ease;
+    color 0.18s ease,
+    background 0.18s ease;
+}
+.ogr-back::after {
+  content: "";
+  position: absolute;
+  inset: -6px -4px;
 }
 .ogr-back:hover {
   color: var(--otk-text, #fff);
   background: var(--otk-surface-md, rgba(255, 255, 255, 0.08));
-}
-.ogr-capsule-title {
-  padding-inline: 8px 11px;
-  font-size: var(--otk-text-sm);
-  font-weight: var(--otk-weight-semibold, 600);
-  color: var(--otk-gold-ink, #ffe66d);
-  white-space: nowrap;
-  flex-shrink: 0;
 }
 
 .ogr-back-btn {
@@ -395,6 +399,97 @@
   border-radius: 10px;
   font-size: var(--otk-text-xs);
   font-weight: var(--otk-weight-semibold, 600);
+}
+
+.ogr-locked-card {
+  max-width: 480px;
+  margin-inline: auto;
+  margin-block: 16px;
+  padding: 28px 20px;
+  border-radius: 20px;
+  border: 1px solid var(--room-border);
+  background: linear-gradient(155deg, var(--room-soft), var(--otk-surface-card));
+  box-shadow: var(--otk-shadow-card);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.ogr-locked-icon-wrap {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--room-accent), var(--room-accent-alt));
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+}
+.ogr-locked-glyph {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.ogr-locked-badge-icon {
+  position: absolute;
+  bottom: -5px;
+  inset-inline-end: -5px;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 2px solid var(--otk-bg);
+  background: var(--otk-surface-card);
+  color: var(--room-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ogr-locked-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 11px;
+  padding-block: 4px;
+  border-radius: 9999px;
+  border: 1px solid var(--room-border);
+  background: var(--room-soft);
+  color: var(--room-ink);
+  font-size: var(--otk-text-xs);
+  font-weight: 600;
+}
+.ogr-locked-room-name {
+  margin: 2px 0 0;
+  font-size: var(--otk-text-xl);
+  font-weight: 600;
+  color: var(--otk-text);
+}
+.ogr-locked-heading {
+  margin: 0;
+  font-size: var(--otk-text-base);
+  font-weight: 600;
+  color: var(--room-ink);
+  line-height: 1.45;
+}
+.ogr-locked-desc {
+  margin: 0;
+  font-size: var(--otk-text-sm);
+  color: var(--otk-text-secondary);
+  line-height: 1.65;
+  max-width: 40ch;
+}
+.ogr-locked-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 8px;
+}
+.ogr-locked-actions .ogr-back-btn {
+  margin-top: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

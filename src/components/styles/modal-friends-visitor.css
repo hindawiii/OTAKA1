@@ -264,16 +264,17 @@
   align-items: stretch;
   gap: 0;
   margin-top: 8px;
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--otk-border);
   background: var(--otk-surface-soft);
 }
 .ogd-visitor-cap-slot {
+  position: relative;
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 44px;
-  padding: 8px 10px;
+  min-height: 38px;
+  padding: 6px 10px;
   border: none;
   border-radius: 0;
   background: transparent;
@@ -291,6 +292,11 @@
   transition:
     background 0.16s ease,
     color 0.16s ease;
+}
+.ogd-visitor-cap-slot::after {
+  content: "";
+  position: absolute;
+  inset: -3px 0;
 }
 .ogd-visitor-cap-slot + .ogd-visitor-cap-slot {
   border-inline-start: 1px solid var(--otk-border-subtle);
@@ -347,8 +353,9 @@
   color: var(--otk-gold-ink);
 }
 .ogd-visitor-cap-more {
-  width: 46px;
-  min-height: 44px;
+  position: relative;
+  width: 40px;
+  min-height: 38px;
   border: none;
   border-inline-start: 1px solid var(--otk-border-subtle);
   border-radius: 0;
@@ -363,6 +370,11 @@
     background 0.16s ease,
     color 0.16s ease;
 }
+.ogd-visitor-cap-more::after {
+  content: "";
+  position: absolute;
+  inset: -3px -2px;
+}
 .ogd-visitor-cap-more:hover {
   background: var(--otk-accent-soft);
   color: var(--otk-accent-ink);
@@ -370,8 +382,8 @@
 .ogd-network-filter-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 12px;
+  gap: 5px;
+  margin-bottom: 10px;
   overflow: visible;
 }
 .ogd-network-filter-row .ogd-dir-filter-btn {
@@ -389,7 +401,7 @@
 
 /* Standalone Public Route /u/$handle */
 .ogd-public-page-root {
-  min-height: 100vh;
+  min-height: 100dvh;
   padding-bottom: 48px;
 }
 .ogd-public-topbar {
@@ -403,11 +415,11 @@
 .ogd-public-topbar-inner {
   max-width: 820px;
   margin-inline: auto;
-  padding: 6px 16px;
+  padding: 6px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 .ogd-public-actions-pair {
   display: inline-flex;
@@ -417,24 +429,32 @@
 .ogd-public-back-btn,
 .ogd-public-share-btn,
 .ogd-public-theme-btn {
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 12px;
+  position: relative;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
   border: 1px solid var(--otk-border);
   background: var(--otk-surface-soft);
   color: var(--otk-text);
   font-family: inherit;
-  font-size: var(--otk-text-xs, 0.8rem);
+  font-size: var(--otk-text-xs, 0.78rem);
   font-weight: var(--otk-weight-semibold, 600);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   cursor: pointer;
 }
+.ogd-public-back-btn::after,
+.ogd-public-share-btn::after,
+.ogd-public-theme-btn::after {
+  content: "";
+  position: absolute;
+  inset: -5px 0;
+}
 .ogd-public-theme-btn {
-  width: 44px;
+  width: 34px;
   padding: 0;
   color: var(--otk-accent-ink);
 }
@@ -600,16 +620,16 @@
 .ogd-dir-toolbar {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 .ogd-dir-search-box {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 44px;
-  padding-inline: 12px 6px;
-  border-radius: 13px;
+  min-height: 40px;
+  padding-inline: 10px 4px;
+  border-radius: 11px;
   background: var(--otk-input-bg);
   border: 1px solid var(--otk-border-subtle);
   transition:
@@ -628,7 +648,7 @@
 .ogd-dir-search-box input {
   flex: 1;
   min-width: 0;
-  height: 42px;
+  height: 38px;
   border: none;
   background: transparent;
   color: var(--otk-text);
@@ -640,9 +660,10 @@
   color: var(--otk-placeholder);
 }
 .ogd-dir-search-clear {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
   border: none;
   background: transparent;
   color: var(--otk-text-muted);
@@ -652,6 +673,11 @@
   cursor: pointer;
   flex-shrink: 0;
 }
+.ogd-dir-search-clear::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
 .ogd-dir-search-clear:hover {
   background: var(--otk-surface-soft);
   color: var(--otk-text);
@@ -659,7 +685,8 @@
 .ogd-dir-filter-row.otk-scroll-rail {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
+  padding-block: 5px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -674,18 +701,19 @@
   }
 }
 .ogd-dir-filter-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 13px;
-  border-radius: 12px;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 9px;
   border: 1px solid transparent;
   background: var(--otk-surface-soft);
   color: var(--otk-text-secondary);
   font-family: inherit;
-  font-size: var(--otk-text-xs, 0.78rem);
+  font-size: var(--otk-text-xs, 0.76rem);
   font-weight: var(--otk-weight-medium, 500);
   white-space: nowrap;
   cursor: pointer;
@@ -695,6 +723,11 @@
     background 0.16s ease,
     border-color 0.16s ease,
     color 0.16s ease;
+}
+.ogd-dir-filter-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
 }
 .ogd-dir-filter-btn:hover {
   background: var(--otk-surface-md);
@@ -824,9 +857,9 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 12px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 9px;
   font-size: var(--otk-text-xs, 0.75rem);
   font-weight: var(--otk-weight-semibold, 600);
   background: var(--otk-green-soft);
@@ -834,9 +867,10 @@
   color: var(--otk-green-ink);
 }
 .ogd-dir-action-btn {
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 12px;
+  position: relative;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 10px;
   border: 1px solid var(--otk-border-subtle);
   background: var(--otk-surface-md);
   color: var(--otk-text);
@@ -852,12 +886,17 @@
     background 0.16s ease,
     border-color 0.16s ease;
 }
+.ogd-dir-action-btn::after {
+  content: "";
+  position: absolute;
+  inset: -5px 0;
+}
 .ogd-dir-action-btn:hover {
   background: var(--otk-surface-hi);
   border-color: var(--otk-border);
 }
 .ogd-dir-msg-btn {
-  width: 44px;
+  width: 36px;
   padding: 0;
 }
 .ogd-dir-action-btn.primary {

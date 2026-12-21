@@ -186,6 +186,7 @@ export function useDashboardProfileState({
           languages: [dash.profile.defaultArabicTag, dash.square.jpKicker],
           topAnime: getDefaultTopFavorites(locale).anime,
           topCharacters: getDefaultTopFavorites(locale).characters,
+          topGames: getDefaultTopFavorites(locale).games,
           friendsCount: 12,
           followersCount: 28,
           followingCount: 16,

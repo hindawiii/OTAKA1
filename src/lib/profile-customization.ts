@@ -83,6 +83,7 @@ export type ProfileMediaConfig = {
 export type TopFavoritesState = {
   anime: string[];
   characters: string[];
+  games: string[];
 };
 
 export type ProfileIdentityDetails = {
@@ -154,11 +155,13 @@ export function getDefaultIdentityDetails(locale: "ar" | "en" = "ar"): ProfileId
 export const DEFAULT_TOP_FAVORITES: TopFavoritesState = {
   anime: ["Attack on Titan", "One Piece", "Fullmetal Alchemist"],
   characters: ["ليفاي أكرمان", "مونكي دي لوفي", "كاكاشي هاتاكي"],
+  games: ["Elden Ring", "Genshin Impact", "The Legend of Zelda: Tears of the Kingdom"],
 };
 
 export const DEFAULT_TOP_FAVORITES_EN: TopFavoritesState = {
   anime: ["Attack on Titan", "One Piece", "Fullmetal Alchemist"],
   characters: ["Levi Ackerman", "Monkey D. Luffy", "Kakashi Hatake"],
+  games: ["Elden Ring", "Genshin Impact", "The Legend of Zelda: Tears of the Kingdom"],
 };
 
 export function getDefaultTopFavorites(locale: "ar" | "en" = "ar"): TopFavoritesState {
@@ -178,6 +181,21 @@ export const POPULAR_ANIME_PRESETS = [
   "Steins;Gate",
   "Frieren",
   "Chainsaw Man",
+];
+
+export const POPULAR_GAME_PRESETS = [
+  "Elden Ring",
+  "Genshin Impact",
+  "The Legend of Zelda: Tears of the Kingdom",
+  "Persona 5 Royal",
+  "Final Fantasy VII Rebirth",
+  "Ghost of Tsushima",
+  "Sekiro",
+  "Honkai: Star Rail",
+  "Hollow Knight",
+  "NieR: Automata",
+  "Cyberpunk 2077",
+  "Monster Hunter Wilds",
 ];
 
 export const POPULAR_CHAR_PRESETS = [
@@ -492,6 +510,77 @@ export function saveCustomDisplayName(name: string): void {
   }
 }
 
+const BILINGUAL_IDENTITY_TOKEN_PAIRS: ReadonlyArray<readonly [string, string]> = [
+  ["صائد الكانجي", "Kanji Hunter"],
+  ["متابع أنمي", "Anime Watcher"],
+  ["قارئ مانجا", "Manga Reader"],
+  ["رسام رقمي", "Digital Artist"],
+  ["متعلم يابانية", "Japanese Learner"],
+  ["محلل نظريات", "Theory Crafter"],
+  ["لاعب تحديات", "Arena Challenger"],
+  ["مرشدة اليابانية والكانجي", "Japanese & Kanji Mentor"],
+  ["محلل مانجا ون بيس", "One Piece Manga Analyst"],
+  ["رسامة شخصيات أنمي", "Anime Character Illustrator"],
+  ["متصدر الساحة اللغوية", "Language Arena Leader"],
+  ["العربية", "Arabic"],
+  ["الإنجليزية C1", "English C1"],
+  ["الإنجليزية B2", "English B2"],
+  ["الإنجليزية", "English"],
+  ["اليابانية N5", "Japanese N5"],
+  ["اليابانية N4", "Japanese N4"],
+  ["اليابانية N3", "Japanese N3"],
+  ["اليابانية N2", "Japanese N2"],
+  ["اليابانية N1", "Japanese N1"],
+  ["اليابانية", "Japanese"],
+  ["الكورية", "Korean"],
+  ["الفرنسية", "French"],
+  ["الأنمي", "Anime"],
+  ["المانجا", "Manga"],
+  ["تعلم اليابانية", "Japanese Learning"],
+  ["الرسم", "Sketching"],
+  ["الكانجي", "Kanji"],
+  ["الرسم الرقمي", "Digital Art"],
+  ["الروايات المرئية", "Visual Novels"],
+  ["التظليل", "Shading"],
+  ["الشونين", "Shonen"],
+  ["التحليل والنظريات", "Lore & Theories"],
+  ["الأنمي الكلاسيكي", "Classic Anime"],
+  ["تحليل المانجا", "Manga analysis"],
+  ["النظريات", "Theories"],
+  ["تحديات الساحة", "Arena challenges"],
+  ["الموسيقى اليابانية", "J-Pop"],
+  ["الألعاب", "Gaming"],
+  ["نادي اليابانية", "Japanese Club"],
+  ["مجلس المانجا", "Manga Council"],
+  ["استوديو الرسم", "Drawing Studio"],
+  ["ساحة النقاش الكبرى", "Grand Discussion Arena"],
+  ["ساحة التحديات", "Challenge Arena"],
+  ["الرياض", "Riyadh"],
+  ["جدة", "Jeddah"],
+  ["القاهرة", "Cairo"],
+  ["دبي", "Dubai"],
+];
+
+const AR_TO_EN_IDENTITY_TOKEN = new Map<string, string>(
+  BILINGUAL_IDENTITY_TOKEN_PAIRS.map(([ar, en]) => [ar.trim().toLowerCase(), en]),
+);
+const EN_TO_AR_IDENTITY_TOKEN = new Map<string, string>(
+  BILINGUAL_IDENTITY_TOKEN_PAIRS.map(([ar, en]) => [en.trim().toLowerCase(), ar]),
+);
+
+export function localizeIdentityToken(token: string, locale: "ar" | "en"): string {
+  const key = token.trim().toLowerCase();
+  if (!key) return token.trim();
+  if (locale === "en") return AR_TO_EN_IDENTITY_TOKEN.get(key) ?? token.trim();
+  return EN_TO_AR_IDENTITY_TOKEN.get(key) ?? token.trim();
+}
+
+export function localizeIdentityTagsValue(raw: string, locale: "ar" | "en"): string {
+  const tags = parseProfileTags(raw);
+  if (tags.length === 0) return "";
+  return formatProfileTags(tags.map((tag) => localizeIdentityToken(tag, locale)));
+}
+
 function resolveLocalizedDefaultField(
   storedValue: string | undefined,
   arDefault: string,
@@ -501,7 +590,8 @@ function resolveLocalizedDefaultField(
   if (storedValue === undefined) return locale === "en" ? enDefault : arDefault;
   if (locale === "en" && storedValue === arDefault) return enDefault;
   if (locale === "ar" && storedValue === enDefault) return arDefault;
-  return storedValue;
+  if (!storedValue.trim()) return "";
+  return localizeIdentityTagsValue(storedValue, locale);
 }
 
 export function loadProfileIdentity(locale: "ar" | "en" = "ar"): ProfileIdentityDetails {
@@ -530,7 +620,12 @@ export function loadProfileIdentity(locale: "ar" | "en" = "ar"): ProfileIdentity
         DEFAULT_IDENTITY_DETAILS_EN.interests,
         locale,
       ),
-      city: parsed.city ?? defaults.city,
+      city: resolveLocalizedDefaultField(
+        parsed.city,
+        DEFAULT_IDENTITY_DETAILS.city,
+        DEFAULT_IDENTITY_DETAILS_EN.city,
+        locale,
+      ),
     };
   } catch {
     return defaults;
@@ -563,10 +658,9 @@ function arraysEqual(a: string[], b: string[]): boolean {
 function localizePresetCharacters(characters: string[], locale: "ar" | "en"): string[] {
   const from = locale === "en" ? POPULAR_CHAR_PRESETS : EN_CHAR_PRESETS;
   const to = locale === "en" ? EN_CHAR_PRESETS : POPULAR_CHAR_PRESETS;
-  return characters.map((charName) => {
-    const idx = from.indexOf(charName);
-    return idx >= 0 ? to[idx] : charName;
-  });
+  const lookup = new Map(from.map((name, idx) => [name.toLowerCase(), to[idx]]));
+  lookup.set(locale === "en" ? "زورو" : "zoro", locale === "en" ? "Zoro" : "زورو");
+  return characters.map((charName) => lookup.get(charName.trim().toLowerCase()) ?? charName);
 }
 
 export function loadTopFavorites(locale: "ar" | "en" = "ar"): TopFavoritesState {
@@ -578,7 +672,8 @@ export function loadTopFavorites(locale: "ar" | "en" = "ar"): TopFavoritesState 
     const parsed = JSON.parse(raw) as Partial<TopFavoritesState>;
     const hasAnime = Array.isArray(parsed?.anime);
     const hasChars = Array.isArray(parsed?.characters);
-    if (!hasAnime && !hasChars) return defaults;
+    const hasGames = Array.isArray(parsed?.games);
+    if (!hasAnime && !hasChars && !hasGames) return defaults;
     const anime = hasAnime ? sanitizeStringArray(parsed.anime, defaults.anime) : defaults.anime;
     let characters = hasChars
       ? sanitizeStringArray(parsed.characters, defaults.characters)
@@ -590,7 +685,8 @@ export function loadTopFavorites(locale: "ar" | "en" = "ar"): TopFavoritesState 
     } else {
       characters = localizePresetCharacters(characters, locale);
     }
-    return { anime, characters };
+    const games = hasGames ? sanitizeStringArray(parsed.games, defaults.games) : defaults.games;
+    return { anime, characters, games };
   } catch {
     return defaults;
   }
@@ -602,6 +698,7 @@ export function saveTopFavorites(state: TopFavoritesState): void {
     const normalized: TopFavoritesState = {
       anime: sanitizeStringArray(state.anime, []),
       characters: sanitizeStringArray(state.characters, []),
+      games: sanitizeStringArray(state.games, []),
     };
     window.localStorage.setItem(TOP_FAVORITES_KEY, JSON.stringify(normalized));
     emitProfileSync();
@@ -683,8 +780,8 @@ export function computeProfileCompleteness(params: {
     {
       done: params.hasTopFavorites,
       hint: isEn
-        ? "Select your favorite anime and characters"
-        : "حدّد قائمة الأنمي والشخصيات المفضلة",
+        ? "Select your favorite anime, characters, and games"
+        : "حدّد قائمة الأنمي والشخصيات والألعاب المفضلة",
     },
     {
       done: params.hasPinnedQuote,
