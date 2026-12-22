@@ -250,7 +250,7 @@
   background-color: var(--otk-bg);
   color: var(--otk-text);
   opacity: 1;
-  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: auto;
   cursor: pointer;
   overflow: hidden;

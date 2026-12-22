@@ -345,6 +345,13 @@ export const enRoomsDict: RoomsI18n = {
       writingClear: "Clear",
       writingCorrect: "Correct!",
       writingWrong: "Try again — answer: {{answer}}",
+      writingModeSwitcherAria: "Answer input mode",
+      writingModeTiles: "Tile Board",
+      writingModeKeyboard: "Keyboard IME",
+      writingImeHintHiragana:
+        "Type Romaji to convert live to Hiragana (e.g. arigatou → ありがとう)",
+      writingImeHintKatakana: "Type Romaji to convert live to Katakana (e.g. ko-hi- → コーヒー)",
+      writingInputPlaceholder: "Type Romaji or Japanese characters...",
       readingTitle: "Reading Drill",
       listeningTitle: "Listening Drill",
       listenButton: "Listen",

@@ -440,12 +440,12 @@ export default function JapaneseLearningRoom({
         onToggleKnown={handleToggleKnown}
         onOpenPractice={(unitId) => setView({ kind: "practice", unitId })}
         onOpenStrokeCanvas={
-          unit.id === "kanji_radicals"
+          unit.domainId === "kanji" || unit.phase === "kanji"
             ? (itemId) =>
                 setView({
                   kind: "stroke_trace",
                   deck: "kanji",
-                  itemId,
+                  itemId: itemId ?? unit.items[0]?.id,
                   returnTo: { kind: "unit", unitId: unit.id },
                 })
             : undefined
@@ -478,11 +478,12 @@ export default function JapaneseLearningRoom({
         onOpenVocabulary={() => setView({ kind: "unit", unitId: unit.id })}
         onSelectMode={(mode) => setView({ kind: "drill", unitId: unit.id, mode })}
         onOpenStrokeCanvas={
-          unit.id === "kanji_radicals"
+          unit.domainId === "kanji" || unit.phase === "kanji"
             ? () =>
                 setView({
                   kind: "stroke_trace",
                   deck: "kanji",
+                  itemId: unit.items[0]?.id,
                   returnTo: { kind: "practice", unitId: unit.id },
                 })
             : undefined

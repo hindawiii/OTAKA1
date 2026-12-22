@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { AlertCircle, ArrowUpLeft, CheckCircle2 } from "lucide-react";
-import { formatCountdown } from "@/lib/anilist";
+import { createPortal } from "react-dom";
+import { AlertCircle, ArrowUpLeft, Check, CheckCircle2, ChevronDown, X } from "lucide-react";
+import { useScrollLock } from "@/hooks/useScrollLock";
+import { formatCountdown, isPlaceholderMediaImage } from "@/lib/anilist";
 import { useI18n } from "@/lib/i18n";
 
 export function CountdownTimer({ seconds }: { seconds: number }) {
@@ -113,8 +115,9 @@ export function MediaCoverImage({
     setFailed(false);
   }, [src]);
 
-  if (!src || failed) {
-    const initial = (fallbackLabel || alt).trim().charAt(0).toUpperCase() || "A";
+  if (!src || isPlaceholderMediaImage(src) || failed) {
+    const clean = (fallbackLabel || alt).trim();
+    const initial = clean.charAt(0).toUpperCase() || "A";
     return (
       <div className={`ams-cover-fallback ${className ?? ""}`} aria-hidden="true">
         <span>{initial}</span>
@@ -131,5 +134,193 @@ export function MediaCoverImage({
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
     />
+  );
+}
+
+export function TrailerBackdropImage({
+  candidates,
+  className,
+}: {
+  candidates: (string | null | undefined)[];
+  className?: string;
+}) {
+  const validCandidates = candidates.filter((url): url is string =>
+    Boolean(url && !isPlaceholderMediaImage(url)),
+  );
+  const key = validCandidates.join("|");
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    setIdx(0);
+  }, [key]);
+
+  const currentSrc = validCandidates[idx];
+  if (!currentSrc) return null;
+
+  return (
+    <img
+      src={currentSrc}
+      alt=""
+      className={className}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => setIdx((prev) => prev + 1)}
+    />
+  );
+}
+
+export function AnimeSheet({
+  open,
+  title,
+  closeAria,
+  onClose,
+  footer,
+  children,
+}: {
+  open: boolean;
+  title: string;
+  closeAria: string;
+  onClose: () => void;
+  footer?: ReactNode;
+  children: ReactNode;
+}) {
+  if (!open) return null;
+  return (
+    <AnimeSheetPortal title={title} closeAria={closeAria} onClose={onClose} footer={footer}>
+      {children}
+    </AnimeSheetPortal>
+  );
+}
+
+function AnimeSheetPortal({
+  title,
+  closeAria,
+  onClose,
+  footer,
+  children,
+}: {
+  title: string;
+  closeAria: string;
+  onClose: () => void;
+  footer?: ReactNode;
+  children: ReactNode;
+}) {
+  useScrollLock(true);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <div
+      className="ams-sheet-backdrop ams-root"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      onClick={onClose}
+    >
+      <div className="ams-sheet-panel" onClick={(e) => e.stopPropagation()}>
+        <div className="ams-sheet-handle" aria-hidden="true" />
+        <div className="ams-sheet-head">
+          <h3 className="ams-sheet-title">{title}</h3>
+          <button
+            type="button"
+            className="ams-sheet-close"
+            onClick={onClose}
+            aria-label={closeAria}
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="ams-sheet-body">{children}</div>
+        {footer && <div className="ams-sheet-foot">{footer}</div>}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+export interface AnimeSelectOption<T extends string> {
+  value: T;
+  label: string;
+}
+
+export function AnimeSelectSheet<T extends string>({
+  value,
+  options,
+  onChange,
+  sheetTitle,
+  ariaLabel,
+  className = "",
+  layout = "list",
+}: {
+  value: T;
+  options: readonly AnimeSelectOption<T>[];
+  onChange: (next: T) => void;
+  sheetTitle: string;
+  ariaLabel: string;
+  className?: string;
+  layout?: "list" | "grid";
+}) {
+  const { dict } = useI18n();
+  const [open, setOpen] = useState(false);
+  const current = options.find((opt) => opt.value === value) ?? options[0];
+
+  return (
+    <>
+      <button
+        type="button"
+        className={`ams-select-trigger ${className}`}
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={ariaLabel}
+      >
+        <span className="ams-select-trigger-label">{current?.label ?? ""}</span>
+        <ChevronDown size={14} className="ams-select-trigger-chev" aria-hidden="true" />
+      </button>
+
+      <AnimeSheet
+        open={open}
+        title={sheetTitle}
+        closeAria={dict.anime.shared.closeSheetAria}
+        onClose={() => setOpen(false)}
+      >
+        <div
+          className={layout === "grid" ? "ams-sheet-score-grid" : "ams-sheet-options"}
+          role="listbox"
+          aria-label={ariaLabel}
+        >
+          {options.map((opt) => {
+            const active = opt.value === value;
+            const isEmpty = opt.value === "";
+            return (
+              <button
+                key={opt.value || "__empty__"}
+                type="button"
+                role="option"
+                aria-selected={active}
+                className={`${layout === "grid" ? `ams-sheet-score-cell ${isEmpty ? "is-empty" : ""}` : "ams-sheet-option"} ${active ? "active" : ""}`}
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+              >
+                <span className="ams-sheet-option-label">{opt.label}</span>
+                {layout === "list" && active && (
+                  <Check size={16} className="ams-sheet-option-check" aria-hidden="true" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </AnimeSheet>
+    </>
   );
 }

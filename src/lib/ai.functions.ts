@@ -83,17 +83,61 @@ export const translateText = createServerFn({ method: "POST" })
     }
   });
 
+export type TasteSignalInput = {
+  title: string;
+  status: "watching" | "planned" | "completed" | "dropped";
+  score: number | null;
+  type?: "ANIME" | "MANGA";
+};
+
 export const recommendAnimeManga = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => {
-    const i = (input || {}) as { trackedTitles?: unknown; preference?: unknown; locale?: unknown };
+    const i = (input || {}) as {
+      trackedTitles?: unknown;
+      tasteSignals?: unknown;
+      excludeTitles?: unknown;
+      preference?: unknown;
+      locale?: unknown;
+    };
     const trackedTitles = Array.isArray(i.trackedTitles)
       ? i.trackedTitles
           .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+          .slice(0, 25)
+      : [];
+    const excludeTitles = Array.isArray(i.excludeTitles)
+      ? i.excludeTitles
+          .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+          .slice(0, 12)
+      : [];
+    const tasteSignals: TasteSignalInput[] = Array.isArray(i.tasteSignals)
+      ? i.tasteSignals
+          .filter(
+            (s): s is TasteSignalInput =>
+              Boolean(s) &&
+              typeof s === "object" &&
+              typeof (s as TasteSignalInput).title === "string" &&
+              (s as TasteSignalInput).title.trim().length > 0,
+          )
           .slice(0, 15)
+          .map((s) => ({
+            title: s.title.trim().slice(0, 100),
+            status:
+              s.status === "watching" ||
+              s.status === "completed" ||
+              s.status === "dropped" ||
+              s.status === "planned"
+                ? s.status
+                : "planned",
+            score:
+              typeof s.score === "number" && Number.isFinite(s.score)
+                ? Math.min(10, Math.max(1, Math.round(s.score)))
+                : null,
+            type: s.type === "MANGA" ? "MANGA" : "ANIME",
+          }))
       : [];
     const preference = typeof i.preference === "string" ? i.preference.trim().slice(0, 200) : "";
     const locale: "ar" | "en" = i.locale === "en" ? "en" : "ar";
-    return { trackedTitles, preference, locale };
+    return { trackedTitles, tasteSignals, excludeTitles, preference, locale };
   })
   .handler(async ({ data }) => {
     const isEn = data.locale === "en";
@@ -125,21 +169,50 @@ export const recommendAnimeManga = createServerFn({ method: "POST" })
       };
     }
 
-    const trackedText = data.trackedTitles.length
-      ? `The user already tracks these titles (do NOT repeat them): ${data.trackedTitles.join(", ")}.`
+    const favorites = data.tasteSignals
+      .filter(
+        (s) =>
+          (s.score !== null && s.score >= 8) || s.status === "completed" || s.status === "watching",
+      )
+      .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+      .slice(0, 6)
+      .map((s) => `${s.title}${s.score ? ` (${s.score}/10)` : ""} [${s.status}]`);
+
+    const avoided = data.tasteSignals
+      .filter((s) => s.status === "dropped" || (s.score !== null && s.score <= 5))
+      .slice(0, 5)
+      .map((s) => `${s.title}${s.score ? ` (${s.score}/10)` : ""} [${s.status}]`);
+
+    const excludedAll = Array.from(new Set([...data.trackedTitles, ...data.excludeTitles]));
+    const trackedText = excludedAll.length
+      ? `Titles to NEVER suggest again (tracked or already shown): ${excludedAll.join(", ")}.`
       : "The user has no tracked titles yet.";
+    const anchorsText = favorites.length
+      ? `Strong taste anchors the user enjoys: ${favorites.join("; ")}.`
+      : "";
+    const avoidText = avoided.length
+      ? `Patterns/titles the user dropped or rated low (steer clear of similar flaws): ${avoided.join("; ")}.`
+      : "";
     const prefText = data.preference
-      ? `User preference or mood: ${data.preference}.`
-      : "Pick balanced, widely acclaimed anime and manga across varied genres.";
+      ? `Requested mood or preference: ${data.preference}.`
+      : "Pick balanced, high-impact anime or manga tailored to the user's taste anchors.";
 
     try {
       const response = await generateWithModelFallback(ai, (model) => ({
         model,
-        contents: `${trackedText}\n${prefText}\nSuggest 4 distinct anime or manga titles that fit well.`,
+        contents: [
+          trackedText,
+          anchorsText,
+          avoidText,
+          prefText,
+          "Suggest 4 distinct anime or manga titles that fit well.",
+        ]
+          .filter(Boolean)
+          .join("\n"),
         config: {
           systemInstruction: isEn
-            ? "You are an expert anime and manga curator. Keep titles in their well-known official English/Romaji name, write all reasons and genre tags in concise, natural English, and never invent fake URLs or ratings."
-            : "You are an expert anime and manga curator for Arabic-speaking fans. Keep titles in their well-known official English/Romaji name, write all reasons and genre tags in clear Modern Standard Arabic, and never invent fake URLs or ratings.",
+            ? "You are an expert anime and manga curator. Always output each title using its exact canonical AniList English or Romaji title (no extra subtitles or years) so metadata lookup succeeds. Write concise, specific reasons (1-2 sentences) explicitly referencing the user's favorite titles or requested mood when relevant, plus 2-3 English genre tags. Never repeat excluded titles or invent fake URLs."
+            : "You are an expert anime and manga curator for Arabic-speaking fans. Always output each title using its exact canonical AniList English or Romaji title (no extra subtitles or years) so metadata lookup succeeds. Write concise, concrete reasons (1-2 sentences) in clear Modern Standard Arabic that explicitly connect the pick to the user's liked titles/ratings or requested mood, plus 2-3 Arabic genre tags. Never repeat excluded titles or invent fake URLs.",
           responseMimeType: "application/json",
           thinkingConfig: { thinkingLevel: GeminiThinkingLevel.LOW },
           responseSchema: {
@@ -147,13 +220,16 @@ export const recommendAnimeManga = createServerFn({ method: "POST" })
             items: {
               type: GeminiType.OBJECT,
               properties: {
-                title: { type: GeminiType.STRING, description: "Official anime or manga title." },
+                title: {
+                  type: GeminiType.STRING,
+                  description: "Exact canonical AniList English or Romaji title.",
+                },
                 mediaType: { type: GeminiType.STRING, description: "Either anime or manga." },
                 reason: {
                   type: GeminiType.STRING,
                   description: isEn
-                    ? "Brief reason in English why this fits."
-                    : "Brief reason in Arabic why this fits.",
+                    ? "Concrete 1-2 sentence reason in English linking to user's taste or mood."
+                    : "Concrete 1-2 sentence reason in Arabic linking to user's taste or mood.",
                 },
                 tags: {
                   type: GeminiType.ARRAY,

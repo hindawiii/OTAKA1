@@ -16,6 +16,7 @@ import { interpolate, useI18n } from "@/lib/i18n";
 import { speak, speakSlow } from "@/lib/speak";
 import {
   evaluateDrawnStrokes,
+  getCalligraphyStrokeOutline,
   getStrokeDeck,
   type StrokeDeckKind,
   type StrokeEvaluation,
@@ -53,33 +54,32 @@ function drawStrokesToCanvas(
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cssSize, cssSize);
-
-  const scale = cssSize / 100;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.strokeStyle = inkColor;
-  ctx.lineWidth = Math.max(5.5, cssSize * 0.032);
+  ctx.fillStyle = inkColor;
 
   const renderStroke = (pts: readonly StrokePoint[]) => {
     if (pts.length === 0) return;
     if (pts.length === 1) {
+      const scale = cssSize / 100;
+      const dotRadius = Math.max(3.5, cssSize * 0.02);
       ctx.beginPath();
-      ctx.arc(pts[0][0] * scale, pts[0][1] * scale, ctx.lineWidth * 0.48, 0, Math.PI * 2);
-      ctx.fillStyle = inkColor;
+      ctx.arc(pts[0][0] * scale, pts[0][1] * scale, dotRadius, 0, Math.PI * 2);
       ctx.fill();
       return;
     }
 
+    const outline = getCalligraphyStrokeOutline(pts, cssSize);
+    if (outline.length === 0) return;
+
     ctx.beginPath();
-    ctx.moveTo(pts[0][0] * scale, pts[0][1] * scale);
-    for (let i = 1; i < pts.length - 1; i++) {
-      const midX = ((pts[i][0] + pts[i + 1][0]) / 2) * scale;
-      const midY = ((pts[i][1] + pts[i + 1][1]) / 2) * scale;
-      ctx.quadraticCurveTo(pts[i][0] * scale, pts[i][1] * scale, midX, midY);
+    const [firstX, firstY] = outline[0];
+    ctx.moveTo(firstX, firstY);
+    for (let i = 1; i < outline.length - 1; i++) {
+      const [x0, y0] = outline[i];
+      const [x1, y1] = outline[i + 1];
+      ctx.quadraticCurveTo(x0, y0, (x0 + x1) / 2, (y0 + y1) / 2);
     }
-    const last = pts[pts.length - 1];
-    ctx.lineTo(last[0] * scale, last[1] * scale);
-    ctx.stroke();
+    ctx.closePath();
+    ctx.fill();
   };
 
   for (const s of strokes) {

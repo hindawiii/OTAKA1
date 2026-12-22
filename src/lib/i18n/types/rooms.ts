@@ -291,6 +291,12 @@ export interface RoomsI18n {
       writingClear: string;
       writingCorrect: string;
       writingWrong: string;
+      writingModeSwitcherAria: string;
+      writingModeTiles: string;
+      writingModeKeyboard: string;
+      writingImeHintHiragana: string;
+      writingImeHintKatakana: string;
+      writingInputPlaceholder: string;
       readingTitle: string;
       listeningTitle: string;
       listenButton: string;

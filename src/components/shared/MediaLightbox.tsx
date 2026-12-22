@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronLeft, ChevronRight, Copy, Download, Eye, Share2, X } from "lucide-react";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { useI18n } from "@/lib/i18n";
 import { fetchMediaAsFile, shareFilesViaSystem } from "@/lib/otaka-drop";
-import OtakaDropModal from "../drop/OtakaDropModal";
+
+const OtakaDropModal = lazy(() => import("../drop/OtakaDropModal"));
 
 export type LightboxMediaItem = {
   src: string;
@@ -535,12 +536,16 @@ export default function MediaLightbox({
   return (
     <>
       {createPortal(modal, document.body)}
-      <OtakaDropModal
-        open={dropFiles !== null}
-        onClose={() => setDropFiles(null)}
-        initialMode="send"
-        initialFiles={dropFiles ?? []}
-      />
+      {dropFiles !== null && (
+        <Suspense fallback={null}>
+          <OtakaDropModal
+            open
+            onClose={() => setDropFiles(null)}
+            initialMode="send"
+            initialFiles={dropFiles}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

@@ -1,5 +1,5 @@
 /* OTAKA Service Worker — Smart Caching & Mobile Push Support */
-const SW_VERSION = "otaka-v1.0.0";
+const SW_VERSION = "otaka-v1.1.0";
 const SHELL_CACHE = `${SW_VERSION}-shell`;
 const ASSETS_CACHE = `${SW_VERSION}-assets`;
 const MEDIA_CACHE = `${SW_VERSION}-media`;
@@ -10,7 +10,10 @@ const PRECACHE_URLS = [
   "/icon.svg",
   "/pwa-192x192.png",
   "/pwa-512x512.png",
+  "/pwa-maskable-512x512.png",
   "/apple-touch-icon.png",
+  "/dragon-enso-dark.webp",
+  "/dragon-enso-light.webp",
 ];
 
 self.addEventListener("install", (event) => {

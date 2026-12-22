@@ -1,3 +1,6 @@
+import { getStroke } from "perfect-freehand";
+import { KANJI_EXTRA_STROKE_SPECS } from "./jp-strokes-kanjivg";
+
 export type StrokeDeckKind = "kanji" | "hiragana" | "katakana";
 
 export type StrokePoint = readonly [number, number];
@@ -449,6 +452,7 @@ export const JP_STROKE_SPECS: readonly StrokeGlyphSpec[] = [
       ]),
     ],
   },
+  ...KANJI_EXTRA_STROKE_SPECS,
 
   // -------------------------------------------------------------------------
   // Essential Hiragana Stroke-Order Deck (あ-row + か-row + さ-row + ん)
@@ -1093,4 +1097,29 @@ export function evaluateDrawnStrokes(
     strokeCountMatch,
     feedbackKind,
   };
+}
+
+export function getCalligraphyStrokeOutline(
+  pts: readonly StrokePoint[],
+  cssSize: number,
+): number[][] {
+  if (pts.length === 0) return [];
+  const scale = cssSize / 100;
+  const scaledPoints = pts.map(([x, y]) => [x * scale, y * scale]);
+  return getStroke(scaledPoints, {
+    size: Math.max(8, cssSize * 0.046),
+    thinning: 0.58,
+    smoothing: 0.52,
+    streamline: 0.5,
+    easing: (t) => t,
+    simulatePressure: true,
+    start: {
+      cap: true,
+      taper: Math.max(2, cssSize * 0.012),
+    },
+    end: {
+      cap: true,
+      taper: Math.max(4, cssSize * 0.028),
+    },
+  });
 }

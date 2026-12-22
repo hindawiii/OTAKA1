@@ -3,21 +3,18 @@ import { useI18n } from "@/lib/i18n";
 import BrandLogo from "../shared/BrandLogo";
 import DragonEnsoEmblem from "./DragonEnsoEmblem";
 
-const FIRST_OPEN_HOLD_MS = 1650;
-const RELOAD_HOLD_MS = 980;
+const FIRST_OPEN_HOLD_MS = 1050;
+const REPLAY_HOLD_MS = 1250;
 const REDUCED_MOTION_HOLD_MS = 220;
-const SETTLE_MS = 700;
-const FADE_DURATION_MS = 340;
-const ART_FAILSAFE_MS = 650;
+const SETTLE_MS = 520;
+const FADE_DURATION_MS = 260;
+const HARD_CEILING_EXTRA_MS = 350;
 const SESSION_SEEN_KEY = "otk:splash-seen";
 
 export const SPLASH_REPLAY_EVENT = "otk:replay-splash";
 
-function isReloadVisit(): boolean {
+function hasSeenInSession(): boolean {
   try {
-    const navEntry = performance.getEntriesByType("navigation")[0] as
-      PerformanceNavigationTiming | undefined;
-    if (navEntry?.type === "reload") return true;
     return window.sessionStorage.getItem(SESSION_SEEN_KEY) === "1";
   } catch {
     return false;
@@ -32,119 +29,125 @@ function markSplashSeen(): void {
   }
 }
 
-type RunConfig = {
-  id: number;
-  holdMs: number;
-  reducedMotion: boolean;
-};
+function isStandalonePwa(): boolean {
+  try {
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+    );
+  } catch {
+    return false;
+  }
+}
 
 export default function PwaSplashOverlay() {
   const { dict } = useI18n();
-  const [phase, setPhase] = useState<"hidden" | "show" | "fade">("show");
+  // Start hidden during SSR so hydration delays can never lock the screen.
+  const [phase, setPhase] = useState<"hidden" | "show" | "fade">("hidden");
   const [settled, setSettled] = useState(false);
   const [artReady, setArtReady] = useState(false);
-  const [runConfig, setRunConfig] = useState<RunConfig | null>(null);
+  const [replayNonce, setReplayNonce] = useState(0);
   const fadeTimerRef = useRef<number | null>(null);
-  const holdTimersRef = useRef<number[]>([]);
-  const failsafeRef = useRef<number | null>(null);
-  const activeRunRef = useRef(true);
+  const settleTimerRef = useRef<number | null>(null);
+  const hideTimerRef = useRef<number | null>(null);
+  const ceilingTimerRef = useRef<number | null>(null);
+  const activeRunRef = useRef(false);
 
   const handleArtReady = useCallback(() => {
     setArtReady(true);
   }, []);
 
-  const clearHoldTimers = useCallback(() => {
-    for (const id of holdTimersRef.current) {
-      window.clearTimeout(id);
-    }
-    holdTimersRef.current = [];
-  }, []);
-
   const clearAllTimers = useCallback(() => {
-    clearHoldTimers();
+    if (settleTimerRef.current !== null) {
+      window.clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = null;
+    }
+    if (hideTimerRef.current !== null) {
+      window.clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = null;
+    }
     if (fadeTimerRef.current !== null) {
       window.clearTimeout(fadeTimerRef.current);
       fadeTimerRef.current = null;
     }
-    if (failsafeRef.current !== null) {
-      window.clearTimeout(failsafeRef.current);
-      failsafeRef.current = null;
+    if (ceilingTimerRef.current !== null) {
+      window.clearTimeout(ceilingTimerRef.current);
+      ceilingTimerRef.current = null;
     }
-  }, [clearHoldTimers]);
+  }, []);
 
   const dismissNow = useCallback(() => {
     if (!activeRunRef.current) return;
     clearAllTimers();
+    activeRunRef.current = false;
     setPhase("fade");
     fadeTimerRef.current = window.setTimeout(() => {
       fadeTimerRef.current = null;
-      activeRunRef.current = false;
       setPhase("hidden");
     }, FADE_DURATION_MS);
   }, [clearAllTimers]);
 
   const startSequence = useCallback(
-    (forceFullDuration = false) => {
+    (isReplay: boolean) => {
       if (typeof window === "undefined") return;
       clearAllTimers();
+
+      if (!isReplay && hasSeenInSession()) {
+        activeRunRef.current = false;
+        setPhase("hidden");
+        return;
+      }
 
       const prefersReducedMotion =
         typeof window.matchMedia === "function" &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      const reload = !forceFullDuration && isReloadVisit();
       markSplashSeen();
 
+      // Installed PWAs already displayed Android/iOS native splash — keep handoff brisk.
+      const standalone = !isReplay && isStandalonePwa();
       const holdMs = prefersReducedMotion
         ? REDUCED_MOTION_HOLD_MS
-        : reload
-          ? RELOAD_HOLD_MS
-          : FIRST_OPEN_HOLD_MS;
+        : isReplay
+          ? REPLAY_HOLD_MS
+          : standalone
+            ? 820
+            : FIRST_OPEN_HOLD_MS;
 
       activeRunRef.current = true;
-      setPhase("show");
       setSettled(prefersReducedMotion);
-      if (forceFullDuration) {
-        setArtReady(false);
+      if (isReplay) {
+        setReplayNonce((n) => n + 1);
+      }
+      setPhase("show");
+
+      if (!prefersReducedMotion) {
+        settleTimerRef.current = window.setTimeout(
+          () => {
+            settleTimerRef.current = null;
+            if (activeRunRef.current) setSettled(true);
+          },
+          Math.min(SETTLE_MS, holdMs),
+        );
       }
 
-      setRunConfig((prev) => ({
-        id: (prev?.id ?? 0) + 1,
-        holdMs,
-        reducedMotion: prefersReducedMotion,
-      }));
+      // Unconditional dismissal: never wait on image decode before opening the app.
+      hideTimerRef.current = window.setTimeout(() => {
+        hideTimerRef.current = null;
+        dismissNow();
+      }, holdMs);
 
-      failsafeRef.current = window.setTimeout(() => {
-        failsafeRef.current = null;
-        if (activeRunRef.current) setArtReady(true);
-      }, ART_FAILSAFE_MS);
-    },
-    [clearAllTimers],
-  );
-
-  // Start the visible hold countdown only AFTER the dragon artwork is decoded/ready
-  // so slow hydration never cuts into the visible rotation choreography.
-  useEffect(() => {
-    if (phase !== "show" || !artReady || !runConfig) return;
-    clearHoldTimers();
-
-    if (!runConfig.reducedMotion) {
-      const tSettle = window.setTimeout(
+      ceilingTimerRef.current = window.setTimeout(
         () => {
-          if (activeRunRef.current) setSettled(true);
+          ceilingTimerRef.current = null;
+          activeRunRef.current = false;
+          setPhase("hidden");
         },
-        Math.min(SETTLE_MS, runConfig.holdMs),
+        holdMs + FADE_DURATION_MS + HARD_CEILING_EXTRA_MS,
       );
-      holdTimersRef.current.push(tSettle);
-    }
-
-    const tFade = window.setTimeout(() => {
-      dismissNow();
-    }, runConfig.holdMs);
-    holdTimersRef.current.push(tFade);
-
-    return clearHoldTimers;
-  }, [artReady, clearHoldTimers, dismissNow, phase, runConfig]);
+    },
+    [clearAllTimers, dismissNow],
+  );
 
   useEffect(() => {
     startSequence(false);
@@ -186,7 +189,7 @@ export default function PwaSplashOverlay() {
 
       <div className="otk-splash-stage">
         <div
-          key={runConfig?.id ?? 0}
+          key={replayNonce}
           className={`otk-splash-emblem ${artReady ? "is-art-ready" : ""} ${settled ? "is-ready" : ""}`}
           dir="ltr"
         >

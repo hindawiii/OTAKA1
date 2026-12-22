@@ -137,7 +137,7 @@ export default function QuotesTab() {
           )}
         </div>
 
-        <div className="ams-cat-bar otk-scroll-rail" role="tablist" aria-label={aq.categoriesAria}>
+        <div className="ams-cat-bar ams-cat-bar-5fit" role="tablist" aria-label={aq.categoriesAria}>
           {CATEGORY_IDS.map((id) => (
             <button
               key={id}

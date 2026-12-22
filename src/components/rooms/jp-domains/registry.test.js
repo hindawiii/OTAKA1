@@ -458,4 +458,35 @@ describe("Japanese curriculum domain registry (Phase 0)", () => {
       expect(computePitchAnalysis(spec).morae.length).toBeGreaterThan(0);
     }
   });
+
+  test("Phase أ.1 guarantees 100% example, metadata, and pitch coverage across all 693 curriculum items with zero orphan pitch keys", () => {
+    const allItems = JP_LEARNING_UNITS.flatMap((u) => u.items);
+    expect(allItems.length).toBe(693);
+
+    const itemIds = new Set();
+    for (const item of allItems) {
+      expect(itemIds.has(item.id)).toBe(false);
+      itemIds.add(item.id);
+
+      expect(item.jlptLevel).toBeDefined();
+      expect(item.partOfSpeech).toBeDefined();
+      expect(item.example?.jp.trim().length).toBeGreaterThan(0);
+      expect(item.example?.ar.trim().length).toBeGreaterThan(0);
+      expect(item.example?.en.trim().length).toBeGreaterThan(0);
+      expect(item.example?.romaji?.trim().length).toBeGreaterThan(0);
+      expect(item.example?.speakText?.trim().length).toBeGreaterThan(0);
+
+      const spec = JP_PITCH_BY_ITEM_ID[item.id];
+      expect(spec).toBeDefined();
+      expect(computePitchAnalysis(spec).morae.length).toBeGreaterThan(0);
+    }
+
+    const pitchKeys = Object.keys(JP_PITCH_BY_ITEM_ID);
+    const orphanKeys = pitchKeys.filter((id) => !itemIds.has(id));
+    expect(orphanKeys).toEqual([]);
+
+    expect(JP_PITCH_BY_ITEM_ID["jp:u:gr:5"]?.reading).toBe("おやすみなさい");
+    expect(JP_PITCH_BY_ITEM_ID["jp:u:vb:3"]?.reading).toBe("かえる");
+    expect(JP_PITCH_BY_ITEM_ID["jp:u:adj:5"]?.reading).toBe("たかい");
+  });
 });

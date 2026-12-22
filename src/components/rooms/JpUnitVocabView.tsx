@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { interpolate, useI18n } from "@/lib/i18n";
 import { getPitchAnalysisForItem } from "@/lib/jp-pitch";
+import { getVisualCueForItem } from "@/lib/jp-visual-cues";
 import { speak, speakSlow } from "@/lib/speak";
 import { loadRomajiPref, saveRomajiPref } from "@/lib/language-progress";
 import JpPitchContour from "./JpPitchContour";
@@ -345,11 +346,25 @@ export default function JpUnitVocabView({
             const meaning = locale === "en" ? item.en : item.ar;
             const note = locale === "en" ? item.noteEn : item.noteAr;
             const pitch = getPitchAnalysisForItem(item.id);
+            const visualCue = getVisualCueForItem(item.id);
 
             return (
               <li key={item.id} className={`jpv-row ${known ? "" : "is-unknown"}`}>
                 <div className="jpv-row-top">
                   <div className="jpv-jp-line" dir="ltr">
+                    {visualCue && (
+                      <span className="jpv-cue-badge" aria-hidden="true">
+                        <img
+                          src={visualCue.src}
+                          alt=""
+                          width={26}
+                          height={26}
+                          loading="lazy"
+                          decoding="async"
+                          className="jpv-cue-img"
+                        />
+                      </span>
+                    )}
                     <JpGlyph item={item} className="jpv-jp-text" />
                     {showRomaji && <span className="jpv-romaji">{item.romaji}</span>}
                   </div>
@@ -435,6 +450,16 @@ export default function JpUnitVocabView({
                     >
                       <Gauge size={15} aria-hidden="true" />
                     </button>
+                    {onOpenStrokeCanvas && (
+                      <button
+                        type="button"
+                        className="jpv-cap-btn"
+                        aria-label={`${lr.jpStroke.openCanvasCta}: ${item.jp}`}
+                        onClick={() => onOpenStrokeCanvas(item.id)}
+                      >
+                        <PenTool size={15} aria-hidden="true" />
+                      </button>
+                    )}
                     <button
                       type="button"
                       className={`jpv-cap-btn ${copied ? "is-copied" : ""}`}

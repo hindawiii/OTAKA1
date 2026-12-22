@@ -1,7 +1,8 @@
+import { Suspense, lazy } from "react";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
-import OtakuGoDashboard from "@/components/OtakuGoDashboard";
+import { isValidDropCode, normalizeDropCode } from "@/lib/otaka-drop-code";
 
-import { isValidDropCode, normalizeDropCode } from "@/lib/otaka-drop";
+const OtakuGoDashboard = lazy(() => import("@/components/OtakuGoDashboard"));
 
 const VALID_SECTIONS = ["messages", "square", "games", "anime", "profile"] as const;
 type DashboardSection = (typeof VALID_SECTIONS)[number];
@@ -42,11 +43,13 @@ function DashboardPage() {
   const { section, chatUser, drop } = Route.useSearch();
   return (
     <ClientOnly fallback={<div className="min-h-screen bg-background" />}>
-      <OtakuGoDashboard
-        initialSection={section}
-        initialChatUser={chatUser}
-        initialDropCode={drop}
-      />
+      <Suspense fallback={<div className="min-h-screen bg-background" />}>
+        <OtakuGoDashboard
+          initialSection={section}
+          initialChatUser={chatUser}
+          initialDropCode={drop}
+        />
+      </Suspense>
     </ClientOnly>
   );
 }

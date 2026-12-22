@@ -26,16 +26,26 @@ export type AnimeTabId = (typeof TABS)[number]["id"];
 export default function AnimeMangaSection({
   initialTab,
   initialTrackingFilter,
+  focusKey,
 }: {
   initialTab?: AnimeTabId;
   initialTrackingFilter?: TrackingStatus | "all";
+  focusKey?: number;
 }) {
   const { dict } = useI18n();
   const [tab, setTab] = useState<AnimeTabId>(initialTab || "news");
+  const [studioFilter, setStudioFilter] = useState<string>("");
 
   useEffect(() => {
     if (initialTab) setTab(initialTab);
-  }, [initialTab]);
+  }, [initialTab, focusKey]);
+
+  const handleSelectStudio = (studioName: string) => {
+    const clean = studioName.trim();
+    if (!clean) return;
+    setStudioFilter(clean);
+    setTab("watch");
+  };
 
   return (
     <section className="ams-root" aria-label={dict.anime.sectionAria}>
@@ -75,12 +85,20 @@ export default function AnimeMangaSection({
         aria-labelledby={`ams-tab-${tab}`}
       >
         <Suspense fallback={<LoadingShimmer count={4} />}>
-          {tab === "news" && <NewsTab />}
-          {tab === "watch" && <WatchTab />}
+          {tab === "news" && <NewsTab onSelectStudio={handleSelectStudio} />}
+          {tab === "watch" && (
+            <WatchTab
+              initialStudio={studioFilter}
+              onClearStudio={() => setStudioFilter("")}
+              onSelectStudio={handleSelectStudio}
+            />
+          )}
           {tab === "manga" && <MangaTab />}
           {tab === "quotes" && <QuotesTab />}
           {tab === "gallery" && <GalleryTab />}
-          {tab === "tracking" && <TrackingTab initialFilter={initialTrackingFilter} />}
+          {tab === "tracking" && (
+            <TrackingTab initialFilter={initialTrackingFilter} focusKey={focusKey} />
+          )}
         </Suspense>
       </div>
     </section>

@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
+import { DROP_CODE_LENGTH, isValidDropCode, normalizeDropCode } from "./otaka-drop-code";
 
-export const DROP_CODE_LENGTH = 6;
+export { DROP_CODE_LENGTH, isValidDropCode, normalizeDropCode };
 export const DROP_MEMORY_MAX_FILE_BYTES = 100 * 1024 * 1024; // 100 MB RAM-safe fallback
 export const DROP_OPFS_MAX_FILE_BYTES = 2 * 1024 * 1024 * 1024; // 2 GB direct-to-disk via OPFS
 export const DROP_MAX_FILE_BYTES = DROP_MEMORY_MAX_FILE_BYTES;
@@ -64,14 +65,6 @@ export function generateDropCode(): string {
     return String(min + (arr[0] % range));
   }
   return String(min + Math.floor(Math.random() * range));
-}
-
-export function normalizeDropCode(raw: string): string {
-  return raw.replace(/\D+/g, "").slice(0, DROP_CODE_LENGTH);
-}
-
-export function isValidDropCode(code: string): boolean {
-  return new RegExp(`^\\d{${DROP_CODE_LENGTH}}$`).test(code);
 }
 
 export function sanitizeDropFilename(name: string): string {
@@ -253,7 +246,6 @@ export class OtakaDropSession {
   private receivedBytes = 0;
   private opfsWriter: FileSystemWritableFileStream | null = null;
   private opfsFileHandle: FileSystemFileHandle | null = null;
-  private opfsTempName: string | null = null;
   private opfsWriteChain: Promise<void> = Promise.resolve();
   private opfsTempNames: string[] = [];
   private usingOpfs = false;
@@ -368,7 +360,6 @@ export class OtakaDropSession {
       const writer = await handle.createWritable();
       this.opfsFileHandle = handle;
       this.opfsWriter = writer;
-      this.opfsTempName = tempName;
       this.opfsTempNames.push(tempName);
       this.usingOpfs = true;
       return true;
@@ -418,7 +409,6 @@ export class OtakaDropSession {
           this.usingOpfs = false;
           this.opfsWriter = null;
           this.opfsFileHandle = null;
-          this.opfsTempName = null;
           this.opfsWriteChain = this.initOpfsWriter(safeName, msg.index).then(() => undefined);
           this.callbacks.onState("transferring");
           this.callbacks.onProgress({
@@ -742,7 +732,6 @@ export class OtakaDropSession {
       this.opfsWriter = null;
     }
     this.opfsFileHandle = null;
-    this.opfsTempName = null;
     this.usingOpfs = false;
     void this.cleanupOpfsFiles();
     this.dc = null;

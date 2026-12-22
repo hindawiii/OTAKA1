@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Archive,
   ArchiveRestore,
@@ -22,7 +22,6 @@ import {
 import { updateParticipantFlags, useLiveTypingMap, type LiveChat } from "@/hooks/useChatData";
 import { buildTypingIndicatorText } from "@/lib/chat-utils";
 import { interpolate, useI18n } from "@/lib/i18n";
-import OtakaDropModal from "../drop/OtakaDropModal";
 import { MessagesSectionIcon } from "../shared/SectionIcons";
 import type { ChatMeta } from "./ChatConversation";
 import {
@@ -33,6 +32,8 @@ import {
   type ChatThreadItem,
 } from "./chat-seeds";
 import "./messages-hub.css";
+
+const OtakaDropModal = lazy(() => import("../drop/OtakaDropModal"));
 
 type FilterTab = "all" | "unread" | "groups" | "pinned";
 
@@ -911,7 +912,11 @@ export default function MessagesHub({
         </div>
       )}
 
-      <OtakaDropModal open={dropOpen} onClose={() => setDropOpen(false)} initialMode="send" />
+      {dropOpen && (
+        <Suspense fallback={null}>
+          <OtakaDropModal open={dropOpen} onClose={() => setDropOpen(false)} initialMode="send" />
+        </Suspense>
+      )}
     </div>
   );
 }

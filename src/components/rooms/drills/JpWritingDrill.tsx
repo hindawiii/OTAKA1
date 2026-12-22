@@ -1,6 +1,22 @@
 import { useMemo, useState } from "react";
-import { Check, Delete, Gauge, RotateCcw, Trophy, Volume2, X } from "lucide-react";
+import {
+  Check,
+  Delete,
+  Gauge,
+  Grid2x2,
+  Keyboard,
+  RotateCcw,
+  Trophy,
+  Volume2,
+  X,
+} from "lucide-react";
 import { interpolate, useI18n } from "@/lib/i18n";
+import {
+  convertRomajiInput,
+  detectWritingTargetScript,
+  matchesJapaneseTyping,
+} from "@/lib/jp-kana";
+import { getVisualCueForItem } from "@/lib/jp-visual-cues";
 import { speak, speakSlow } from "@/lib/speak";
 import {
   buildJapaneseWritingTiles,
@@ -14,6 +30,8 @@ export interface JpWritingDrillProps {
   onClose: () => void;
   onComplete: (solvedIds: string[]) => void;
 }
+
+type WritingInputMode = "tiles" | "keyboard";
 
 function shuffle<T>(items: T[]): T[] {
   const arr = [...items];
@@ -34,14 +52,22 @@ export default function JpWritingDrill({ unit, onClose, onComplete }: JpWritingD
     return shuffle(valid).slice(0, 6);
   });
 
+  const [inputMode, setInputMode] = useState<WritingInputMode>("tiles");
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
+  const [typedText, setTypedText] = useState("");
   const [status, setStatus] = useState<"idle" | "correct" | "wrong">("idle");
   const [solvedIds, setSolvedIds] = useState<string[]>([]);
   const [finished, setFinished] = useState(false);
 
   const current = questions[index];
   const targetTokens = useMemo(() => (current ? getWritingAnswerTokens(current) : []), [current]);
+  const targetScript = useMemo(
+    () => (current ? detectWritingTargetScript(current) : "hiragana"),
+    [current],
+  );
+  const visualCue = useMemo(() => (current ? getVisualCueForItem(current.id) : null), [current]);
+
   const tileChoices = useMemo(() => {
     if (!current) return [];
     const raw = buildJapaneseWritingTiles(
@@ -55,11 +81,21 @@ export default function JpWritingDrill({ unit, onClose, onComplete }: JpWritingD
   const handleReset = () => {
     setIndex(0);
     setSelected([]);
+    setTypedText("");
     setStatus("idle");
     setSolvedIds([]);
     setFinished(false);
     const valid = unit.items.filter((it) => getWritingAnswerTokens(it).length > 0);
     setQuestions(shuffle(valid).slice(0, 6));
+  };
+
+  const handleSwitchMode = (mode: WritingInputMode) => {
+    if (mode === inputMode) return;
+    setInputMode(mode);
+    if (status === "idle") {
+      setSelected([]);
+      setTypedText("");
+    }
   };
 
   const handlePickTile = (tile: string) => {
@@ -70,6 +106,7 @@ export default function JpWritingDrill({ unit, onClose, onComplete }: JpWritingD
   const handleClear = () => {
     if (status !== "idle") return;
     setSelected([]);
+    setTypedText("");
   };
 
   const handleBackspace = () => {
@@ -77,11 +114,19 @@ export default function JpWritingDrill({ unit, onClose, onComplete }: JpWritingD
     setSelected((prev) => prev.slice(0, -1));
   };
 
+  const handleKeyboardChange = (raw: string) => {
+    if (status !== "idle") return;
+    setTypedText(convertRomajiInput(raw, targetScript));
+  };
+
   const handleCheck = () => {
-    if (!current || selected.length === 0 || status !== "idle") return;
+    if (!current || status !== "idle") return;
     const isCorrect =
-      selected.length === targetTokens.length &&
-      selected.every((tok, idx) => tok === targetTokens[idx]);
+      inputMode === "keyboard"
+        ? matchesJapaneseTyping(typedText, current)
+        : selected.length === targetTokens.length &&
+          selected.every((tok, idx) => tok === targetTokens[idx]);
+
     if (isCorrect) {
       setStatus("correct");
       speak(current.speakText, "ja-JP");
@@ -98,6 +143,7 @@ export default function JpWritingDrill({ unit, onClose, onComplete }: JpWritingD
     } else {
       setIndex((i) => i + 1);
       setSelected([]);
+      setTypedText("");
       setStatus("idle");
     }
   };
@@ -105,6 +151,8 @@ export default function JpWritingDrill({ unit, onClose, onComplete }: JpWritingD
   if (!current) return null;
 
   const pct = questions.length > 0 ? Math.round((solvedIds.length / questions.length) * 100) : 0;
+  const canCheck =
+    inputMode === "keyboard" ? typedText.trim().length > 0 : selected.length >= targetTokens.length;
 
   return (
     <div className="jpr-shell">
@@ -138,6 +186,35 @@ export default function JpWritingDrill({ unit, onClose, onComplete }: JpWritingD
             <span key={q.id} className={`jpd-seg ${i < index || finished ? "filled" : ""}`} />
           ))}
         </div>
+
+        {!finished && (
+          <div
+            className="jpr-switcher jpr-switcher-2"
+            role="tablist"
+            aria-label={d.writingModeSwitcherAria}
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={inputMode === "tiles"}
+              className={`jpr-switcher-tab ${inputMode === "tiles" ? "active" : ""}`}
+              onClick={() => handleSwitchMode("tiles")}
+            >
+              <Grid2x2 size={14} aria-hidden="true" />
+              <span>{d.writingModeTiles}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={inputMode === "keyboard"}
+              className={`jpr-switcher-tab ${inputMode === "keyboard" ? "active" : ""}`}
+              onClick={() => handleSwitchMode("keyboard")}
+            >
+              <Keyboard size={14} aria-hidden="true" />
+              <span>{d.writingModeKeyboard}</span>
+            </button>
+          </div>
+        )}
       </header>
 
       {finished ? (
@@ -169,6 +246,19 @@ export default function JpWritingDrill({ unit, onClose, onComplete }: JpWritingD
           <section className="jpd-prompt-card">
             <span className="jpd-instruction">{d.writingPrompt}</span>
 
+            {visualCue && (
+              <div className="jpd-cue-hero" aria-hidden="true">
+                <img
+                  src={visualCue.src}
+                  alt=""
+                  width={48}
+                  height={48}
+                  decoding="async"
+                  className="jpd-cue-img"
+                />
+              </div>
+            )}
+
             <div className="jpd-clue-display" dir={current.displayValue ? "ltr" : undefined}>
               {current.displayValue ?? (locale === "en" ? current.en : current.ar)}
             </div>
@@ -196,32 +286,67 @@ export default function JpWritingDrill({ unit, onClose, onComplete }: JpWritingD
               </button>
             </div>
 
-            {/* Pure Japanese Answer Slots */}
-            <div className="jpd-slots-row" dir="ltr">
-              {targetTokens.map((_, slotIdx) => {
-                const value = selected[slotIdx];
-                const isActive = status === "idle" && slotIdx === selected.length;
-                return (
-                  <span
-                    key={slotIdx}
-                    lang="ja"
-                    className={`jpd-slot ${
-                      status === "correct"
-                        ? "correct"
-                        : status === "wrong"
-                          ? "wrong"
-                          : value
-                            ? "filled"
-                            : isActive
-                              ? "active"
-                              : ""
-                    }`}
-                  >
-                    {value ?? (isActive ? <span className="jpd-caret" aria-hidden="true" /> : "")}
-                  </span>
-                );
-              })}
-            </div>
+            {inputMode === "tiles" ? (
+              <div className="jpd-slots-row" dir="ltr">
+                {targetTokens.map((_, slotIdx) => {
+                  const value = selected[slotIdx];
+                  const isActive = status === "idle" && slotIdx === selected.length;
+                  return (
+                    <span
+                      key={slotIdx}
+                      lang="ja"
+                      className={`jpd-slot ${
+                        status === "correct"
+                          ? "correct"
+                          : status === "wrong"
+                            ? "wrong"
+                            : value
+                              ? "filled"
+                              : isActive
+                                ? "active"
+                                : ""
+                      }`}
+                    >
+                      {value ?? (isActive ? <span className="jpd-caret" aria-hidden="true" /> : "")}
+                    </span>
+                  );
+                })}
+              </div>
+            ) : (
+              <form
+                className="jpd-ime-box"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (status === "idle" && canCheck) {
+                    handleCheck();
+                  } else if (status !== "idle") {
+                    handleNext();
+                  }
+                }}
+              >
+                <input
+                  type="text"
+                  dir="ltr"
+                  lang="ja"
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  readOnly={status !== "idle"}
+                  value={typedText}
+                  onChange={(e) => handleKeyboardChange(e.target.value)}
+                  placeholder={d.writingInputPlaceholder}
+                  aria-label={d.writingModeKeyboard}
+                  className={`jpd-ime-input ${
+                    status === "correct" ? "correct" : status === "wrong" ? "wrong" : ""
+                  }`}
+                />
+                <span className="jpd-ime-hint">
+                  {targetScript === "katakana"
+                    ? d.writingImeHintKatakana
+                    : d.writingImeHintHiragana}
+                </span>
+              </form>
+            )}
           </section>
 
           {status !== "idle" && (
@@ -230,25 +355,28 @@ export default function JpWritingDrill({ unit, onClose, onComplete }: JpWritingD
               <span>
                 {status === "correct"
                   ? `${d.writingCorrect} · ${current.jp}`
-                  : interpolate(d.writingWrong, { answer: current.jp })}
+                  : interpolate(d.writingWrong, {
+                      answer: current.furigana ? `${current.jp} (${current.furigana})` : current.jp,
+                    })}
               </span>
             </div>
           )}
 
-          {/* 100% Pure Japanese Kana/Kanji Tile Keyboard */}
-          <div className="jpd-tiles-grid" dir="ltr">
-            {tileChoices.map((tile, idx) => (
-              <button
-                key={`${tile}:${idx}`}
-                type="button"
-                lang="ja"
-                className="jpd-tile-btn"
-                onClick={() => handlePickTile(tile)}
-              >
-                {tile}
-              </button>
-            ))}
-          </div>
+          {inputMode === "tiles" && (
+            <div className="jpd-tiles-grid" dir="ltr">
+              {tileChoices.map((tile, idx) => (
+                <button
+                  key={`${tile}:${idx}`}
+                  type="button"
+                  lang="ja"
+                  className="jpd-tile-btn"
+                  onClick={() => handlePickTile(tile)}
+                >
+                  {tile}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="jpd-actions-row">
             {status === "idle" ? (
@@ -256,7 +384,9 @@ export default function JpWritingDrill({ unit, onClose, onComplete }: JpWritingD
                 <button
                   type="button"
                   className="jpp-btn-secondary"
-                  onClick={selected.length > 0 ? handleBackspace : handleClear}
+                  onClick={
+                    inputMode === "tiles" && selected.length > 0 ? handleBackspace : handleClear
+                  }
                 >
                   <Delete size={15} aria-hidden="true" />
                   <span>{d.writingClear}</span>
@@ -264,7 +394,7 @@ export default function JpWritingDrill({ unit, onClose, onComplete }: JpWritingD
                 <button
                   type="button"
                   className="jpp-btn-primary"
-                  disabled={selected.length < targetTokens.length}
+                  disabled={!canCheck}
                   onClick={handleCheck}
                 >
                   <span>{d.writingCheck}</span>

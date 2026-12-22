@@ -344,6 +344,14 @@ export const arRoomsDict: RoomsI18n = {
       writingClear: "مسح",
       writingCorrect: "إجابة صحيحة!",
       writingWrong: "جرّب ترتيباً آخر — الصحيح: {{answer}}",
+      writingModeSwitcherAria: "طريقة الإجابة",
+      writingModeTiles: "بطاقات الحروف",
+      writingModeKeyboard: "لوحة المفاتيح (Romaji)",
+      writingImeHintHiragana:
+        "اكتب باللاتينية ليُحوَّل تلقائياً إلى هيراغانا (مثال: arigatou ← ありがとう)",
+      writingImeHintKatakana:
+        "اكتب باللاتينية ليُحوَّل تلقائياً إلى كاتاكانا (مثال: ko-hi- ← コーヒー)",
+      writingInputPlaceholder: "اكتب باليابانية أو بالحروف اللاتينية...",
       readingTitle: "تدرّب القراءة",
       listeningTitle: "تدرّب الاستماع",
       listenButton: "استمع",

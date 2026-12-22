@@ -8,8 +8,8 @@ type DragonEnsoEmblemProps = {
 
 /**
  * Pure Sumi-e Japanese Ryu Dragon Ouroboros frame.
- * Pre-decodes the active theme's compressed WebP artwork before notifying the
- * splash stage so Dragon, eye ember, and BrandLogo appear together on one frame.
+ * Pre-decodes the active theme's compressed WebP artwork and notifies parent
+ * immediately when cached, decoded, or on error so the splash never stalls.
  */
 export default function DragonEnsoEmblem({ className = "", onReady }: DragonEnsoEmblemProps) {
   const { isLight } = useTheme();
@@ -40,14 +40,7 @@ export default function DragonEnsoEmblem({ className = "", onReady }: DragonEnso
     const img = imgRef.current;
     if (!img) return;
     if (img.complete && img.naturalWidth > 0) {
-      if (typeof img.decode === "function") {
-        void img
-          .decode()
-          .catch(() => undefined)
-          .finally(notifyReady);
-      } else {
-        notifyReady();
-      }
+      notifyReady();
     }
   }, [mounted, artSrc]);
 
@@ -55,30 +48,18 @@ export default function DragonEnsoEmblem({ className = "", onReady }: DragonEnso
     <div className={`otk-dragon-wrap ${className}`.trim()} aria-hidden="true">
       <div className="otk-dragon-art-stage">
         <div className="otk-dragon-head-ember" />
-        {mounted && (
-          <img
-            ref={imgRef}
-            src={artSrc}
-            alt=""
-            width={512}
-            height={512}
-            decoding="async"
-            fetchPriority="high"
-            onLoad={() => {
-              const img = imgRef.current;
-              if (img && typeof img.decode === "function") {
-                void img
-                  .decode()
-                  .catch(() => undefined)
-                  .finally(notifyReady);
-              } else {
-                notifyReady();
-              }
-            }}
-            onError={notifyReady}
-            className={`otk-dragon-art ${isLight ? "otk-dragon-art--light" : "otk-dragon-art--dark"}`}
-          />
-        )}
+        <img
+          ref={imgRef}
+          src={mounted ? artSrc : "/dragon-enso-dark.webp"}
+          alt=""
+          width={512}
+          height={512}
+          decoding="async"
+          fetchPriority="high"
+          onLoad={notifyReady}
+          onError={notifyReady}
+          className={`otk-dragon-art ${mounted && isLight ? "otk-dragon-art--light" : "otk-dragon-art--dark"}`}
+        />
       </div>
     </div>
   );

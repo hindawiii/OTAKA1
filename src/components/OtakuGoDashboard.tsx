@@ -10,8 +10,6 @@ import { getDeferredInstallPrompt, triggerNativeInstall } from "@/lib/pwa";
 import type { LightboxMediaItem } from "./shared/MediaLightbox";
 import type { DirFilter } from "./profile/FriendsDirectorySheet";
 import { DashboardOverlays } from "./dashboard/DashboardOverlays";
-import { DashboardProfileSection } from "./dashboard/DashboardProfileSection";
-import { DashboardSquareSection } from "./dashboard/DashboardSquareSection";
 import {
   CHAT_FLAGS_KEY,
   SECTION_KEY,
@@ -31,15 +29,25 @@ import { useTheme } from "@/lib/theme";
 import type { ProfileVisibility } from "@/lib/privacy-settings";
 import type { RankAxisTarget } from "@/lib/profile-progress";
 import { normalizeHandleSlug } from "@/lib/public-profile";
-import { isValidDropCode, normalizeDropCode } from "@/lib/otaka-drop";
+import { isValidDropCode, normalizeDropCode } from "@/lib/otaka-drop-code";
 import type { SocialUserProfile } from "@/lib/social-graph";
 import { useI18n } from "@/lib/i18n";
 import { useQueryClient } from "@tanstack/react-query";
-import OtakaDropModal from "./drop/OtakaDropModal";
 import "./styles/otaku-go-dashboard.css";
 
 const AnimeMangaSection = lazy(() => import("./anime/AnimeMangaSection"));
 const GamesRoomContent = lazy(() => import("./rooms/GamesRoomContent"));
+const DashboardSquareSection = lazy(() =>
+  import("./dashboard/DashboardSquareSection").then((m) => ({
+    default: m.DashboardSquareSection,
+  })),
+);
+const DashboardProfileSection = lazy(() =>
+  import("./dashboard/DashboardProfileSection").then((m) => ({
+    default: m.DashboardProfileSection,
+  })),
+);
+const OtakaDropModal = lazy(() => import("./drop/OtakaDropModal"));
 
 export default function OtakuGoDashboard({
   initialSection,
@@ -112,6 +120,7 @@ export default function OtakuGoDashboard({
   const [animeFocus, setAnimeFocus] = useState<{
     tab?: AnimeTabId;
     filter?: TrackingStatus | "all";
+    focusKey?: number;
   } | null>(null);
   const [lightbox, setLightbox] = useState<{
     items: LightboxMediaItem[];
@@ -153,6 +162,9 @@ export default function OtakuGoDashboard({
 
   const setSection = useCallback((s: Section) => {
     setSectionState(s);
+    if (s !== "anime") {
+      setAnimeFocus(null);
+    }
     try {
       window.localStorage.setItem(SECTION_KEY, s);
     } catch {
@@ -160,6 +172,16 @@ export default function OtakuGoDashboard({
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
+
+  const triggerAnimeFocus = useCallback(
+    (next: { tab?: AnimeTabId; filter?: TrackingStatus | "all" }) => {
+      setAnimeFocus((prev) => ({
+        ...next,
+        focusKey: (prev?.focusKey ?? 0) + 1,
+      }));
+    },
+    [],
+  );
 
   const hasModalOpen =
     notifOpen ||
@@ -213,7 +235,7 @@ export default function OtakuGoDashboard({
     hasModalOpen,
     onCloseNotifSheet: closeNotifSheet,
     onSelectSection: setSection,
-    onFocusAnime: setAnimeFocus,
+    onFocusAnime: triggerAnimeFocus,
     onOpenChat: setOpenChat,
   });
 
@@ -460,7 +482,7 @@ export default function OtakuGoDashboard({
 
   const handleRankAxisNavigate = (target: RankAxisTarget) => {
     if (target === "anime") {
-      setAnimeFocus({ tab: "tracking", filter: "all" });
+      triggerAnimeFocus({ tab: "tracking", filter: "all" });
       setSection("anime");
     } else if (target === "games") {
       setSection("games");
@@ -590,7 +612,11 @@ export default function OtakuGoDashboard({
           />
         )}
 
-        {section === "square" && <DashboardSquareSection roomPracticed={roomPracticed} />}
+        {section === "square" && (
+          <Suspense fallback={<div style={{ minHeight: 240 }} />}>
+            <DashboardSquareSection roomPracticed={roomPracticed} />
+          </Suspense>
+        )}
 
         {section === "games" && (
           <div>
@@ -610,70 +636,73 @@ export default function OtakuGoDashboard({
             <AnimeMangaSection
               initialTab={animeFocus?.tab}
               initialTrackingFilter={animeFocus?.filter}
+              focusKey={animeFocus?.focusKey}
             />
           </Suspense>
         )}
 
         {section === "profile" && (
-          <DashboardProfileSection
-            displayName={displayName}
-            accountHandle={accountHandle}
-            profileShareUrl={profileShareUrl}
-            avatarUrl={avatarUrl}
-            avatarFocal={profileMedia.avatarFocal}
-            avatarInitial={avatarInitial}
-            coverPrimary={coverPrimary}
-            coverPrimaryFocal={profileMedia.coverPrimaryFocal}
-            coverSecondary={coverSecondary}
-            coverSecondaryFocal={profileMedia.coverSecondaryFocal}
-            isDualCover={isDualCover}
-            isAutoCover={isAutoCover}
-            autoCoverSlide={autoCoverSlide}
-            resolvedBio={resolvedBio}
-            identity={identity}
-            activeStatusLabel={activeStatusLabel}
-            activeStatusColor={activeStatusMeta.color}
-            presenceVisibility={privacyPrefs.locationPresenceVisibility}
-            PresenceIcon={ActivePresenceIcon}
-            presenceText={presenceLabel[privacyPrefs.locationPresenceVisibility].text}
-            profileCompletenessPercent={profileCompleteness.percent}
-            socialStats={socialStats}
-            profileProgress={profileProgress}
-            profileAchievements={profileAchievements}
-            unlockedBadgesCount={unlockedBadgesCount}
-            profileListRows={profileListRows}
-            topFavorites={topFavorites}
-            pinnedQuotes={pinnedQuotes}
-            learningStats={learningStats}
-            communityMembers={communityMembers}
-            socialGraph={socialGraph}
-            profileTab={profileTab}
-            copiedToken={copiedToken}
-            onSetProfileTab={setProfileTab}
-            onOpenPrivacy={() => setPrivacyOpen(true)}
-            onOpenEditProfile={() => setEditProfileOpen(true)}
-            onOpenSelfPreview={() => setSelfPreviewOpen(true)}
-            onOpenProfileActions={() => setProfileActionsOpen(true)}
-            onOpenFriendsDirectory={(filter = "all") => {
-              setFriendsDirFilter(filter);
-              setFriendsDirectoryOpen(true);
-            }}
-            onSelectFriendProfile={setActiveFriendProfile}
-            onOpenStudioModal={(mode) => setStudioModal({ open: true, mode })}
-            onOpenLightbox={setLightbox}
-            onOpenCoverLightbox={openOwnerCoverLightbox}
-            onCopyField={(token, value) => void handleCopyProfileField(token, value)}
-            onSaveFavorites={handleSaveTopFavorites}
-            onOpenQuotesTab={() => {
-              setAnimeFocus({ tab: "quotes", filter: "all" });
-              setSection("anime");
-            }}
-            onOpenTrackingStatus={(status) => {
-              setAnimeFocus({ tab: "tracking", filter: status });
-              setSection("anime");
-            }}
-            onRankAxisNavigate={handleRankAxisNavigate}
-          />
+          <Suspense fallback={<div style={{ minHeight: 320 }} />}>
+            <DashboardProfileSection
+              displayName={displayName}
+              accountHandle={accountHandle}
+              profileShareUrl={profileShareUrl}
+              avatarUrl={avatarUrl}
+              avatarFocal={profileMedia.avatarFocal}
+              avatarInitial={avatarInitial}
+              coverPrimary={coverPrimary}
+              coverPrimaryFocal={profileMedia.coverPrimaryFocal}
+              coverSecondary={coverSecondary}
+              coverSecondaryFocal={profileMedia.coverSecondaryFocal}
+              isDualCover={isDualCover}
+              isAutoCover={isAutoCover}
+              autoCoverSlide={autoCoverSlide}
+              resolvedBio={resolvedBio}
+              identity={identity}
+              activeStatusLabel={activeStatusLabel}
+              activeStatusColor={activeStatusMeta.color}
+              presenceVisibility={privacyPrefs.locationPresenceVisibility}
+              PresenceIcon={ActivePresenceIcon}
+              presenceText={presenceLabel[privacyPrefs.locationPresenceVisibility].text}
+              profileCompletenessPercent={profileCompleteness.percent}
+              socialStats={socialStats}
+              profileProgress={profileProgress}
+              profileAchievements={profileAchievements}
+              unlockedBadgesCount={unlockedBadgesCount}
+              profileListRows={profileListRows}
+              topFavorites={topFavorites}
+              pinnedQuotes={pinnedQuotes}
+              learningStats={learningStats}
+              communityMembers={communityMembers}
+              socialGraph={socialGraph}
+              profileTab={profileTab}
+              copiedToken={copiedToken}
+              onSetProfileTab={setProfileTab}
+              onOpenPrivacy={() => setPrivacyOpen(true)}
+              onOpenEditProfile={() => setEditProfileOpen(true)}
+              onOpenSelfPreview={() => setSelfPreviewOpen(true)}
+              onOpenProfileActions={() => setProfileActionsOpen(true)}
+              onOpenFriendsDirectory={(filter = "all") => {
+                setFriendsDirFilter(filter);
+                setFriendsDirectoryOpen(true);
+              }}
+              onSelectFriendProfile={setActiveFriendProfile}
+              onOpenStudioModal={(mode) => setStudioModal({ open: true, mode })}
+              onOpenLightbox={setLightbox}
+              onOpenCoverLightbox={openOwnerCoverLightbox}
+              onCopyField={(token, value) => void handleCopyProfileField(token, value)}
+              onSaveFavorites={handleSaveTopFavorites}
+              onOpenQuotesTab={() => {
+                triggerAnimeFocus({ tab: "quotes", filter: "all" });
+                setSection("anime");
+              }}
+              onOpenTrackingStatus={(status) => {
+                triggerAnimeFocus({ tab: "tracking", filter: status });
+                setSection("anime");
+              }}
+              onRankAxisNavigate={handleRankAxisNavigate}
+            />
+          </Suspense>
         )}
       </div>
 
@@ -775,15 +804,19 @@ export default function OtakuGoDashboard({
         onClosePwaGuide={() => setPwaGuideOpen(false)}
       />
 
-      <OtakaDropModal
-        open={routeDropOpen}
-        onClose={() => {
-          setRouteDropOpen(false);
-          setRouteDropCode("");
-        }}
-        initialMode="receive"
-        initialCode={routeDropCode}
-      />
+      {routeDropOpen && (
+        <Suspense fallback={null}>
+          <OtakaDropModal
+            open={routeDropOpen}
+            onClose={() => {
+              setRouteDropOpen(false);
+              setRouteDropCode("");
+            }}
+            initialMode="receive"
+            initialCode={routeDropCode}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

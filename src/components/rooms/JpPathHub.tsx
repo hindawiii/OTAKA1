@@ -244,7 +244,6 @@ export default function JpPathHub({
       JP_DOMAINS.filter(
         (d) =>
           d.status === "live" &&
-          d.id !== "arts_culture" &&
           (unitsByDomain.get(d.id)?.length ?? 0) > 0 &&
           matchesDomainFilter(d, filter),
       ),
@@ -256,17 +255,12 @@ export default function JpPathHub({
     [filter],
   );
 
-  const animeUnit = JP_LEARNING_UNITS.find((u) => u.id === "anime_lexicon");
-  const cultureExtraUnits = (unitsByDomain.get("arts_culture") ?? []).filter(
-    (u) => u.id !== "anime_lexicon",
-  );
-  const showAnimeSection =
-    Boolean(animeUnit) && (filter === "all" || filter === "n5" || filter === "culture");
+  const cultureUnits = unitsByDomain.get("arts_culture") ?? [];
   const showBasicsPhases = filter === "all" || filter === "n5";
 
   const allUnitsDone = JP_LEARNING_UNITS.reduce((sum, u) => sum + unitDoneCount(u), 0);
   const allUnitsTotal = JP_LEARNING_UNITS.reduce((sum, u) => sum + u.items.length, 0);
-  const animeDone = animeUnit ? unitDoneCount(animeUnit) : 0;
+  const animeDone = cultureUnits.reduce((sum, u) => sum + unitDoneCount(u), 0);
 
   // Progress math stays strictly computed from live, populated items only.
   const totalItems =
@@ -744,35 +738,6 @@ export default function JpPathHub({
             </div>
             <ChevronIcon size={16} className="jpr-chev ogd-rtl-flip" aria-hidden="true" />
           </button>
-        </section>
-      )}
-
-      {/* Phase 4: Signature OTAKA Anime Lexicon */}
-      {showAnimeSection && animeUnit && (
-        <section className="jpr-section" aria-label={hub.phase4Title}>
-          <h2 className="jpr-section-title">{hub.phase4Title}</h2>
-          <button
-            type="button"
-            className="jpr-feature-card anime"
-            onClick={() => onOpenUnit(animeUnit.id)}
-          >
-            <div className="jpr-row-lead">
-              <span className="jpr-unit-badge tone-gold">
-                <Tv size={17} aria-hidden="true" />
-              </span>
-              <div className="jpr-row-text">
-                <span className="jpr-feature-title anime">
-                  <span>{hub.animeCardTitle}</span>
-                  <span className="jpr-jp-tag" dir="ltr" lang="ja">
-                    {animeUnit.jpLabel}
-                  </span>
-                </span>
-                <span className="jpr-feature-sub">{hub.animeCardSub}</span>
-              </div>
-            </div>
-            <ChevronIcon size={16} className="jpr-chev ogd-rtl-flip" aria-hidden="true" />
-          </button>
-          {cultureExtraUnits.length > 0 && renderRailUnits(cultureExtraUnits)}
         </section>
       )}
 

@@ -2,13 +2,7 @@ import { Suspense, lazy, type RefObject } from "react";
 import type { ChatMeta, ForwardTarget } from "../chat/ChatConversation";
 import type { ChatFlagsMap } from "../chat/chat-seeds";
 import type { LightboxMediaItem } from "../shared/MediaLightbox";
-import AboutOtakaSheet from "../profile/AboutOtakaSheet";
-import FriendsDirectorySheet, { type DirFilter } from "../profile/FriendsDirectorySheet";
-import NotificationsHubSheet from "../profile/NotificationsHubSheet";
-import PrivacySettingsSheet from "../profile/PrivacySettingsSheet";
-import ProfileActionsSheet from "../profile/ProfileActionsSheet";
-import SettingsMenuSheet from "../profile/SettingsMenuSheet";
-import PwaInstallCapsule from "../pwa/PwaInstallCapsule";
+import type { DirFilter } from "../profile/FriendsDirectorySheet";
 import { updateParticipantFlags } from "@/hooks/useChatData";
 import type { PrivacyPreferences } from "@/lib/privacy-settings";
 import type {
@@ -22,6 +16,13 @@ import { useI18n } from "@/lib/i18n";
 import type { ThemeMode } from "@/lib/theme";
 import { DashboardSmartToast } from "./DashboardSmartToast";
 
+const AboutOtakaSheet = lazy(() => import("../profile/AboutOtakaSheet"));
+const FriendsDirectorySheet = lazy(() => import("../profile/FriendsDirectorySheet"));
+const NotificationsHubSheet = lazy(() => import("../profile/NotificationsHubSheet"));
+const PrivacySettingsSheet = lazy(() => import("../profile/PrivacySettingsSheet"));
+const ProfileActionsSheet = lazy(() => import("../profile/ProfileActionsSheet"));
+const SettingsMenuSheet = lazy(() => import("../profile/SettingsMenuSheet"));
+const PwaInstallCapsule = lazy(() => import("../pwa/PwaInstallCapsule"));
 const MediaLightbox = lazy(() => import("../shared/MediaLightbox"));
 const ChatConversation = lazy(() => import("../chat/ChatConversation"));
 const StartChatModal = lazy(() => import("../chat/StartChatModal"));
@@ -265,66 +266,73 @@ export function DashboardOverlays(props: DashboardOverlaysProps) {
         />
       )}
 
-      <NotificationsHubSheet
-        open={notifOpen}
-        notifications={notifications}
-        unreadCount={unreadNotifs}
-        onClose={onCloseNotif}
-        onMarkAllRead={onMarkAllRead}
-        onExecuteAction={onExecuteNotifAction}
-        onDismiss={onDismissNotif}
-      />
-
-      <SettingsMenuSheet
-        open={settingsOpen}
-        theme={theme}
-        onSetTheme={onSetTheme}
-        avatarUrl={avatarUrl}
-        avatarInitial={avatarInitial}
-        displayName={displayName}
-        accountHandle={accountHandle}
-        smartToastsEnabled={smartToastsEnabled}
-        soundEnabled={soundEnabled}
-        mobilePushEnabled={mobilePushEnabled}
-        mobilePushHint={mobilePushHint}
-        presenceText={presenceText}
-        isAuthenticated={Boolean(userId)}
-        onClose={() => onSetSettingsOpen(false)}
-        onOpenProfile={onOpenProfileSection}
-        onTogglePref={onTogglePref}
-        onToggleMobilePush={onToggleMobilePush}
-        onOpenPrivacy={() => onSetPrivacyOpen(true)}
-        onInstallApp={onInstallApp}
-        onOpenAbout={() => onSetAboutOpen(true)}
-        onSignOut={onSignOut}
-        onGoToAuth={onGoToAuth}
-      />
-
-      <PrivacySettingsSheet
-        open={privacyOpen}
-        privacyPrefs={privacyPrefs}
-        onUpdate={onUpdatePrivacyPrefs}
-        onClose={() => onSetPrivacyOpen(false)}
-        onBackToSettings={() => {
-          onSetPrivacyOpen(false);
-          onSetSettingsOpen(true);
-        }}
-      />
-
-      <AboutOtakaSheet
-        open={aboutOpen}
-        onClose={() => onSetAboutOpen(false)}
-        onBackToSettings={() => {
-          onSetAboutOpen(false);
-          onSetSettingsOpen(true);
-        }}
-        onOpenPrivacy={() => {
-          onSetAboutOpen(false);
-          onSetPrivacyOpen(true);
-        }}
-      />
-
       <Suspense fallback={null}>
+        {notifOpen && (
+          <NotificationsHubSheet
+            open={notifOpen}
+            notifications={notifications}
+            unreadCount={unreadNotifs}
+            onClose={onCloseNotif}
+            onMarkAllRead={onMarkAllRead}
+            onExecuteAction={onExecuteNotifAction}
+            onDismiss={onDismissNotif}
+          />
+        )}
+
+        {settingsOpen && (
+          <SettingsMenuSheet
+            open={settingsOpen}
+            theme={theme}
+            onSetTheme={onSetTheme}
+            avatarUrl={avatarUrl}
+            avatarInitial={avatarInitial}
+            displayName={displayName}
+            accountHandle={accountHandle}
+            smartToastsEnabled={smartToastsEnabled}
+            soundEnabled={soundEnabled}
+            mobilePushEnabled={mobilePushEnabled}
+            mobilePushHint={mobilePushHint}
+            presenceText={presenceText}
+            isAuthenticated={Boolean(userId)}
+            onClose={() => onSetSettingsOpen(false)}
+            onOpenProfile={onOpenProfileSection}
+            onTogglePref={onTogglePref}
+            onToggleMobilePush={onToggleMobilePush}
+            onOpenPrivacy={() => onSetPrivacyOpen(true)}
+            onInstallApp={onInstallApp}
+            onOpenAbout={() => onSetAboutOpen(true)}
+            onSignOut={onSignOut}
+            onGoToAuth={onGoToAuth}
+          />
+        )}
+
+        {privacyOpen && (
+          <PrivacySettingsSheet
+            open={privacyOpen}
+            privacyPrefs={privacyPrefs}
+            onUpdate={onUpdatePrivacyPrefs}
+            onClose={() => onSetPrivacyOpen(false)}
+            onBackToSettings={() => {
+              onSetPrivacyOpen(false);
+              onSetSettingsOpen(true);
+            }}
+          />
+        )}
+
+        {aboutOpen && (
+          <AboutOtakaSheet
+            open={aboutOpen}
+            onClose={() => onSetAboutOpen(false)}
+            onBackToSettings={() => {
+              onSetAboutOpen(false);
+              onSetSettingsOpen(true);
+            }}
+            onOpenPrivacy={() => {
+              onSetAboutOpen(false);
+              onSetPrivacyOpen(true);
+            }}
+          />
+        )}
         {lightbox && (
           <MediaLightbox
             src={lightbox.items[0]?.src ?? null}
@@ -408,34 +416,37 @@ export function DashboardOverlays(props: DashboardOverlaysProps) {
             onMessage={onMessageSocialUser}
           />
         )}
+        {profileActionsOpen && (
+          <ProfileActionsSheet
+            open={profileActionsOpen}
+            presenceText={presenceText}
+            allowMessagesFrom={privacyPrefs.allowMessagesFrom}
+            profileShareUrl={profileShareUrl}
+            copiedToken={copiedToken}
+            onClose={() => onSetProfileActionsOpen(false)}
+            onEditProfile={() => onSetEditProfileOpen(true)}
+            onOpenCoverStudio={() => onSetStudioModal({ open: true, mode: "cover" })}
+            onOpenAvatarStudio={() => onSetStudioModal({ open: true, mode: "avatar" })}
+            onOpenPrivacy={() => onSetPrivacyOpen(true)}
+            onCopyProfileLink={onCopyProfileLink}
+          />
+        )}
+
+        {friendsDirectoryOpen && (
+          <FriendsDirectorySheet
+            open={friendsDirectoryOpen}
+            initialFilter={friendsDirFilter}
+            members={communityMembers}
+            socialGraph={socialGraph}
+            onClose={() => onSetFriendsDirectoryOpen(false)}
+            onSelectMember={onSetActiveFriendProfile}
+            onAddFriend={onAddFriend}
+            onCancelRequest={onCancelFriendRequest}
+            onToggleFollow={onToggleFollow}
+            onMessageMember={onMessageSocialUser}
+          />
+        )}
       </Suspense>
-
-      <ProfileActionsSheet
-        open={profileActionsOpen}
-        presenceText={presenceText}
-        allowMessagesFrom={privacyPrefs.allowMessagesFrom}
-        profileShareUrl={profileShareUrl}
-        copiedToken={copiedToken}
-        onClose={() => onSetProfileActionsOpen(false)}
-        onEditProfile={() => onSetEditProfileOpen(true)}
-        onOpenCoverStudio={() => onSetStudioModal({ open: true, mode: "cover" })}
-        onOpenAvatarStudio={() => onSetStudioModal({ open: true, mode: "avatar" })}
-        onOpenPrivacy={() => onSetPrivacyOpen(true)}
-        onCopyProfileLink={onCopyProfileLink}
-      />
-
-      <FriendsDirectorySheet
-        open={friendsDirectoryOpen}
-        initialFilter={friendsDirFilter}
-        members={communityMembers}
-        socialGraph={socialGraph}
-        onClose={() => onSetFriendsDirectoryOpen(false)}
-        onSelectMember={onSetActiveFriendProfile}
-        onAddFriend={onAddFriend}
-        onCancelRequest={onCancelFriendRequest}
-        onToggleFollow={onToggleFollow}
-        onMessageMember={onMessageSocialUser}
-      />
 
       <Suspense fallback={null}>
         {openChat && (
@@ -510,13 +521,12 @@ export function DashboardOverlays(props: DashboardOverlaysProps) {
             }}
           />
         )}
+        <PwaInstallCapsule
+          suppress={Boolean(hasModalOpen || lightbox)}
+          guideOpen={pwaGuideOpen}
+          onGuideClose={onClosePwaGuide}
+        />
       </Suspense>
-
-      <PwaInstallCapsule
-        suppress={Boolean(hasModalOpen || lightbox)}
-        guideOpen={pwaGuideOpen}
-        onGuideClose={onClosePwaGuide}
-      />
     </>
   );
 }

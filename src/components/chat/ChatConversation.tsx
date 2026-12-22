@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   BellOff,
@@ -22,8 +22,9 @@ import { localizeMemberDisplay } from "@/lib/group-settings";
 import { interpolate, useI18n } from "@/lib/i18n";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import MediaLightbox, { type LightboxMediaItem } from "@/components/shared/MediaLightbox";
-import OtakaDropModal from "@/components/drop/OtakaDropModal";
 import MediaGalleryDrawer, { type VaultTab } from "./MediaGalleryDrawer";
+
+const OtakaDropModal = lazy(() => import("@/components/drop/OtakaDropModal"));
 import ChatInfoModal from "./ChatInfoModal";
 import { ChatConfirmClearModal, ChatForwardModal } from "./ChatDialogs";
 import {
@@ -1064,7 +1065,11 @@ export default function ChatConversation({
         />
       )}
 
-      <OtakaDropModal open={dropOpen} onClose={() => setDropOpen(false)} initialMode="send" />
+      {dropOpen && (
+        <Suspense fallback={null}>
+          <OtakaDropModal open={dropOpen} onClose={() => setDropOpen(false)} initialMode="send" />
+        </Suspense>
+      )}
 
       {lightboxState && (
         <MediaLightbox

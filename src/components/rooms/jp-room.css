@@ -3886,3 +3886,94 @@
     justify-content: flex-end;
   }
 }
+
+/* =========================================================================
+ * OpenMoji Visual Cues & Wanakana Keyboard IME Mode
+ * ========================================================================= */
+
+.jpv-cue-badge {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid var(--otk-border-subtle);
+  background: var(--otk-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jpv-cue-img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+
+.jpd-cue-hero {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  border: 1px solid var(--otk-border);
+  background: var(--otk-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jpd-cue-img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  display: block;
+}
+
+.jpd-ime-box {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.jpd-ime-input {
+  width: 100%;
+  min-height: 52px;
+  padding-inline: 14px;
+  padding-block: 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--otk-border-strong);
+  background: var(--otk-surface);
+  color: var(--otk-text);
+  font-family: "Noto Sans JP", var(--otk-font);
+  font-size: 1.25rem;
+  font-weight: 500;
+  text-align: center;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.jpd-ime-input:focus {
+  outline: none;
+  border-color: var(--otk-accent);
+  box-shadow: 0 0 0 3px var(--otk-accent-soft);
+}
+
+.jpd-ime-input.correct {
+  border-color: var(--otk-green-border);
+  background: var(--otk-green-soft);
+  color: var(--otk-green-ink);
+}
+
+.jpd-ime-input.wrong {
+  border-color: var(--otk-danger-border);
+  background: var(--otk-danger-soft);
+  color: var(--otk-danger-ink);
+}
+
+.jpd-ime-hint {
+  font-size: var(--otk-text-xs);
+  color: var(--otk-text-muted);
+  line-height: 1.55;
+}
